@@ -29,7 +29,7 @@ options(op)
 }
 }
 \seealso{
-Other release discovery: 
-\code{\link{aei_releases}()}
+Other release discovery:
+\code{\link[=aei_releases]{aei_releases()}}
 }
 \concept{release discovery}

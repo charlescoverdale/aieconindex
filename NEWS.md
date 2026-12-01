@@ -1,4 +1,4 @@
-# aieconindex (development version)
+# aieconindex 0.2.1
 
 * An HTTP error status from Hugging Face (for example a 404 for a
   release path that does not exist, or a 403) is now reported with its

@@ -43,11 +43,11 @@ options(op)
 }
 }
 \seealso{
-Other core data: 
-\code{\link{aei_clusters}()},
-\code{\link{aei_geography}()},
-\code{\link{aei_index}()},
-\code{\link{aei_labor_market}()},
-\code{\link{aei_tasks}()}
+Other core data:
+\code{\link[=aei_clusters]{aei_clusters()}},
+\code{\link[=aei_geography]{aei_geography()}},
+\code{\link[=aei_index]{aei_index()}},
+\code{\link[=aei_labor_market]{aei_labor_market()}},
+\code{\link[=aei_tasks]{aei_tasks()}}
 }
 \concept{core data}

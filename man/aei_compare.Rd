@@ -78,8 +78,8 @@ Evidence from Millions of Claude Conversations. arXiv:2503.04761.
 \url{https://arxiv.org/abs/2503.04761}
 }
 \seealso{
-Other analysis: 
-\code{\link{aei_concentration}()},
-\code{\link{aei_link}()}
+Other analysis:
+\code{\link[=aei_concentration]{aei_concentration()}},
+\code{\link[=aei_link]{aei_link()}}
 }
 \concept{analysis}

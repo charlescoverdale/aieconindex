@@ -23,7 +23,7 @@ options(op)
 }
 }
 \seealso{
-Other configuration: 
-\code{\link{aei_cache_clear}()}
+Other configuration:
+\code{\link[=aei_cache_clear]{aei_cache_clear()}}
 }
 \concept{configuration}

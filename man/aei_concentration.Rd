@@ -85,8 +85,8 @@ Shannon, C. E. (1948). "A Mathematical Theory of Communication".
 \doi{10.1002/j.1538-7305.1948.tb01338.x}
 }
 \seealso{
-Other analysis: 
-\code{\link{aei_compare}()},
-\code{\link{aei_link}()}
+Other analysis:
+\code{\link[=aei_compare]{aei_compare()}},
+\code{\link[=aei_link]{aei_link()}}
 }
 \concept{analysis}

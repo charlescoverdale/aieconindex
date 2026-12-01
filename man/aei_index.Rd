@@ -85,11 +85,11 @@ Evidence from Millions of Claude Conversations. arXiv:2503.04761.
 \url{https://arxiv.org/abs/2503.04761}
 }
 \seealso{
-Other core data: 
-\code{\link{aei_clusters}()},
-\code{\link{aei_download}()},
-\code{\link{aei_geography}()},
-\code{\link{aei_labor_market}()},
-\code{\link{aei_tasks}()}
+Other core data:
+\code{\link[=aei_clusters]{aei_clusters()}},
+\code{\link[=aei_download]{aei_download()}},
+\code{\link[=aei_geography]{aei_geography()}},
+\code{\link[=aei_labor_market]{aei_labor_market()}},
+\code{\link[=aei_tasks]{aei_tasks()}}
 }
 \concept{core data}

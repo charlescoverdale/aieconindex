@@ -77,8 +77,8 @@ options(op)
 }
 }
 \seealso{
-Other analysis: 
-\code{\link{aei_compare}()},
-\code{\link{aei_concentration}()}
+Other analysis:
+\code{\link[=aei_compare]{aei_compare()}},
+\code{\link[=aei_concentration]{aei_concentration()}}
 }
 \concept{analysis}

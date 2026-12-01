@@ -53,11 +53,11 @@ Real-World AI Use. arXiv:2412.13678.
 \url{https://arxiv.org/abs/2412.13678}
 }
 \seealso{
-Other core data: 
-\code{\link{aei_download}()},
-\code{\link{aei_geography}()},
-\code{\link{aei_index}()},
-\code{\link{aei_labor_market}()},
-\code{\link{aei_tasks}()}
+Other core data:
+\code{\link[=aei_download]{aei_download()}},
+\code{\link[=aei_geography]{aei_geography()}},
+\code{\link[=aei_index]{aei_index()}},
+\code{\link[=aei_labor_market]{aei_labor_market()}},
+\code{\link[=aei_tasks]{aei_tasks()}}
 }
 \concept{core data}

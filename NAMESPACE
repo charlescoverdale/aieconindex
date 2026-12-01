@@ -19,5 +19,7 @@ export(aei_link)
 export(aei_releases)
 export(aei_tasks)
 importFrom(stats,setNames)
-importFrom(utils,packageVersion)
-importFrom(utils,read.csv)
+importFrom(utils,
+  packageVersion,
+  read.csv
+)
