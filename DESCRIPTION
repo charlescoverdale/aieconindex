@@ -1,7 +1,8 @@
 Package: aieconindex
 Title: Access the 'Anthropic Economic Index' Dataset
 Version: 0.2.1
-Authors@R: person("Charles", "Coverdale", email = "charlesfcoverdale@gmail.com", role = c("aut", "cre"))
+Authors@R: person("Charles", "Coverdale", email = "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+    comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Provides clean, tidy access to the 'Anthropic Economic Index'
     (AEI) dataset hosted on 'Hugging Face'
     <https://huggingface.co/datasets/Anthropic/EconomicIndex>. The AEI
