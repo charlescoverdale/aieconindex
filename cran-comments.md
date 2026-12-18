@@ -1,24 +1,28 @@
-# CRAN submission comments: aieconindex 0.2.1
+# CRAN submission comments: aieconindex 0.2.2
 
 ## Reason for this submission
 
-Bug-fix release. An HTTP error status from Hugging Face is now reported
-with its status code and URL instead of being described as a connection
-failure, a failed download no longer leaves a partial file in the
-cache, and requests now time out instead of hanging the R session when
-a server stalls. Details in NEWS.md.
+Bug-fix release. On 2026-12-16 the data publisher moved the labour
+market tables on Hugging Face into dated vintage folders, so
+`aei_labor_market()` in 0.2.1 failed for every user with "File not
+found on Hugging Face". It now reads the `2026_03/` folder, whose files
+are byte-identical to the ones 0.2.1 read, so results are unchanged.
+CRAN's checks did not catch this because the example is in
+`\donttest{}`. Details in NEWS.md.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 2 notes (`R CMD check --as-cran --run-donttest`
+0 errors | 0 warnings | NOTES (`R CMD check --as-cran --run-donttest`
 with the remote incoming checks, R 4.5.2, macOS):
 
 * Examples with CPU or elapsed time over 5 s. The `\donttest{}` example
   for `aei_compare()` downloads two full releases of the index from
-  Hugging Face and compares them, which takes 30 to 50 seconds here;
-  that is why it is in `\donttest{}`, and it is unchanged from 0.2.0.
-  `aei_concentration()` uses under 1 s of CPU and waits on the network.
-* HTML Tidy on this machine is too old to validate the HTML manual.
+  Hugging Face and compares them; that is why it is in `\donttest{}`,
+  and it is unchanged from 0.2.1.
+* The ORCID URL in DESCRIPTION returns 403 to automated URL checks; it
+  resolves in a browser.
+* "checking for future file timestamps ... unable to verify current
+  time": the check machine could not reach the time server.
 
 All network-dependent tests skip on CRAN, the vignette evaluates no
 chunks, all examples redirect the download cache to `tempdir()`, and

@@ -1,4 +1,4 @@
-# aieconindex (development version)
+# aieconindex 0.2.2
 
 * `aei_labor_market()` works again. On 2026-12-16 Anthropic moved the
   labour market tables on Hugging Face into dated vintage folders, so

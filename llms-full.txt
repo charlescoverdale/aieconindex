@@ -2,7 +2,7 @@
 
 > Provides clean, tidy access to the 'Anthropic Economic Index' (AEI) dataset hosted on 'Hugging Face'.
 
-- Version: 0.2.1
+- Version: 0.2.2
 - Install: `install.packages("aieconindex")`
 - CRAN: https://CRAN.R-project.org/package=aieconindex
 - GitHub: https://github.com/charlescoverdale/aieconindex

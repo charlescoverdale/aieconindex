@@ -4,7 +4,7 @@
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/aieconindex/main/llms-full.txt
 
-Version: 0.2.1. License: MIT.
+Version: 0.2.2. License: MIT.
 
 ## Functions
 
