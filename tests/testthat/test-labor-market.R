@@ -3,6 +3,15 @@ test_that("aei_labor_market validates the table argument", {
                regexp = "should be one of")
 })
 
+test_that("aei_labor_market reads the 2026_03 vintage folder", {
+  expect_equal(aieconindex:::.aei_lm_relpath("job_exposure"),
+               "2026_03/job_exposure.csv")
+  url <- aieconindex:::.aei_resolve_url(
+    "labor_market_impacts", aieconindex:::.aei_lm_relpath("task_penetration"))
+  expect_match(url, "labor_market_impacts/2026_03/task_penetration.csv",
+               fixed = TRUE)
+})
+
 test_that("aei_labor_market fetches the job exposure table (network)", {
   skip_on_cran()
   skip_if_offline()

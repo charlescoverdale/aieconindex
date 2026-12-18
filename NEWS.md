@@ -1,3 +1,11 @@
+# aieconindex (development version)
+
+* `aei_labor_market()` works again. On 2026-12-16 Anthropic moved the
+  labour market tables on Hugging Face into dated vintage folders, so
+  every call in 0.2.1 failed with "File not found on Hugging Face". The
+  function now reads the `2026_03/` folder, whose files are
+  byte-identical to the ones 0.2.1 read, so results are unchanged.
+
 # aieconindex 0.2.1
 
 * An HTTP error status from Hugging Face (for example a 404 for a

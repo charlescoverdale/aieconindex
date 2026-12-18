@@ -14,10 +14,11 @@
 #'   \item `"task_penetration"`: task-level penetration of AI usage,
 #'         keyed on O*NET task identifiers.
 #' }
-#' Unlike the dated releases, this directory is not versioned by date;
-#' Anthropic may update it in place. Clear the cache with
-#' [aei_cache_clear()] (or call with `use_cache = FALSE`) to force a
-#' fresh download. See
+#' In December 2026 Anthropic moved these tables into dated vintage
+#' folders (`2026_03/`, `2026_12/`). This function reads the March 2026
+#' vintage, which holds the same tables earlier versions of the package
+#' returned. Clear the cache with [aei_cache_clear()] (or call with
+#' `use_cache = FALSE`) to force a fresh download. See
 #' \url{https://www.anthropic.com/research/labor-market-impacts} for
 #' the accompanying research.
 #'
@@ -40,7 +41,7 @@
 aei_labor_market <- function(table = c("job_exposure", "task_penetration"),
                              use_cache = TRUE) {
   table <- match.arg(table)
-  relpath <- paste0(table, ".csv")
+  relpath <- .aei_lm_relpath(table)
   path <- .aei_fetch_file("labor_market_impacts", relpath,
                           use_cache = use_cache)
   df <- utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
@@ -51,4 +52,13 @@ aei_labor_market <- function(table = c("job_exposure", "task_penetration"),
     source_url = .aei_resolve_url("labor_market_impacts", relpath),
     fetched_at = Sys.time()
   ))
+}
+
+# Hugging Face vintage folder read by aei_labor_market(). The 2026_03
+# files are byte-identical to the unversioned files this package read
+# before Anthropic moved them on 2026-12-16.
+.aei_lm_vintage <- "2026_03"
+
+.aei_lm_relpath <- function(table) {
+  paste0(.aei_lm_vintage, "/", table, ".csv")
 }

@@ -34,10 +34,11 @@ usage, keyed on SOC occupation codes.
 \item \code{"task_penetration"}: task-level penetration of AI usage,
 keyed on O*NET task identifiers.
 }
-Unlike the dated releases, this directory is not versioned by date;
-Anthropic may update it in place. Clear the cache with
-\code{\link[=aei_cache_clear]{aei_cache_clear()}} (or call with \code{use_cache = FALSE}) to force a
-fresh download. See
+In December 2026 Anthropic moved these tables into dated vintage
+folders (\verb{2026_03/}, \verb{2026_12/}). This function reads the March 2026
+vintage, which holds the same tables earlier versions of the package
+returned. Clear the cache with \code{\link[=aei_cache_clear]{aei_cache_clear()}} (or call with
+\code{use_cache = FALSE}) to force a fresh download. See
 \url{https://www.anthropic.com/research/labor-market-impacts} for
 the accompanying research.
 }
