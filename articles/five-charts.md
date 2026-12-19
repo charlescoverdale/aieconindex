@@ -1,0 +1,208 @@
+# The Economic Index in five charts
+
+Since December 2026 Anthropic has published the Economic Index as a
+monthly series: what people used Claude for in each month since April
+2024, by country, occupation and task. This article tells five stories
+with it. Each starts from the aieconindex calls that fetch its data; the
+chart styling is left out to keep the page readable, and the [full
+source](https://github.com/charlescoverdale/aieconindex/blob/main/vignettes/articles/five-charts.Rmd.orig)
+has every line.
+
+Every number is a share of sampled conversations, not a count: the data
+say what Claude is used for, not how much. [What observed exposure
+measures](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.md)
+explains why that matters.
+
+All five charts read release-2026-10 of version `v1.0`, pinned so that
+the numbers here do not move when Anthropic adds a month.
+
+``` r
+
+library(aieconindex)
+
+breaks <- aei_breaks("v1.0", source = "claude_ai")
+```
+
+## 1. Coding’s share of Claude use peaked in 2025
+
+O\*NET assigns every task to an occupation, and the Index reports the
+share of conversations whose task belongs to each major occupation
+group. For the world and for each country, one call gets them all:
+
+``` r
+
+groups <- aei_panel("claude_ai", geo_id = c("GLOBAL", "GBR"),
+                    category_name = "soc_occupation", hierarchy_level = 1,
+                    metric_id = "pct", version = "v1.0", release = "2026-10")
+coding <- groups[groups$node_name == "Computer and Mathematical", ]
+```
+
+![Line chart of the share of Claude conversations whose task belongs to
+computer and mathematical occupations, world and UK, April 2024 to
+October 2026. The world share rises from 23.6% in April 2024 to a peak
+of 37.1% in March 2025 and falls back to 23.9% in October 2026. The UK
+line follows the same shape a little lower. Grey bands mark the months
+in 2026 when Anthropic changed its sampling; most of the fall came
+before them.](figures/five-coding-chart-1.png)
+
+The jump in July 2024, from 22.2% to 31.3%, came in the first full month
+after Anthropic released Claude 3.5 Sonnet on 20 June 2024. The share
+then held above 30% for over a year, peaking at 37.1% in March 2025,
+before falling back. The UK followed the same path, peaking at 32.7% in
+March 2025.
+
+The grey bands come straight from
+[`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md):
+the months where Anthropic changed how `claude_ai` is sampled. A series
+that moves across one of them may be moving because the measurement
+changed. Here most of the decline is already in place by March 2026, so
+the breaks are not the story, but they are the first thing to rule out.
+
+## 2. Eight European countries have overtaken Britain
+
+The Anthropic AI Usage Index divides a country’s share of conversations
+by its share of the world’s working-age population, so 1 means use in
+proportion to population.
+
+``` r
+
+countries <- c("GBR", "USA", "AUT", "BEL", "CHE", "DEU", "DNK", "ESP", "FIN",
+               "FRA", "IRL", "ITA", "NLD", "NOR", "POL", "PRT", "SWE")
+index <- aei_panel("claude_ai", geo_id = countries, category_name = "overall",
+                   metric_id = "usage_per_capita_index",
+                   month = c("2024-06", "2026-10"),
+                   version = "v1.0", release = "2026-10")
+wide <- reshape(index[, c("geo_id", "date_start", "value")],
+                idvar = "geo_id", timevar = "date_start", direction = "wide")
+names(wide) <- c("geo_id", "jun_2024", "oct_2026")
+```
+
+![Dumbbell chart of the Anthropic AI Usage Index in June 2024 and
+October 2026 for the UK, the US and 15 other European countries. In June
+2024 the UK, at 3.70, was above every European country shown. By October
+2026 the UK had fallen to 2.89 and eight European countries were above
+it, led by Switzerland, France and the
+Netherlands.](figures/five-europe-chart-1.png)
+
+In June 2024 the UK’s index was 3.70, ahead of every European country
+shown; France stood at 1.01. By October 2026 France was at 3.88 and the
+UK at 2.89, below eight of the fifteen. The chart starts in June 2024
+because Anthropic warns that fewer conversations could be located in
+April and May 2024, which depresses country shares in those months.
+
+This is relative, not absolute. The index cannot say whether British use
+rose or fell, only that it lost ground to much of Europe.
+
+## 3. Office work and teaching have taken share from creative work
+
+The same call as chart 1, without the filter to one group, gives the
+whole mix:
+
+``` r
+
+world <- groups[groups$geo_id == "GLOBAL", ]
+top <- names(sort(tapply(world$value, world$node_name, mean), decreasing = TRUE))[1:8]
+mix <- world[world$node_name %in% top, ]
+```
+
+![Small multiples of the share of Claude conversations in the eight
+largest occupation groups, April 2024 to October 2026. Arts, design and
+media falls from 26.9% in June 2024 to 12.5% in October 2026. Office and
+administrative support rises from 5.8% to 10.3%, and education and
+library from 12.2% to 14.2%. Computer and mathematical rises and falls
+back.](figures/five-mix-chart-1.png)
+
+Arts, design and media, which includes writers and editors, was the
+largest group in June 2024 at 26.9% and is 12.5% now. Office and
+administrative support went from 5.8% to 10.3%, and education and
+library from 12.2% to 14.2%. These are shares, so a group can shrink
+while its conversations grow, if the rest grow faster.
+
+## 4. Half of conversations now hand the task over
+
+The Index sorts each conversation by how the person works with Claude.
+In *automation* Claude does the task: the person directs it, or loops
+back only with feedback. In *augmentation* they work through it
+together, by iterating, learning or checking.
+`collaboration_bucket_automation_pct` is the automated share:
+
+``` r
+
+auto <- aei_panel("claude_ai", geo_id = c("GLOBAL", "GBR", "USA"),
+                  category_name = "overall",
+                  metric_id = c("collaboration_bucket_automation_pct",
+                                "ai_autonomy_mean"),
+                  version = "v1.0", release = "2026-10")
+share <- auto[auto$metric_id == "collaboration_bucket_automation_pct", ]
+```
+
+![Line chart of the share of Claude conversations where Claude does the
+task rather than working through it with the person, April 2024 to
+October 2026. The UK rises from 40.9% to 50.1%, the US from 44.6% to
+52.0% and the world from 46.6% to 50.8%. All three end above half. The
+UK first passed half in July 2026, before the sampling changes of
+September and October 2026.](figures/five-auto-chart-1.png)
+
+The UK started lowest, at 40.9% in April 2024, and passed half for the
+first time in July 2026, before the sampling changes of September and
+October. The average autonomy Claude is given, on Anthropic’s 1 to 5
+scale, rose in the UK from 2.34 to 2.95 over the same period.
+
+## 5. Britain and America use Claude for the same work
+
+Below the major groups, each country’s conversations are spread across
+several hundred detailed occupations. Six months, May to October 2026,
+smooth out the noise in the smaller ones:
+
+``` r
+
+months <- seq(as.Date("2026-05-01"), as.Date("2026-10-01"), by = "month")
+occ <- aei_panel("claude_ai", geo_id = c("GBR", "USA"),
+                 category_name = "soc_occupation", hierarchy_level = 0,
+                 metric_id = "pct", month = months,
+                 version = "v1.0", release = "2026-10")
+avg <- aggregate(value ~ geo_id + node_name, data = occ, FUN = mean)
+both <- merge(avg[avg$geo_id == "GBR", -1], avg[avg$geo_id == "USA", -1],
+              by = "node_name", suffixes = c("_uk", "_us"))
+cor(both$value_uk, both$value_us)
+#> [1] 0.9964399
+```
+
+![Scatter on log scales of the mean share of Claude conversations for
+473 detailed occupations, UK against US, May to October 2026. The points
+hug the 45-degree line; the correlation is 0.996. Labelled above the
+line, relatively more common in the UK: actuaries, agents and business
+managers of artists, performers, and athletes, compliance officers,
+interpreters and translators. Below it, relatively more common in the
+US: English language and literature teachers (postsecondary),
+mathematicians, pharmacists, nurse
+practitioners.](figures/five-match-chart-1.png)
+
+Across 475 occupations published for both countries the correlation is
+0.996, and the rank correlation, which the largest occupations cannot
+drive, is 0.98. The gaps that remain are small in level: relatively more
+common in the UK are actuaries (1.57x), agents and business managers of
+artists, performers, and athletes (1.40x), compliance officers (1.40x),
+interpreters and translators (1.38x); relatively more common in the US
+are English language and literature teachers (postsecondary) (0.65x),
+mathematicians (0.67x), pharmacists (0.75x), nurse practitioners
+(0.76x).
+
+For research that is a useful negative result. Anyone hoping to explain
+differences between British and American labour markets by what each
+country uses AI for will find little to work with here: the difference
+has to come from the labour markets themselves, which is where UK data
+on vacancies, pay and employment by occupation come in.
+
+## Where next
+
+- [Get
+  started](https://charlescoverdale.github.io/aieconindex/articles/aieconindex.md)
+  covers the functions used here.
+- [What observed exposure
+  measures](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.md)
+  explains what these shares are, and are not.
+- [`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md)
+  and
+  [`aei_break_dummies()`](https://charlescoverdale.github.io/aieconindex/reference/aei_break_dummies.md)
+  handle the measurement changes shaded in charts 1 and 4.
