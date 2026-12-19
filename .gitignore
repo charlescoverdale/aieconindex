@@ -28,3 +28,6 @@ paper/rj/*.lot
 paper/rj/*.fls
 paper/rj/*.fdb_latexmk
 paper/rj/paper.tex
+
+# pkgdown site, built and deployed by CI
+/docs/

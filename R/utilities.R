@@ -4,6 +4,8 @@
 .aei_dataset_id  <- "Anthropic/EconomicIndex"
 .aei_api_base    <- "https://huggingface.co/api/datasets/Anthropic/EconomicIndex/tree/main"
 .aei_resolve_base <- "https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/main"
+.aei_hf_base      <- "https://huggingface.co/datasets/Anthropic/EconomicIndex"
+.aei_hf_api       <- "https://huggingface.co/api/datasets/Anthropic/EconomicIndex"
 
 # Releases known at package build time.
 #
@@ -83,20 +85,55 @@
   stringsAsFactors = FALSE
 )
 
+# Versioned monthly releases known at package build time, one row per
+# release. From December 2026 Anthropic publishes the index as a
+# versioned series: a `v<major>.<minor>` directory on Hugging Face that
+# carries the full monthly history and is updated in place each month,
+# with a manifest.json giving the release month, the last date covered
+# and each file's SHA-256 and row count. The version changes only when
+# Anthropic revises published months or changes how the data are
+# produced.
+#
+#   - release is the manifest's `release` ("2026-10"); Anthropic names
+#     it "release-2026-10".
+#   - revision is the Hugging Face commit that published the release,
+#     so a pinned release can still be read after the version directory
+#     moves on. Its manifest is bundled in inst/manifests/<version>/.
+#   - The comparability columns mirror .aei_known_releases and are
+#     transcribed from the version README, checked 2026-12-19. The
+#     README states the classifier (Claude Sonnet 4.6, every month).
+.aei_known_versions <- data.frame(
+  version            = "v1.0",
+  release            = "2026-10",
+  data_through       = as.Date("2026-10-31"),
+  published          = as.Date("2026-12-15"),
+  revision           = "031142af9fc9bc0bf3178a4e39fe02beaf93ff78",
+  onet_version       = "30.2",
+  claude_ai_plans    = "Free, Pro and Max",
+  claude_ai_products = "Claude chat and Cowork",
+  sample_window      = "calendar month",
+  min_obs_rule       = "Cell-level aggregation thresholds plus a per-geography sample floor",
+  api_scope          = "1P API excluding Claude Code",
+  classifier_model   = "Claude Sonnet 4.6",
+  stringsAsFactors   = FALSE
+)
+
 # Comparability fields checked by aei_comparability() and
 # aei_compare(), with the source each applies to and the note shown
-# when two releases differ on it. `schema` is derived from the release
-# date by .aei_release_schema() rather than stored above.
+# when two releases differ on it. `schema` and `series` are derived
+# from the release id by .aei_release_schema() and
+# .aei_release_series() rather than stored above.
 .aei_comparability_fields <- data.frame(
-  field  = c("schema", "claude_ai_plans", "claude_ai_products",
+  field  = c("series", "schema", "claude_ai_plans", "claude_ai_products",
              "sample_window", "min_obs_rule", "api_scope",
              "classifier_model"),
-  label  = c("File schema", "Plans sampled", "Products sampled",
+  label  = c("Series", "File schema", "Plans sampled", "Products sampled",
              "Sample window", "Minimum-observation rule", "API traffic scope",
              "Classifier model"),
-  source = c("both", "claude_ai", "claude_ai", "both", "claude_ai", "1p_api",
-             "both"),
+  source = c("both", "both", "claude_ai", "claude_ai", "both", "claude_ai",
+             "1p_api", "both"),
   note   = c(
+    "The releases belong to different series or versions.",
     "Tables use different layouts and cannot be joined directly.",
     "The user population differs, so changes partly reflect who is sampled, not only how usage moved.",
     "The products covered differ, so changes partly reflect what is sampled.",
@@ -126,12 +163,28 @@
 #   - "monthly" : 2026-06-26 onwards. Calendar-month aggregates with
 #                 `geo_level`, `category_name`, `metric_id` columns and
 #                 one file per source (no raw/enriched variant).
+# Versioned releases ("v1.0") return "versioned": one file per source
+# holding every month, read with aei_panel().
 .aei_release_schema <- function(release_id) {
+  if (.aei_is_versioned(release_id)) return("versioned")
   d <- .aei_release_id_date(release_id)
   if (is.na(d)) return("unknown")
   if (d < as.Date("2025-09-15")) return("wide")
   if (d < as.Date("2026-06-26")) return("long")
   "monthly"
+}
+
+# Versioned release directories look like "v1.0", "v1.1", "v2.0".
+.aei_is_versioned <- function(ids) {
+  grepl("^v\\d+\\.\\d+$", ids)
+}
+
+# The series a release belongs to, for aei_comparability().
+.aei_release_series <- function(release_id) {
+  if (.aei_is_versioned(release_id)) {
+    return(paste0("versioned monthly series (", release_id, ")"))
+  }
+  "dated release"
 }
 
 # Session-level memo of the live release directories on Hugging Face,
@@ -140,14 +193,26 @@
 # bundled release list.
 .aei_live_cache <- new.env(parent = emptyenv())
 
-.aei_live_release_ids <- function() {
-  if (!is.null(.aei_live_cache$ids)) return(.aei_live_cache$ids)
+.aei_live_root <- function() {
+  if (!is.null(.aei_live_cache$root)) return(.aei_live_cache$root)
   listing <- tryCatch(.aei_hf_list(""), error = function(e) NULL)
-  if (is.null(listing) || nrow(listing) == 0L) return(character(0L))
-  ids <- listing$path[listing$type == "directory" &
-                      grepl("^release_\\d{4}_\\d{2}_\\d{2}$", listing$path)]
-  .aei_live_cache$ids <- ids
-  ids
+  if (is.null(listing) || nrow(listing) == 0L) return(NULL)
+  .aei_live_cache$root <- listing
+  listing
+}
+
+.aei_live_release_ids <- function() {
+  listing <- .aei_live_root()
+  if (is.null(listing)) return(character(0L))
+  listing$path[listing$type == "directory" &
+               grepl("^release_\\d{4}_\\d{2}_\\d{2}$", listing$path)]
+}
+
+# Versioned release directories on Hugging Face ("v1.0", ...).
+.aei_live_versions <- function() {
+  listing <- .aei_live_root()
+  if (is.null(listing)) return(character(0L))
+  listing$path[listing$type == "directory" & .aei_is_versioned(listing$path)]
 }
 
 # Resolve a user-supplied release argument to a canonical release_id.
@@ -158,12 +223,33 @@
 #                 (offline use degrades to the bundled list)
 #   - "2026_03_24" or "release_2026_03_24" : exact id (with or without prefix)
 #   - a Date or coercible string ("2026-03-24")
-.aei_resolve_release <- function(release, releases = NULL) {
+#   - a versioned release ("v1.0"), only when `allow_versioned = TRUE`;
+#     functions that read the dated-release files refuse it and point to
+#     aei_panel(). "latest" always means the latest dated release.
+.aei_resolve_release <- function(release, releases = NULL,
+                                 allow_versioned = FALSE) {
   if (is.null(releases)) {
     releases <- .aei_known_releases
   }
   if (length(release) != 1L) {
     cli::cli_abort("`release` must be a single value, got length {length(release)}.")
+  }
+  if (is.character(release) && .aei_is_versioned(release)) {
+    if (!allow_versioned) {
+      cli::cli_abort(c(
+        "{.val {release}} is a versioned monthly release, which this function does not read.",
+        "i" = "Read it with {.fn aei_panel}."
+      ))
+    }
+    known <- .aei_known_versions$version
+    if (!release %in% known) known <- union(known, .aei_live_versions())
+    if (!release %in% known) {
+      cli::cli_abort(c(
+        "Unknown versioned release {.val {release}}.",
+        "i" = "Known versions: {.val {sort(known)}}"
+      ))
+    }
+    return(release)
   }
   if (identical(release, "latest")) {
     ids <- union(releases$release_id, .aei_live_release_ids())
@@ -213,9 +299,14 @@
   }
 }
 
-# Build a raw resolve URL for a given release + relative path.
-.aei_resolve_url <- function(release_id, relpath) {
-  paste(.aei_resolve_base, release_id, relpath, sep = "/")
+# Build a raw resolve URL for a given release + relative path. A
+# `revision` (a Hugging Face commit id or ref) reads the file as it was
+# at that commit rather than on the main branch.
+.aei_resolve_url <- function(release_id, relpath, revision = "main") {
+  base <- if (identical(revision, "main")) .aei_resolve_base
+          else paste0(.aei_hf_base, "/resolve/",
+                      utils::URLencode(revision, reserved = TRUE))
+  paste(base, release_id, relpath, sep = "/")
 }
 
 # Format bytes as a human-readable string (B / KB / MB / GB / TB).

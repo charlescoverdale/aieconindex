@@ -4,7 +4,7 @@
 #' provenance metadata. Use it to splice the AEI to any external data
 #' frame on a shared key column, for example joining country-level
 #' AEI shares to working-age employment counts from a national
-#' labour-force survey, or joining O*NET task identifiers to a
+#' labour-force survey, or joining O&ast;NET task identifiers to a
 #' user-supplied occupational crosswalk (SOC to ANZSCO, SOC to ISCO,
 #' SOC to SOC2020 UK, etc.).
 #'
@@ -18,7 +18,7 @@
 #' code system, or different case).
 #'
 #' For occupational crosswalks: the long-format AEI schema (from
-#' 2025-09-15 onwards) carries the O*NET task identifier in the
+#' 2025-09-15 onwards) carries the O&ast;NET task identifier in the
 #' `cluster_name` column when `facet == "onet_task"`, and SOC major
 #' group codes appear in `cluster_name` when `facet == "onet_task"`
 #' and `variable == "soc_pct"`. See `data_documentation.md` in each

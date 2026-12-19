@@ -8,7 +8,9 @@
 
 The [Anthropic Economic Index](https://www.anthropic.com/economic-index) (AEI) is a recurring open dataset that maps real Claude conversations to occupations and tasks. Anthropic classifies millions of conversations against the U.S. Department of Labor's [O*NET](https://www.onetonline.org/) task taxonomy and the Standard Occupational Classification (SOC) system, and publishes the resulting usage shares on [Hugging Face](https://huggingface.co/datasets/Anthropic/EconomicIndex) under CC-BY-4.0. Each release also splits conversations into automation-style interactions (the user delegates to Claude) and augmentation-style interactions (the user works through a task with Claude). From the September 2025 release onwards, the data is broken down by country and US state. Methodology is documented in [Handa et al. (2025)](https://arxiv.org/abs/2503.04761); the privacy-preserving classification pipeline is described in [Tamkin et al. (2024)](https://arxiv.org/abs/2412.13678).
 
-Six releases have shipped between February 2025 and June 2026, covering Claude 3.5 Sonnet through the current model family. From June 2026 the index moved to calendar-month aggregates with country and subregion breakdowns, and Anthropic also publishes standalone labor market impact tables (job exposure and task penetration). `aieconindex` lists releases, fetches usage tables, retrieves task statements and request hierarchies, exposes country and subregion slices, fetches the labor market tables, caches downloads, and produces ready-made citations. Schema differences across releases are handled internally, and releases published after this package version was built still resolve via the live Hugging Face listing. Three runtime dependencies (`cli`, `httr2`, `jsonlite`) plus base R. No API key needed.
+Six dated releases shipped between February 2025 and June 2026, covering Claude 3.5 Sonnet through the current model family. Since December 2026 Anthropic has published the index as a versioned monthly series instead: `v1.0` holds monthly data from April 2024 by country, subregion, O*NET task, request topic and occupation, every release carries the full history, and a new release follows about 45 days after each month ends. Anthropic also publishes labor market impact tables (job exposure, task penetration and the O*NET task crosswalk behind them, in dated vintages) and robot exposure ratings for O*NET tasks.
+
+`aieconindex` reads the monthly panel with the release pinned and every download checked against its published SHA-256, lists the documented breaks in sample and method within and between releases, fetches the dated releases' usage tables, task statements, request hierarchies and country slices, fetches the labor market and robot exposure tables, caches downloads, and produces ready-made citations. Schema differences across releases are handled internally, and releases published after this package version was built still resolve via the live Hugging Face listing. Three runtime dependencies (`cli`, `httr2`, `jsonlite`) plus base R; with `arrow` installed, the monthly panel is read from Hugging Face's Parquet conversion, a fifth of the size of the CSV. No API key needed.
 
 ## Table of contents
 
@@ -16,6 +18,7 @@ Six releases have shipped between February 2025 and June 2026, covering Claude 3
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [Function reference](#function-reference)
+  - [Monthly panel](#monthly-panel)
   - [Discovery](#discovery)
   - [Download](#download)
   - [Structured access](#structured-access)
@@ -51,30 +54,76 @@ library(aieconindex)
 
 # 1. See what's available
 aei_releases()
-#> # AEI: releases · 6 rows
-#>          release_id release_date               model
-#>  release_2026_06_26   2026-06-26   All Claude models
-#>  release_2026_03_24   2026-03-24 Claude Opus 4.5/4.6
-#>  release_2026_01_15   2026-01-15   Claude Sonnet 4.5
-#>  release_2025_09_15   2025-09-15     Claude Sonnet 4
-#>  release_2025_03_27   2025-03-27   Claude 3.7 Sonnet
-#>  release_2025_02_10   2025-02-10   Claude 3.5 Sonnet
+#> # AEI: releases · 7 rows
+#>           release_id release_date               model
+#> 1               v1.0   2026-12-15   All Claude models
+#> 2 release_2026_06_26   2026-06-26   All Claude models
+#> 3 release_2026_03_24   2026-03-24 Claude Opus 4.5/4.6
+#> 4 release_2026_01_15   2026-01-15   Claude Sonnet 4.5
+#> 5 release_2025_09_15   2025-09-15     Claude Sonnet 4
+#> 6 release_2025_03_27   2025-03-27   Claude 3.7 Sonnet
+#> 7 release_2025_02_10   2025-02-10   Claude 3.5 Sonnet
 #> ...
 
-# 2. Look inside a release
+# 2. Read the monthly panel: the share of UK Claude.ai conversations
+#    that are for work, April 2024 to October 2026
+uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
+                metric_id = "use_case_work_pct",
+                version = "v1.0", release = "2026-10")
+tail(uk[, c("date_start", "value")])
+#> # AEI: panel · release=v1.0 release-2026-10 · facet=claude_ai · 6 documented breaks · 6 rows
+#>    date_start value
+#> 26 2026-05-01 40.48
+#> 27 2026-06-01 46.54
+#> 28 2026-07-01 45.12
+#> 29 2026-08-01 41.47
+#> 30 2026-09-01 42.84
+#> 31 2026-10-01 45.64
+
+# 3. Look inside a dated release
 aei_files("2025-09-15", recursive = TRUE)
 
-# 3. Fetch the canonical usage table
+# 4. Fetch a dated release's usage table
 df <- aei_index("2025-09-15", source = "claude_ai", variant = "enriched")
 
-# 4. Slice to a country
-uk <- aei_geography("2025-09-15", country = "GBR")
+# 5. Slice to a country
+uk_2025 <- aei_geography("2025-09-15", country = "GBR")
 
-# 5. Cite the dataset
+# 6. Cite the dataset
 aei_cite("2025-09-15", format = "bibtex")
 ```
 
 ## Function reference
+
+### Monthly panel
+
+| Function | Returns |
+|---|---|
+| `aei_panel(source, geo_id, geo_level, category_name, hierarchy_level, metric_id, month, version, release)` | The versioned monthly panel for one source, filtered while reading, as an `aei_tbl` with `Date` months |
+| `aei_compare_months(month_a, month_b, ...)` | Month-on-month diff within a version, with the documented breaks between the months flagged |
+| `aei_breaks(version, source, month)` | Documented changes in measurement within a version, with dates for plot shading |
+| `aei_break_dummies(x, types)` | `x` with step dummies for lasting breaks and pulse dummies for one-off months, for regressions |
+
+Sources are `"claude_ai"` (Claude chat and Cowork, from April 2024, global, country and subregion rows), `"claude_code"` and `"1p_api"` (from April 2026, global only). Every release carries the full history, so the newest is the only one you need; pin `version` and `release` to reproduce a result after Anthropic publishes the next month. A pinned release is read from the Hugging Face commit that published it.
+
+```r
+# The share of UK Claude.ai conversations that are for work, by month
+uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
+                metric_id = "use_case_work_pct",
+                version = "v1.0", release = "2026-10")
+
+# Documented breaks inside the panel, for shading a chart
+aei_breaks("v1.0", source = "claude_ai", month = uk$date_start)
+
+# Step and pulse dummies for a regression
+uk <- aei_break_dummies(uk)
+
+# Per-capita usage index, every country, October 2026
+pc <- aei_panel("claude_ai", geo_level = "country", category_name = "overall",
+                metric_id = "usage_per_capita_index", month = "2026-10")
+```
+
+The `claude_ai` CSV of `v1.0` is 1.9 GB. With the `arrow` package installed, `aei_panel()` downloads the Parquet conversion Hugging Face publishes for the newest release (about 400 MB) and filters it without reading it all into memory; otherwise it reads the CSV in chunks. CSVs are checked against the SHA-256 in the release `manifest.json` and Parquet files against Hugging Face's SHA-256 and the manifest's row count, so a conversion that lags behind a new release is never read.
 
 ### Discovery
 
@@ -124,7 +173,9 @@ report    <- aei_download("2026-01-15", "aei_v4_appendix.pdf")  # returns local 
 | `aei_clusters(release, source)` | Request-hierarchy tree (Clio output) as a parsed nested list |
 | `aei_tasks(release)` | O*NET task statements bundled with the release as an `aei_tbl` |
 | `aei_geography(release, country, geography)` | Country, US-state, or subregion filter on the usage table |
-| `aei_labor_market(table)` | Standalone labor market impacts tables (`"job_exposure"`, `"task_penetration"`) |
+| `aei_labor_market(table, vintage)` | Labor market impacts tables (`"job_exposure"`, `"task_penetration"`) from the `"2026_03"` or `"2026_12"` vintage |
+| `aei_task_matches(vintage)` | The O*NET 20.1 to 27.2 task crosswalk behind the 2026_12 vintage, with the match type |
+| `aei_robot_exposure(table)` | Robot exposure index by occupation (`"occupations"`) or ratings by task (`"tasks"`) |
 
 ```r
 # Clio-derived request hierarchy (from 2025-09-15 onwards)
@@ -145,9 +196,15 @@ us_states <- aei_geography("2025-09-15", geography = "state_us")
 # All subregions in the monthly schema (2026-06-26 onwards)
 subs <- aei_geography("2026-06-26", geography = "subregion")
 
-# Standalone labor market impacts tables
-exposure    <- aei_labor_market("job_exposure")
+# Labor market impacts tables: the December 2026 scores, and the March
+# 2026 scores that 0.2.2 and earlier returned
+exposure    <- aei_labor_market("job_exposure", vintage = "2026_12")
+exposure_03 <- aei_labor_market("job_exposure", vintage = "2026_03")
 penetration <- aei_labor_market("task_penetration")
+matches     <- aei_task_matches()
+
+# Robot exposure index (0 to 3) by O*NET occupation
+robots <- aei_robot_exposure("occupations")
 ```
 
 Country codes are ISO-3 (`"GBR"`, `"AUS"`, `"USA"`). In the monthly schema (2026-06-26 onwards) subregions carry ISO 3166-2 codes, so US states appear as `"US-CA"`, `"US-NY"`, and so on. Releases before 2025-09-15 have no geographic data; the function errors informatively.
@@ -157,7 +214,7 @@ Country codes are ISO-3 (`"GBR"`, `"AUS"`, `"USA"`). In the monthly schema (2026
 | Function | Returns |
 |---|---|
 | `aei_compare(release_a, release_b, ...)` | Release-on-release diff with `value_a`, `value_b`, `delta`, `pct_change`; join keys auto-detected from the shared schema; messages when the releases differ in sample or method |
-| `aei_comparability(releases, source)` | Documented sample and method breaks between releases (plans, products, sample window, suppression rule, schema); run before building a panel |
+| `aei_comparability(releases, source, months)` | Documented sample and method breaks between releases (plans, products, sample window, suppression rule, classifier, schema, series), or between months of the versioned series; run before building a panel |
 | `aei_link(x, y, by, type)` | Generic merge that preserves the `aei_tbl` class; for splicing AEI to user-supplied data on a shared key |
 | `aei_concentration(x, share_col, group_cols, top_n)` | HHI, top-N concentration ratio, Shannon entropy on usage shares |
 
@@ -169,6 +226,12 @@ head(diff[order(-abs(diff$delta)), ])
 
 # Which breaks sit inside a three-wave country panel?
 aei_comparability(c("2025-09-15", "2026-01-15", "2026-03-24"))
+
+# Is the dated June 2026 release comparable with the monthly series?
+aei_comparability(c("2026-06-26", "v1.0"))
+
+# And May against October 2026 within it?
+aei_comparability(months = c("2026-05", "2026-10"), version = "v1.0")
 
 # Splice AEI country shares to your own GDP-per-capita table
 overlay <- data.frame(
@@ -198,6 +261,7 @@ aei_cite()                                         # text, project-wide, with pa
 aei_cite("2025-09-15", format = "bibtex")          # BibTeX, both refs
 aei_cite("2026-03-24", format = "bibentry")        # bibentry object (multi-entry)
 aei_cite(format = "text", method = FALSE)          # dataset only
+aei_cite(attr(uk, "aei_query")$release)            # the monthly release read
 ```
 
 ### Cache management
@@ -280,7 +344,13 @@ cat(aei_cite("2025-09-15", format = "bibtex"), file = "refs.bib", append = TRUE)
 
 ## Releases covered
 
-The package recognises every release published to Hugging Face up to 2026-06-26. Releases published after this package version was built are discovered automatically via the Hugging Face tree API: they appear in `aei_releases()`, resolve in every data function (including `"latest"`), and default to the newest known schema.
+The package recognises every release published to Hugging Face up to release-2026-10 of `v1.0`. Releases published after this package version was built are discovered automatically via the Hugging Face API: dated releases appear in `aei_releases()`, resolve in every data function (including `"latest"`), and default to the newest known schema; new months of `v1.0`, and new versions, resolve in `aei_panel()`.
+
+| Version | First release | Coverage | Notes |
+|---|---|---|---|
+| `v1.0` | `release-2026-10` (2026-12-15) | `claude_ai` from April 2024; `claude_code` and `1p_api` from April 2026 | Monthly, full history in every release; classified by Claude Sonnet 4.6 against O*NET 30.2; April and May 2026 re-issued; read with `aei_panel()` |
+
+The dated releases:
 
 | Release | Headline model | Notes |
 |---|---|---|
@@ -291,7 +361,7 @@ The package recognises every release published to Hugging Face up to 2026-06-26.
 | `release_2026_03_24` | Claude Opus 4.5/4.6 | Learning curves added |
 | `release_2026_06_26` | All Claude models | Monthly cadence (April + May 2026); Artifacts metrics; new geo/category/metric schema |
 
-Each release ships its own `data_documentation.md` on Hugging Face. The package's `aei_releases()` blends bundled metadata (model, report URL) with a live Hugging Face listing. Anthropic also publishes a standalone `labor_market_impacts` directory (job exposure and task penetration tables), available via `aei_labor_market()`.
+Each release ships its own `data_documentation.md` (or, for versions, `README.md`) on Hugging Face. The package's `aei_releases()` blends bundled metadata (model, report URL) with a live Hugging Face listing. Anthropic also publishes a `labor_market_impacts` directory (job exposure and task penetration tables in vintages `2026_03` and `2026_12`, and the task crosswalk), available via `aei_labor_market()` and `aei_task_matches()`, and a `robot_exposure` directory, available via `aei_robot_exposure()`.
 
 ## Caching
 
@@ -301,7 +371,7 @@ Downloaded files are cached under the path returned by `aei_cache_dir()`, which 
 options(aieconindex.cache_dir = "/your/preferred/path")
 ```
 
-Cache is keyed by release identifier and relative path, so re-downloads are byte-identical to the original.
+Cache is keyed by release identifier and relative path, so re-downloads are byte-identical to the original. Versioned releases are cached by version and release month (`v1.0/2026-10/`), since the version directory on Hugging Face changes every month.
 
 ```r
 aei_cache_info()
@@ -365,7 +435,7 @@ For Anthropic-introduced schema changes that break `aei_index()` or `aei_geograp
 
 ## Licensing and attribution
 
-This package is released under the [MIT License](LICENSE).
+This package is released under the [MIT License](LICENSE.md).
 
 The underlying Anthropic Economic Index dataset is released by Anthropic under [Creative Commons Attribution 4.0 International (CC-BY-4.0)](https://creativecommons.org/licenses/by/4.0/). When using this package to retrieve or redistribute that data, attribution to Anthropic and to [Handa et al. (2025)](https://arxiv.org/abs/2503.04761) is required. Use `aei_cite()` for ready-made citation strings.
 

@@ -7,8 +7,10 @@
 aei_files(release = "latest", recursive = TRUE)
 }
 \arguments{
-\item{release}{A release identifier. Either \code{"latest"}, a release id
-such as \code{"release_2026_03_24"}, or a date string \code{"2026-03-24"}.}
+\item{release}{A release identifier. Either \code{"latest"} (the latest
+dated release), a release id such as \code{"release_2026_03_24"}, a date
+string \code{"2026-03-24"}, or a version of the monthly series such as
+\code{"v1.0"}.}
 
 \item{recursive}{Logical. If \code{TRUE} (the default), recurse into
 subdirectories. If \code{FALSE}, list only the top level of the release.}

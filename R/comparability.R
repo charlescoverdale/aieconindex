@@ -38,19 +38,48 @@
 #'
 #' The classifier model is the model Anthropic used to assign
 #' conversations to tasks and interaction modes. It is documented for
-#' 2025-09-15 (Claude Sonnet 4) and 2026-01-15 (Claude Sonnet 4.5) and
-#' not stated for later releases. It differs from the headline model
-#' in [aei_releases()], which is not compared.
+#' 2025-09-15 (Claude Sonnet 4), 2026-01-15 (Claude Sonnet 4.5) and the
+#' versioned series `v1.0` (Claude Sonnet 4.6, every month) and not
+#' stated for 2026-03-24 or 2026-06-26. It differs from the headline
+#' model in [aei_releases()], which is not compared.
+#'
+#' **The versioned monthly series.** A versioned release such as
+#' `"v1.0"` can be compared with the dated releases. Anthropic states
+#' that data from the dated releases is not directly comparable with the
+#' versioned series, so the `series` field is always flagged between
+#' them; `v1.0` also re-issues April and May 2026 with values that
+#' differ from the 2026-06-26 release.
+#'
+#' Within a version, pass `months` instead of `releases` to check months
+#' of [aei_panel()] against each other. Months are sorted and each
+#' adjacent pair is checked against the changes Anthropic documents for
+#' the version (see [aei_breaks()]): for `v1.0`, the new `claude_ai`
+#' sampling method in April 2026, `1p_api` dropping automated background
+#' calls in August 2026, long-running Cowork and `claude_code` sessions
+#' added in September 2026, chat and Cowork sampled together from
+#' October 2026, partial months when sources begin, lower geolocation
+#' coverage in April and May 2024, and the re-issued April and May 2026.
+#' A lasting change is flagged for the pair of months it falls between;
+#' a one-off month is flagged for any pair that includes it.
 #'
 #' @param releases A character vector of two or more release
-#'   identifiers. See [aei_files()].
-#' @param source Character. Either `"claude_ai"` or `"1p_api"`. Only the
-#'   fields that apply to that source are checked.
+#'   identifiers: dated releases (see [aei_files()]) or versions such as
+#'   `"v1.0"`. Leave `NULL` when passing `months`.
+#' @param source Character. One of `"claude_ai"` (the default),
+#'   `"1p_api"`, or `"claude_code"`. Only the fields that apply to that
+#'   source are checked. `"claude_code"` is in the versioned series only.
+#' @param months Months of the versioned monthly series to check against
+#'   each other, as `"YYYY-MM"`, `"YYYY-MM-DD"` or `Date` values.
+#' @param version The version `months` refer to: `"v1.0"` or `"latest"`
+#'   (the default).
 #'
 #' @return An [aei_tbl] with one row per flagged field and columns
 #'   `release_a`, `release_b`, `field`, `label`, `value_a`, `value_b`,
-#'   `status` (`"differs"`, `"conflicting"`, or `"undocumented"`), and
-#'   `note`. A table
+#'   `status`, and `note`. Between releases, `status` is `"differs"`,
+#'   `"conflicting"`, or `"undocumented"`. Between months, `release_a`
+#'   and `release_b` name the version and month (`"v1.0 2026-05"`),
+#'   `value_a` and `value_b` are `NA`, and `status` is the type of
+#'   change: `"break"`, `"partial"`, `"caveat"`, or `"reissued"`. A table
 #'   with zero rows means no documented differences.
 #'
 #' @family analysis
@@ -62,17 +91,37 @@
 #'
 #' # The breaks in a three-wave country panel
 #' aei_comparability(c("2025-09-15", "2026-01-15", "2026-03-24"))
-aei_comparability <- function(releases, source = c("claude_ai", "1p_api")) {
+#'
+#' # The dated June 2026 release against the versioned series
+#' aei_comparability(c("2026-06-26", "v1.0"))
+#'
+#' # Months of the versioned series: May against October 2026
+#' aei_comparability(months = c("2026-05", "2026-10"), version = "v1.0")
+aei_comparability <- function(releases = NULL,
+                              source = c("claude_ai", "1p_api", "claude_code"),
+                              months = NULL, version = "latest") {
   source <- match.arg(source)
+  if (!is.null(months)) {
+    if (!is.null(releases)) {
+      cli::cli_abort("Pass {.arg releases} or {.arg months}, not both.")
+    }
+    return(.aei_comparability_months(months, source, version))
+  }
   if (!is.character(releases) || length(releases) < 2L) {
     cli::cli_abort("{.arg releases} must be a character vector of at least two releases.")
   }
   ids <- unique(vapply(releases, .aei_resolve_release, character(1L),
-                       USE.NAMES = FALSE))
+                       allow_versioned = TRUE, USE.NAMES = FALSE))
   if (length(ids) < 2L) {
     cli::cli_abort("{.arg releases} must name at least two different releases.")
   }
-  ids <- ids[order(.aei_release_id_date(ids))]
+  if (identical(source, "claude_code") && !all(.aei_is_versioned(ids))) {
+    cli::cli_abort(c(
+      "{.val claude_code} is a source of the versioned series only.",
+      "i" = "Compare it across versions, or use {.arg months}."
+    ))
+  }
+  ids <- ids[.aei_release_order(ids)]
   pairs <- lapply(seq_len(length(ids) - 1L), function(i) {
     .aei_comparability_pair(ids[i], ids[i + 1L], source)
   })
@@ -86,15 +135,67 @@ aei_comparability <- function(releases, source = c("claude_ai", "1p_api")) {
   ))
 }
 
+# Order release ids oldest to newest: dated releases by date, then
+# versioned releases by version number (every version post-dates the
+# dated releases).
+.aei_release_order <- function(ids) {
+  ver <- .aei_is_versioned(ids)
+  num <- rep(NA_real_, length(ids))
+  num[!ver] <- as.numeric(.aei_release_id_date(ids[!ver]))
+  if (any(ver)) {
+    v <- numeric_version(sub("^v", "", ids[ver]))
+    num[ver] <- 1e6 + rank(v, ties.method = "first")
+  }
+  order(num, na.last = FALSE)
+}
+
+# Check months of a versioned release against each other.
+.aei_comparability_months <- function(months, source, version) {
+  version <- .aei_resolve_version(version)
+  m <- sort(.aei_months(months))
+  if (length(m) < 2L) {
+    cli::cli_abort("{.arg months} must name at least two different months.")
+  }
+  pairs <- lapply(seq_len(length(m) - 1L), function(i) {
+    b <- .aei_breaks_between(version, source, m[i], m[i + 1L])
+    data.frame(
+      release_a = rep(paste(version, substr(m[i], 1L, 7L)), nrow(b)),
+      release_b = rep(paste(version, substr(m[i + 1L], 1L, 7L)), nrow(b)),
+      field     = b$field,
+      label     = b$label,
+      value_a   = rep(NA_character_, nrow(b)),
+      value_b   = rep(NA_character_, nrow(b)),
+      status    = b$type,
+      note      = if (nrow(b)) paste0(substr(b$month, 1L, 7L), ": ", b$note)
+                  else character(0L),
+      stringsAsFactors = FALSE
+    )
+  })
+  out <- do.call(rbind, pairs)
+  rownames(out) <- NULL
+  new_aei_tbl(out, list(
+    endpoint   = "comparability",
+    release    = paste(version, paste(substr(m, 1L, 7L), collapse = ", ")),
+    facet      = source,
+    fetched_at = Sys.time()
+  ))
+}
+
 # Compare the comparability fields of two resolved release ids for one
 # source. Returns a plain data frame (possibly with zero rows).
 .aei_comparability_pair <- function(id_a, id_b, source,
                                     known = .aei_known_releases,
-                                    fields = .aei_comparability_fields) {
+                                    fields = .aei_comparability_fields,
+                                    versions = .aei_known_versions) {
   fields <- fields[fields$source %in% c("both", source), , drop = FALSE]
   value_of <- function(id, field) {
     if (identical(field, "schema")) return(.aei_release_schema(id))
-    row <- known[known$release_id == id, , drop = FALSE]
+    if (identical(field, "series")) return(.aei_release_series(id))
+    row <- if (.aei_is_versioned(id)) {
+      versions[versions$version == id, , drop = FALSE]
+    } else {
+      known[known$release_id == id, , drop = FALSE]
+    }
     if (nrow(row) == 0L || !field %in% names(row)) return(NA_character_)
     as.character(row[[field]][1L])
   }
@@ -115,6 +216,10 @@ aei_comparability <- function(releases, source = c("claude_ai", "1p_api")) {
                         paste("Anthropic's sources disagree for at least one release, so this may have changed.",
                               fields$note),
                         fields$note))
+  if ("series" %in% fields$field) {
+    i <- which(fields$field == "series")
+    note[i] <- .aei_series_note(id_a, id_b)
+  }
   data.frame(
     release_a = rep(id_a, sum(keep)),
     release_b = rep(id_b, sum(keep)),
@@ -148,4 +253,27 @@ aei_comparability <- function(releases, source = c("claude_ai", "1p_api")) {
     class = "aei_comparability_message"
   )
   invisible(NULL)
+}
+
+# The note for a change of series: dated releases against a version
+# name the months the version re-issued; two versions point to the
+# changelog.
+.aei_series_note <- function(id_a, id_b) {
+  ver <- .aei_is_versioned(c(id_a, id_b))
+  if (all(ver)) {
+    return("A new version revises months already published or changes how the data are produced; see the changelog in the version README.")
+  }
+  v <- c(id_a, id_b)[ver][1L]
+  re <- .aei_series_breaks_tbl[.aei_series_breaks_tbl$version == v &
+                               .aei_series_breaks_tbl$type == "reissued", ,
+                               drop = FALSE]
+  out <- "Anthropic states that data from the dated releases is not directly comparable with the versioned monthly series."
+  if (nrow(re)) {
+    months <- format(as.Date(re$month), "%B %Y")
+    out <- paste0(out, " ", v, " also re-issues ",
+                  paste(unique(months), collapse = " and "), " for ",
+                  paste(unique(re$source), collapse = " and "),
+                  ", so values for those months differ from the dated releases.")
+  }
+  out
 }

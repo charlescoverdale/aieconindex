@@ -4,20 +4,36 @@
 \alias{aei_comparability}
 \title{Check whether Anthropic Economic Index releases are comparable}
 \usage{
-aei_comparability(releases, source = c("claude_ai", "1p_api"))
+aei_comparability(
+  releases = NULL,
+  source = c("claude_ai", "1p_api", "claude_code"),
+  months = NULL,
+  version = "latest"
+)
 }
 \arguments{
 \item{releases}{A character vector of two or more release
-identifiers. See \code{\link[=aei_files]{aei_files()}}.}
+identifiers: dated releases (see \code{\link[=aei_files]{aei_files()}}) or versions such as
+\code{"v1.0"}. Leave \code{NULL} when passing \code{months}.}
 
-\item{source}{Character. Either \code{"claude_ai"} or \code{"1p_api"}. Only the
-fields that apply to that source are checked.}
+\item{source}{Character. One of \code{"claude_ai"} (the default),
+\code{"1p_api"}, or \code{"claude_code"}. Only the fields that apply to that
+source are checked. \code{"claude_code"} is in the versioned series only.}
+
+\item{months}{Months of the versioned monthly series to check against
+each other, as \code{"YYYY-MM"}, \code{"YYYY-MM-DD"} or \code{Date} values.}
+
+\item{version}{The version \code{months} refer to: \code{"v1.0"} or \code{"latest"}
+(the default).}
 }
 \value{
 An \link{aei_tbl} with one row per flagged field and columns
 \code{release_a}, \code{release_b}, \code{field}, \code{label}, \code{value_a}, \code{value_b},
-\code{status} (\code{"differs"}, \code{"conflicting"}, or \code{"undocumented"}), and
-\code{note}. A table
+\code{status}, and \code{note}. Between releases, \code{status} is \code{"differs"},
+\code{"conflicting"}, or \code{"undocumented"}. Between months, \code{release_a}
+and \code{release_b} name the version and month (\code{"v1.0 2026-05"}),
+\code{value_a} and \code{value_b} are \code{NA}, and \code{status} is the type of
+change: \code{"break"}, \code{"partial"}, \code{"caveat"}, or \code{"reissued"}. A table
 with zero rows means no documented differences.
 }
 \description{
@@ -59,9 +75,29 @@ the 2026-01-15 to 2026-03-24 one, and both are flagged.
 
 The classifier model is the model Anthropic used to assign
 conversations to tasks and interaction modes. It is documented for
-2025-09-15 (Claude Sonnet 4) and 2026-01-15 (Claude Sonnet 4.5) and
-not stated for later releases. It differs from the headline model
-in \code{\link[=aei_releases]{aei_releases()}}, which is not compared.
+2025-09-15 (Claude Sonnet 4), 2026-01-15 (Claude Sonnet 4.5) and the
+versioned series \code{v1.0} (Claude Sonnet 4.6, every month) and not
+stated for 2026-03-24 or 2026-06-26. It differs from the headline
+model in \code{\link[=aei_releases]{aei_releases()}}, which is not compared.
+
+\strong{The versioned monthly series.} A versioned release such as
+\code{"v1.0"} can be compared with the dated releases. Anthropic states
+that data from the dated releases is not directly comparable with the
+versioned series, so the \code{series} field is always flagged between
+them; \code{v1.0} also re-issues April and May 2026 with values that
+differ from the 2026-06-26 release.
+
+Within a version, pass \code{months} instead of \code{releases} to check months
+of \code{\link[=aei_panel]{aei_panel()}} against each other. Months are sorted and each
+adjacent pair is checked against the changes Anthropic documents for
+the version (see \code{\link[=aei_breaks]{aei_breaks()}}): for \code{v1.0}, the new \code{claude_ai}
+sampling method in April 2026, \verb{1p_api} dropping automated background
+calls in August 2026, long-running Cowork and \code{claude_code} sessions
+added in September 2026, chat and Cowork sampled together from
+October 2026, partial months when sources begin, lower geolocation
+coverage in April and May 2024, and the re-issued April and May 2026.
+A lasting change is flagged for the pair of months it falls between;
+a one-off month is flagged for any pair that includes it.
 }
 \examples{
 # Max-plan conversations are in 2026-03-24 but documented as absent
@@ -70,10 +106,19 @@ aei_comparability(c("2026-01-15", "2026-03-24"))
 
 # The breaks in a three-wave country panel
 aei_comparability(c("2025-09-15", "2026-01-15", "2026-03-24"))
+
+# The dated June 2026 release against the versioned series
+aei_comparability(c("2026-06-26", "v1.0"))
+
+# Months of the versioned series: May against October 2026
+aei_comparability(months = c("2026-05", "2026-10"), version = "v1.0")
 }
 \seealso{
 Other analysis:
+\code{\link[=aei_break_dummies]{aei_break_dummies()}},
+\code{\link[=aei_breaks]{aei_breaks()}},
 \code{\link[=aei_compare]{aei_compare()}},
+\code{\link[=aei_compare_months]{aei_compare_months()}},
 \code{\link[=aei_concentration]{aei_concentration()}},
 \code{\link[=aei_link]{aei_link()}}
 }

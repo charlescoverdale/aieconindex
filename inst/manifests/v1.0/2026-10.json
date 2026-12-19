@@ -1,0 +1,68 @@
+{
+  "release": "2026-10",
+  "version": "1.0",
+  "data_through": "2026-10-31",
+  "files": {
+    "1p_api.csv": {
+      "sha256": "2896100089f7f78dd4f2f4ffc98fac3c3e8b4ea988aa30b4c559af4a1aa18ba8",
+      "rows": 1006430
+    },
+    "README.md": {
+      "sha256": "098a6b0cb4881711ea42b5af07892bec7a0b78403bd90c72c1a1c372451acf72"
+    },
+    "claude_ai.csv": {
+      "sha256": "ed3f25026ca2d7664eb33d19bfb4e2385cb35cdb93e71da417ab48981eaa3e2f",
+      "rows": 15168807
+    },
+    "claude_code.csv": {
+      "sha256": "68ef66877138395db8b62722a9311e13d830baa28bb45790d9f2e7ed6810f7c7",
+      "rows": 620255
+    }
+  },
+  "schema": {
+    "date_start": "Date",
+    "date_end": "Date",
+    "geo_id": "String",
+    "geo_level": "String",
+    "category_name": "String",
+    "hierarchy_level": "Int64",
+    "metric_id": "String",
+    "value": "Float64",
+    "node_name": "String",
+    "node_external_id": "String"
+  },
+  "primary_key": [
+    "date_start",
+    "geo_level",
+    "geo_id",
+    "category_name",
+    "hierarchy_level",
+    "node_external_id",
+    "metric_id"
+  ],
+  "enums": {
+    "source_id": [
+      "1p_api",
+      "claude_ai",
+      "claude_code"
+    ],
+    "geo_level": [
+      "country",
+      "global",
+      "subregion"
+    ],
+    "category_name": [
+      "onet",
+      "overall",
+      "request",
+      "soc_occupation"
+    ]
+  },
+  "provenance": {
+    "release": "2026-10",
+    "snapshot_ts": "2026-12-01 03:40:16.511000+00:00",
+    "methodology_commit": "612b55859390db02de947262cca08dd11c0b0c3c",
+    "onet_version": "30.2",
+    "notes": "Economic Index release 2026-10"
+  }
+}

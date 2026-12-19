@@ -20,9 +20,9 @@ Returns the table of O*NET task statements that the Anthropic Economic
 Index uses as its task taxonomy.
 }
 \details{
-The O\emph{NET task statements file (\code{onet_task_statements.csv}) is
+The O*NET task statements file (\code{onet_task_statements.csv}) is
 shipped alongside the 2025-03-27 release; later releases reference
-O}NET through the enriched index file rather than redistributing
+O*NET through the enriched index file rather than redistributing
 the statements separately. The default \code{release} argument is set
 to \code{"2025-03-27"} for that reason. For later releases, the same
 task identifiers can be joined back from
@@ -51,6 +51,9 @@ Other core data:
 \code{\link[=aei_download]{aei_download()}},
 \code{\link[=aei_geography]{aei_geography()}},
 \code{\link[=aei_index]{aei_index()}},
-\code{\link[=aei_labor_market]{aei_labor_market()}}
+\code{\link[=aei_labor_market]{aei_labor_market()}},
+\code{\link[=aei_panel]{aei_panel()}},
+\code{\link[=aei_robot_exposure]{aei_robot_exposure()}},
+\code{\link[=aei_task_matches]{aei_task_matches()}}
 }
 \concept{core data}

@@ -100,6 +100,10 @@ summary.aei_tbl <- function(object, ...) {
     n <- nrow(q$comparability)
     parts <- c(parts, sprintf("%d comparability flag%s", n, if (n == 1L) "" else "s"))
   }
+  if (is.data.frame(q$breaks) && nrow(q$breaks) > 0L) {
+    n <- nrow(q$breaks)
+    parts <- c(parts, sprintf("%d documented break%s", n, if (n == 1L) "" else "s"))
+  }
   parts <- c(parts, sprintf("%d row%s", nrow(x), if (nrow(x) == 1L) "" else "s"))
   paste(parts, collapse = " \u00b7 ")
 }

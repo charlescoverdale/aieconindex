@@ -15,6 +15,12 @@
 #' Hugging Face, with the headline model and the Anthropic report PDF
 #' included when one is bundled.
 #'
+#' For the versioned monthly series, pass the version and release as
+#' [aei_panel()] records them, `attr(x, "aei_query")$release` (for
+#' example `"v1.0 release-2026-10"`), to cite the release read, in the
+#' form Anthropic's version README gives. A version alone (`"v1.0"`)
+#' cites the newest release of it bundled with the package.
+#'
 #' Hugging Face datasets do not currently issue DOIs by default; the
 #' `url` field is the stable Hugging Face path. The methodological
 #' source paper is on arXiv and has a permanent identifier
@@ -49,6 +55,7 @@
 #' aei_cite("2026-03-24", format = "bibtex")
 #' aei_cite("2025-09-15", format = "bibentry")
 #' aei_cite(format = "text", method = FALSE)
+#' aei_cite("v1.0 release-2026-10", format = "bibtex", method = FALSE)
 aei_cite <- function(release = "all",
                      format = c("text", "bibtex", "bibentry"),
                      method = TRUE) {
@@ -59,6 +66,26 @@ aei_cite <- function(release = "all",
     note  <- "Hugging Face dataset, released CC-BY-4.0"
     key   <- "aei"
     url   <- "https://huggingface.co/datasets/Anthropic/EconomicIndex"
+    report_url <- NA_character_
+  } else if (is.character(release) && length(release) == 1L &&
+             grepl("^v\\d+\\.\\d+([ /]release-\\d{4}-\\d{2})?$", release)) {
+    version <- sub("^(v\\d+\\.\\d+).*$", "\\1", release)
+    month <- if (grepl("release-", release)) sub("^.*release-", "", release)
+             else {
+               kv <- .aei_known_versions[.aei_known_versions$version == version, ]
+               if (nrow(kv)) max(kv$release) else NA_character_
+             }
+    if (is.na(month)) {
+      cli::cli_abort("No release of {.val {version}} is bundled; pass one, such as {.val {version} release-2026-10}.")
+    }
+    title <- sprintf("Anthropic Economic Index data (release-%s, %s)", month, version)
+    year  <- substr(month, 1L, 4L)
+    kv <- .aei_known_versions[.aei_known_versions$version == version &
+                              .aei_known_versions$release == month, ]
+    if (nrow(kv)) year <- format(kv$published[1L], "%Y")
+    note  <- "Versioned monthly series. CC-BY-4.0."
+    key   <- sprintf("aei-release-%s-%s", month, version)
+    url   <- "https://www.anthropic.com/economic-index"
     report_url <- NA_character_
   } else {
     release_id <- .aei_resolve_release(release)

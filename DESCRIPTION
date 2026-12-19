@@ -12,13 +12,18 @@ Description: Provides clean, tidy access to the 'Anthropic Economic Index'
     Classification' system, following the methodology of Handa et al.
     (2025) <doi:10.48550/arXiv.2503.04761> and the privacy-preserving system 'Clio'
     of Tamkin et al. (2024) <doi:10.48550/arXiv.2412.13678>. Functions list available
-    releases, fetch raw and enriched usage tables, retrieve task
-    statements, request hierarchies, country-level breakdowns, and the
-    standalone labor market impacts tables (job exposure and task
-    penetration), compare two releases, join the index to user-supplied
-    data on a shared key, and compute usage-concentration metrics
-    (Herfindahl-Hirschman Index, top-N concentration ratios, Shannon
-    entropy). Data is cached locally for subsequent calls.
+    releases, read the versioned monthly panel (from April 2024, by
+    country, category and metric) with releases pinned and downloads
+    checked against the published 'SHA-256' hashes, list the documented
+    breaks in sample and method within and between releases, fetch raw
+    and enriched usage tables, task statements, request hierarchies,
+    country-level breakdowns, the labor market impacts tables (job
+    exposure, task penetration and the 'O*NET' task crosswalk) and the
+    robot exposure ratings, compare two releases or two months, join
+    the index to user-supplied data on a shared key, and compute
+    usage-concentration metrics (Herfindahl-Hirschman Index, top-N
+    concentration ratios, Shannon entropy). Data is cached locally for
+    subsequent calls.
     Reproducibility helpers produce 'BibTeX' or plain-text citations
     that include the methodological source paper. This product uses the
     'Anthropic Economic Index' data (released under CC-BY by
@@ -26,7 +31,8 @@ Description: Provides clean, tidy access to the 'Anthropic Economic Index'
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-US
-URL: https://github.com/charlescoverdale/aieconindex
+URL: https://github.com/charlescoverdale/aieconindex,
+    https://charlescoverdale.github.io/aieconindex/
 BugReports: https://github.com/charlescoverdale/aieconindex/issues
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.1.0)
@@ -38,9 +44,11 @@ Imports:
     tools,
     utils
 Suggests:
+    arrow,
+    digest,
     knitr,
     rmarkdown,
-    testthat (>= 3.0.0),
+    testthat (>= 3.1.7),
     withr
 VignetteBuilder: knitr
 Config/testthat/edition: 3

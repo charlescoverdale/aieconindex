@@ -48,6 +48,9 @@ Other core data:
 \code{\link[=aei_geography]{aei_geography()}},
 \code{\link[=aei_index]{aei_index()}},
 \code{\link[=aei_labor_market]{aei_labor_market()}},
+\code{\link[=aei_panel]{aei_panel()}},
+\code{\link[=aei_robot_exposure]{aei_robot_exposure()}},
+\code{\link[=aei_task_matches]{aei_task_matches()}},
 \code{\link[=aei_tasks]{aei_tasks()}}
 }
 \concept{core data}

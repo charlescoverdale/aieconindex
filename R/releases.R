@@ -6,6 +6,12 @@
 #' the network is unavailable (or `live = FALSE`), the function returns
 #' the bundled list of releases known at package build time.
 #'
+#' The dated releases (`release_2025_02_10` to `release_2026_06_26`)
+#' are listed alongside the versioned monthly series (`v1.0`), which
+#' Anthropic updates in place each month and which is read with
+#' [aei_panel()]. A version's `release_date` is the date its first
+#' release was published.
+#'
 #' @param live Logical. If `TRUE` (the default), query Hugging Face for
 #'   the current set of release directories and merge with the bundled
 #'   metadata. If `FALSE`, return the bundled list only.
@@ -58,11 +64,51 @@ aei_releases <- function(live = TRUE) {
       }
     }
   }
+  live_versions <- if (isTRUE(live) && !is.na(source_url)) .aei_live_versions()
+                   else character(0L)
+  vrows <- .aei_version_rows(out, live_versions)
+  # Newest first when the live listing was read; the bundled list runs
+  # oldest first, so the versions go last there.
+  out <- if (is.na(source_url)) rbind(out, vrows[rev(seq_len(nrow(vrows))), , drop = FALSE])
+         else rbind(vrows, out)
+  rownames(out) <- NULL
   new_aei_tbl(out, list(
     endpoint   = "releases",
     source_url = source_url,
     fetched_at = Sys.time()
   ))
+}
+
+# One aei_releases() row per versioned release: the newest bundled
+# release of each bundled version, plus any version found on Hugging
+# Face that this package version does not know.
+.aei_version_rows <- function(template, live_versions = character(0L)) {
+  kv <- .aei_known_versions
+  kv <- kv[order(kv$version, kv$release, decreasing = TRUE), , drop = FALSE]
+  kv <- kv[!duplicated(kv$version), , drop = FALSE]
+  extra <- setdiff(live_versions, kv$version)
+  ids <- c(extra, kv$version)
+  rows <- template[rep(NA_integer_, length(ids)), , drop = FALSE]
+  rows$release_id <- ids
+  if (nrow(kv)) {
+    i <- match(kv$version, ids)
+    rows$release_date[i] <- kv$published
+    rows$model[i] <- "All Claude models"
+    rows$report_url[i] <- "https://www.anthropic.com/economic-index"
+    rows$notes[i] <- sprintf(
+      "Versioned monthly series with full history, updated in place each month; release %s (data through %s) at package build. Read with aei_panel().",
+      kv$release, format(kv$data_through, "%Y-%m-%d"))
+    for (f in intersect(names(kv), names(rows))) {
+      if (!f %in% c("release_id", "release_date")) rows[[f]][i] <- kv[[f]]
+    }
+  }
+  if (length(extra)) {
+    i <- match(extra, ids)
+    rows$model[i] <- "(unknown)"
+    rows$notes[i] <- "(metadata not bundled in this aieconindex version)"
+  }
+  ord <- order(numeric_version(sub("^v", "", ids)), decreasing = TRUE)
+  rows[ord, , drop = FALSE]
 }
 
 #' List files in an Anthropic Economic Index release
@@ -71,8 +117,10 @@ aei_releases <- function(live = TRUE) {
 #' descending into subdirectories. Useful for inspecting what raw files
 #' are available before calling [aei_download()] or [aei_index()].
 #'
-#' @param release A release identifier. Either `"latest"`, a release id
-#'   such as `"release_2026_03_24"`, or a date string `"2026-03-24"`.
+#' @param release A release identifier. Either `"latest"` (the latest
+#'   dated release), a release id such as `"release_2026_03_24"`, a date
+#'   string `"2026-03-24"`, or a version of the monthly series such as
+#'   `"v1.0"`.
 #' @param recursive Logical. If `TRUE` (the default), recurse into
 #'   subdirectories. If `FALSE`, list only the top level of the release.
 #'
@@ -87,7 +135,7 @@ aei_releases <- function(live = TRUE) {
 #' options(op)
 #' }
 aei_files <- function(release = "latest", recursive = TRUE) {
-  release_id <- .aei_resolve_release(release)
+  release_id <- .aei_resolve_release(release, allow_versioned = TRUE)
   files <- .aei_hf_list(release_id)
   if (recursive && nrow(files) > 0L) {
     dirs <- files$path[files$type == "directory"]

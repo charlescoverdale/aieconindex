@@ -25,6 +25,13 @@ Claude model and a short note when the release is recognised. When
 the network is unavailable (or \code{live = FALSE}), the function returns
 the bundled list of releases known at package build time.
 }
+\details{
+The dated releases (\code{release_2025_02_10} to \code{release_2026_06_26})
+are listed alongside the versioned monthly series (\code{v1.0}), which
+Anthropic updates in place each month and which is read with
+\code{\link[=aei_panel]{aei_panel()}}. A version's \code{release_date} is the date its first
+release was published.
+}
 \examples{
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())

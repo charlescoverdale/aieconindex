@@ -48,11 +48,12 @@ The function fetches both releases via \code{\link[=aei_index]{aei_index()}}, in
 them on the columns in \code{by}, and returns one row per shared key
 with both values plus the absolute and percentage change. When \code{by}
 is \code{NULL} (the default) the join keys are chosen from the columns
-the two tables share: \code{c("cluster_name", "facet", "variable")} for
-the long-format schema (2025-09-15 to 2026-03-24), or
-\code{c("geo_id", "geo_level", "category_name", "hierarchy_level", "metric_id", "node_name")} for the monthly schema (2026-06-26
-onwards). For long-format comparisons that include geographic
-breakdowns add \code{geo_id} and \code{geography} to \code{by}.
+the two tables share: \code{c("geo_id", "geography", "facet", "level", "variable", "cluster_name")} for the long-format schema (2025-09-15
+to 2026-03-24), or \code{c("geo_id", "geo_level", "category_name", "hierarchy_level", "metric_id", "node_name")} for the monthly schema
+(2026-06-26 onwards). Those columns identify one row in each table,
+so each key matches at most one row on each side. Long-format tables
+without the geography and level columns fall back to
+\code{c("cluster_name", "facet", "variable")}.
 
 Monthly-schema releases can contain more than one calendar month.
 Before joining, each side is filtered to its most recent
@@ -94,7 +95,10 @@ Evidence from Millions of Claude Conversations. arXiv:2503.04761.
 }
 \seealso{
 Other analysis:
+\code{\link[=aei_break_dummies]{aei_break_dummies()}},
+\code{\link[=aei_breaks]{aei_breaks()}},
 \code{\link[=aei_comparability]{aei_comparability()}},
+\code{\link[=aei_compare_months]{aei_compare_months()}},
 \code{\link[=aei_concentration]{aei_concentration()}},
 \code{\link[=aei_link]{aei_link()}}
 }

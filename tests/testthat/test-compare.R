@@ -42,6 +42,30 @@ test_that(".aei_compare_by picks keys from the shared schema", {
                regexp = "default join keys")
 })
 
+test_that(".aei_compare_by keys long-format releases by geography and level", {
+  # Every long-format release file has these columns. Keying on cluster,
+  # facet and variable alone matched each row to every geography.
+  raw_cols <- c("geo_id", "geography", "date_start", "date_end",
+                "platform_and_product", "facet", "level", "variable",
+                "cluster_name", "value")
+  by <- aieconindex:::.aei_compare_by(raw_cols, raw_cols)
+  expect_equal(by, c("geo_id", "geography", "facet", "level",
+                     "variable", "cluster_name"))
+  rows <- function(release) data.frame(
+    geo_id = c("GB", "GB", "US", "GLOBAL"),
+    geography = c("country", "country", "country", "global"),
+    facet = "onet_task", level = c(0L, 1L, 0L, 0L),
+    variable = "onet_task_pct", cluster_name = "write code",
+    value = if (release == "a") 1:4 else 11:14
+  )
+  a <- rows("a"); b <- rows("b")
+  names(a)[names(a) == "value"] <- "value_a"
+  names(b)[names(b) == "value"] <- "value_b"
+  out <- merge(a, b, by = by)
+  expect_equal(nrow(out), 4L)
+  expect_true(all(out$value_b - out$value_a == 10L))
+})
+
 test_that(".aei_latest_window keeps only the most recent date window", {
   df <- data.frame(
     date_start = c("2026-04-01", "2026-05-01", "2026-05-01"),

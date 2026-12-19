@@ -1,0 +1,100 @@
+url: https://charlescoverdale.github.io/aieconindex/
+
+template:
+  bootstrap: 5
+  light-switch: true
+  bslib:
+    primary: "#1f5c99"
+    body-color: "#1d2733"
+    base_font: {google: "Lato"}
+    heading_font: {google: "Lato"}
+    code_font: "Menlo, SFMono-Regular, Consolas, 'Liberation Mono', monospace"
+
+navbar:
+  structure:
+    left:  [intro, showcase, concepts, reference, news]
+    right: [search, github, lightswitch]
+  components:
+    showcase:
+      text: Showcase
+      href: articles/five-charts.html
+    concepts:
+      text: Concepts
+      href: articles/observed-exposure.html
+    github:
+      icon: fa-github
+      href: https://github.com/charlescoverdale/aieconindex
+      aria-label: GitHub
+
+articles:
+  - title: "Get started"
+    navbar: ~
+    contents:
+      - aieconindex
+  - title: "Showcase"
+    contents:
+      - articles/five-charts
+  - title: "Concepts"
+    contents:
+      - articles/observed-exposure
+
+reference:
+  - title: "Releases and files"
+    desc: "What Anthropic has published, and any file from it"
+    contents:
+      - aei_releases
+      - aei_files
+      - aei_download
+
+  - title: "The monthly panel"
+    desc: "The versioned monthly series, from April 2024"
+    contents:
+      - aei_panel
+      - aei_compare_months
+
+  - title: "Dated releases"
+    desc: "Usage tables from the dated releases, February 2025 to June 2026"
+    contents:
+      - aei_index
+      - aei_geography
+      - aei_tasks
+      - aei_clusters
+      - aei_compare
+
+  - title: "Labour market and robot exposure"
+    desc: "Observed exposure scores, the O*NET task crosswalk and robot exposure ratings"
+    contents:
+      - aei_labor_market
+      - aei_task_matches
+      - aei_robot_exposure
+
+  - title: "Comparability"
+    desc: "Where measurement changes, as dates, dummies and flags"
+    contents:
+      - aei_breaks
+      - aei_break_dummies
+      - aei_comparability
+
+  - title: "Analysis"
+    desc: "Summaries and joins to other data"
+    contents:
+      - aei_concentration
+      - aei_link
+
+  - title: "Citation and cache"
+    contents:
+      - aei_cite
+      - aei_cache_info
+      - aei_cache_dir
+      - aei_cache_clear
+
+  - title: "The aei_tbl class"
+    contents:
+      - aei_tbl
+      - print.aei_tbl
+      - summary.aei_tbl
+      - '`[.aei_tbl`'
+
+  - title: "Package"
+    contents:
+      - aieconindex-package

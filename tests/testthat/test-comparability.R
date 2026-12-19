@@ -72,6 +72,55 @@ test_that("aei_comparability validates its input", {
   expect_error(aei_comparability(c("2025-09-15", "2025-09-15")), "two different")
   expect_error(aei_comparability(c("2025-09-15", "2026-01-15"), source = "x"),
                "should be one of")
+  expect_error(aei_comparability(c("2026-06-26", "v1.0"), months = "2026-05"),
+               "not both")
+  expect_error(aei_comparability(c("2026-06-26", "v1.0"), source = "claude_code"),
+               "versioned series only")
+  expect_error(aei_comparability(months = "2026-05", version = "v1.0"),
+               "two different months")
+})
+
+test_that("the dated releases are flagged against the versioned series", {
+  out <- aei_comparability(c("v1.0", "2026-06-26"))
+  expect_equal(unique(paste(out$release_a, out$release_b)),
+               "release_2026_06_26 v1.0")
+  series <- out[out$field == "series", , drop = FALSE]
+  expect_equal(series$status, "differs")
+  expect_match(series$note, "not directly comparable")
+  expect_match(series$note, "April 2026 and May 2026")
+  expect_equal(out$value_b[out$field == "schema"], "versioned")
+  # v1.0 states its classifier; 2026-06-26 does not
+  cls <- out[out$field == "classifier_model", , drop = FALSE]
+  expect_equal(cls$status, "undocumented")
+  expect_equal(cls$value_b, "Claude Sonnet 4.6")
+  # Same plans, products, window and suppression rule as 2026-06-26
+  expect_false(any(c("claude_ai_plans", "claude_ai_products", "sample_window",
+                     "min_obs_rule") %in% out$field))
+  # Versions sort after every dated release
+  ord <- aieconindex:::.aei_release_order(c("v1.10", "release_2026_06_26", "v1.2",
+                                            "release_2025_02_10"))
+  expect_equal(ord, c(4L, 2L, 3L, 1L))
+})
+
+test_that("months of the versioned series are checked pairwise", {
+  out <- aei_comparability(months = c("2026-10", "2026-05", "2024-04"),
+                           version = "v1.0")
+  expect_equal(unique(paste(out$release_a, out$release_b)),
+               c("v1.0 2024-04 v1.0 2026-05", "v1.0 2026-05 v1.0 2026-10"))
+  late <- out[out$release_a == "v1.0 2026-05", , drop = FALSE]
+  expect_equal(late$field, c("session_scope", "products_sampling"))
+  expect_equal(late$status, c("break", "break"))
+  expect_true(all(is.na(out$value_a)))
+  expect_match(late$note[2L], "^2026-10: Chat and Cowork")
+  early <- out[out$release_a == "v1.0 2024-04", , drop = FALSE]
+  expect_true(all(c("geolocation", "sampling_method", "cowork_start") %in% early$field))
+  # The API change in August 2026 matters only for 1p_api
+  api <- aei_comparability(months = c("2026-07", "2026-08"), source = "1p_api",
+                           version = "v1.0")
+  expect_equal(api$field, "api_scope")
+  none <- aei_comparability(months = c("2026-06", "2026-07"), version = "v1.0")
+  expect_equal(nrow(none), 0L)
+  expect_named(none, names(out))
 })
 
 test_that("the compare message has a class and lists each difference", {

@@ -1,17 +1,17 @@
-#' Fetch the O*NET task statements bundled with a release
+#' Fetch the O&ast;NET task statements bundled with a release
 #'
-#' Returns the table of O*NET task statements that the Anthropic Economic
+#' Returns the table of O&ast;NET task statements that the Anthropic Economic
 #' Index uses as its task taxonomy.
 #'
 #' @details
-#' The O*NET task statements file (`onet_task_statements.csv`) is
+#' The O&ast;NET task statements file (`onet_task_statements.csv`) is
 #' shipped alongside the 2025-03-27 release; later releases reference
-#' O*NET through the enriched index file rather than redistributing
+#' O&ast;NET through the enriched index file rather than redistributing
 #' the statements separately. The default `release` argument is set
 #' to `"2025-03-27"` for that reason. For later releases, the same
 #' task identifiers can be joined back from
 #' \code{aei_index(release, variant = "enriched")} where the
-#' \code{cluster_name} column carries the O*NET task identifier when
+#' \code{cluster_name} column carries the O&ast;NET task identifier when
 #' \code{facet == "onet_task"}.
 #'
 #' @param release A release identifier. See [aei_files()].
@@ -20,7 +20,7 @@
 #'
 #' @references
 #' U.S. Department of Labor, Employment and Training Administration.
-#' O*NET Database. \url{https://www.onetonline.org/}
+#' O&ast;NET Database. \url{https://www.onetonline.org/}
 #'
 #' Handa, K. et al. (2025). Which Economic Tasks are Performed with AI?
 #' Evidence from Millions of Claude Conversations. arXiv:2503.04761.

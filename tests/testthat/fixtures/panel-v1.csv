@@ -1,0 +1,17 @@
+date_start,date_end,geo_id,geo_level,category_name,hierarchy_level,metric_id,value,node_name,node_external_id
+2026-10-01,2026-11-01,GLOBAL,global,overall,0,use_case_work_pct,50.5,Overall,overall
+2026-10-01,2026-11-01,GBR,country,overall,0,use_case_work_pct,52.25,Overall,overall
+2026-10-01,2026-11-01,USA,country,overall,0,use_case_work_pct,54,Overall,overall
+2026-10-01,2026-11-01,US-CA,subregion,overall,0,use_case_work_pct,56,Overall,overall
+2026-10-01,2026-11-01,GBR,country,onet,3,pct,1.5,"Getting Information, Analysing",4.A.1.a.1
+2026-10-01,2026-11-01,GBR,country,soc_occupation,0,pct,0.75,NA,007
+2026-04-01,2026-05-01,GLOBAL,global,overall,0,use_case_work_pct,40,Overall,overall
+2026-04-01,2026-05-01,GBR,country,overall,0,use_case_work_pct,42,Overall,overall
+2026-04-01,2026-05-01,USA,country,overall,0,use_case_work_pct,44,Overall,overall
+2026-04-01,2026-05-01,US-CA,subregion,overall,0,use_case_work_pct,46,Overall,overall
+2026-04-01,2026-05-01,GBR,country,onet,3,pct,1.25,"Getting Information, Analysing",4.A.1.a.1
+2026-04-01,2026-05-01,GBR,country,request,0,pct,0,Unnamed topic,
+2026-05-01,2026-06-01,GLOBAL,global,overall,0,use_case_work_pct,41,Overall,overall
+2026-05-01,2026-06-01,GBR,country,overall,0,use_case_work_pct,43,Overall,overall
+2026-05-01,2026-06-01,USA,country,overall,0,use_case_work_pct,45,Overall,overall
+2026-05-01,2026-06-01,US-CA,subregion,overall,0,use_case_work_pct,47,Overall,overall

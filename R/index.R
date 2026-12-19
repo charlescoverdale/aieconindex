@@ -47,7 +47,7 @@
 #'   releases include both.
 #' @param variant Character. Either `"raw"` (counts and percentages
 #'   straight from Anthropic's pipeline) or `"enriched"` (joined to
-#'   O*NET / SOC metadata, with derived per-capita and tier metrics).
+#'   O&ast;NET / SOC metadata, with derived per-capita and tier metrics).
 #'   Older releases may only ship one variant. Ignored for releases
 #'   from 2026-06-26 onwards, which ship a single file per source.
 #' @param use_cache Logical. If `TRUE` (the default), use the local
@@ -153,7 +153,7 @@ aei_index <- function(release = "latest",
 #' options(op)
 #' }
 aei_download <- function(release, path, use_cache = TRUE) {
-  release_id <- .aei_resolve_release(release)
+  release_id <- .aei_resolve_release(release, allow_versioned = TRUE)
   local <- .aei_fetch_file(release_id, path, use_cache = use_cache)
   ext <- tolower(tools::file_ext(path))
   if (ext == "csv") {

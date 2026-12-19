@@ -23,8 +23,9 @@ test_that("aei_labor_market reads inside the vintage folder", {
                fixed = TRUE)
 })
 
-test_that("task_matches is refused for vintages before 2026_12", {
-  expect_error(aei_labor_market("task_matches", vintage = "2026_03"),
+test_that("the task crosswalk has its own function and needs 2026_12", {
+  expect_error(aei_labor_market("task_matches"), "aei_task_matches")
+  expect_error(aei_task_matches(vintage = "2026_03"),
                regexp = "not available in vintage")
 })
 
@@ -41,8 +42,25 @@ test_that("aei_labor_market fetches each vintage (network)", {
   expect_match(q$release, "^labor_market_impacts/\\d{4}_\\d{2}$")
   old <- aei_labor_market("job_exposure", vintage = "2026_03")
   expect_true(nrow(old) > 0L)
-  matches <- aei_labor_market("task_matches", vintage = "2026_12")
-  expect_true("match" %in% names(matches))
+  expect_equal(attr(old, "aei_query")$release, "labor_market_impacts/2026_03")
+  new <- aei_labor_market("job_exposure", vintage = "2026_12")
+  expect_equal(nrow(new), nrow(old))
+  expect_false(isTRUE(all.equal(new$observed_exposure, old$observed_exposure)))
+})
+
+test_that("aei_task_matches reads the 2026_12 crosswalk (network)", {
+  skip_on_cran()
+  skip_if_offline()
+  withr::local_options(aieconindex.cache_dir = file.path(tempdir(), "aei-test-tm"))
+  on.exit(unlink(file.path(tempdir(), "aei-test-tm"), recursive = TRUE), add = TRUE)
+  m <- aei_task_matches(vintage = "2026_12")
+  expect_s3_class(m, "aei_tbl")
+  expect_named(m, c("onetsoc_code_20_1", "task_id_20_1", "task_20_1",
+                    "task_27_2", "onetsoc_code_27_2", "match"))
+  expect_type(m$task_id_20_1, "character")
+  expect_true(all(m$match %in% c("exact", "punctuation", "task_id",
+                                 "embedding", "unmatched")))
+  expect_true(all(is.na(m$task_27_2[m$match == "unmatched"])))
 })
 
 test_that("aei_robot_exposure validates and fetches occupations (network)", {
@@ -55,4 +73,20 @@ test_that("aei_robot_exposure validates and fetches occupations (network)", {
   expect_s3_class(out, "aei_tbl")
   expect_true(all(c("onetsoc_code", "robot_exposure_index") %in% names(out)))
   expect_type(out$onetsoc_code, "character")
+  expect_equal(nrow(out), 923L)
+  expect_true(all(out$robot_exposure_index >= 0 & out$robot_exposure_index <= 3))
+})
+
+test_that("aei_robot_exposure reads the task ratings (network, slow)", {
+  skip_on_cran()
+  skip_if_not_slow()
+  skip_if_offline()
+  withr::local_options(aieconindex.cache_dir = file.path(tempdir(), "aei-test-robot2"))
+  on.exit(unlink(file.path(tempdir(), "aei-test-robot2"), recursive = TRUE), add = TRUE)
+  tasks <- aei_robot_exposure("tasks")
+  expect_equal(nrow(tasks), 18796L)
+  expect_type(tasks$task_id, "character")
+  expect_true(all(is.na(tasks$exposure_tier[tasks$physical == "No"]) |
+                    tasks$exposure_tier[tasks$physical == "No"] %in% c("E0", "E1", "E2", "E3")))
+  expect_true(all(tasks$exposure_tier %in% c(NA, "E0", "E1", "E2", "E3")))
 })

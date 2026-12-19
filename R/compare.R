@@ -2,19 +2,21 @@
 #'
 #' Side-by-side diff of the same metric across two releases. Useful
 #' for tracking how the share of conversations classified to a given
-#' O*NET task or country has shifted between two points in time.
+#' O&ast;NET task or country has shifted between two points in time.
 #'
 #' @details
 #' The function fetches both releases via [aei_index()], inner-joins
 #' them on the columns in `by`, and returns one row per shared key
 #' with both values plus the absolute and percentage change. When `by`
 #' is `NULL` (the default) the join keys are chosen from the columns
-#' the two tables share: `c("cluster_name", "facet", "variable")` for
-#' the long-format schema (2025-09-15 to 2026-03-24), or
-#' `c("geo_id", "geo_level", "category_name", "hierarchy_level",
-#' "metric_id", "node_name")` for the monthly schema (2026-06-26
-#' onwards). For long-format comparisons that include geographic
-#' breakdowns add `geo_id` and `geography` to `by`.
+#' the two tables share: `c("geo_id", "geography", "facet", "level",
+#' "variable", "cluster_name")` for the long-format schema (2025-09-15
+#' to 2026-03-24), or `c("geo_id", "geo_level", "category_name",
+#' "hierarchy_level", "metric_id", "node_name")` for the monthly schema
+#' (2026-06-26 onwards). Those columns identify one row in each table,
+#' so each key matches at most one row on each side. Long-format tables
+#' without the geography and level columns fall back to
+#' `c("cluster_name", "facet", "variable")`.
 #'
 #' Monthly-schema releases can contain more than one calendar month.
 #' Before joining, each side is filtered to its most recent
@@ -122,15 +124,24 @@ aei_compare <- function(release_a, release_b,
   ))
 }
 
-# Pick default join keys from the columns both releases share. The two
+# Pick default join keys from the columns both releases share. The
 # candidate sets are the natural composite keys of the long-format and
-# monthly AEI schemas.
+# monthly AEI schemas. Every long-format release file carries country,
+# state and global rows, and repeats cluster names across hierarchy
+# levels, so the long key must include geography and level: without
+# them the join matches each key to every geography and returned
+# millions of cross-matched rows (4.8 million for 2025-09-15 against
+# 2026-03-24, against 30,170 true matches).
 .aei_compare_by <- function(names_a, names_b) {
   monthly <- c("geo_id", "geo_level", "category_name",
                "hierarchy_level", "metric_id", "node_name")
+  long_geo <- c("geo_id", "geography", "facet", "level",
+                "variable", "cluster_name")
   long <- c("cluster_name", "facet", "variable")
-  if (all(monthly %in% names_a) && all(monthly %in% names_b)) return(monthly)
-  if (all(long %in% names_a) && all(long %in% names_b)) return(long)
+  shared <- function(keys) all(keys %in% names_a) && all(keys %in% names_b)
+  if (shared(monthly)) return(monthly)
+  if (shared(long_geo)) return(long_geo)
+  if (shared(long)) return(long)
   cli::cli_abort(c(
     "Could not choose default join keys for these releases.",
     "i" = "The releases may use different schemas, which cannot be compared directly.",

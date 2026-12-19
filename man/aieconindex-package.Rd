@@ -8,9 +8,12 @@
 \description{
 Provides clean, tidy access to the Anthropic Economic Index (AEI)
 dataset hosted on Hugging Face. Functions list available releases,
-fetch raw and enriched usage tables, retrieve task statements,
-request hierarchies, and country-level breakdowns. Data is cached
-locally for subsequent calls.
+read the versioned monthly panel (\code{\link[=aei_panel]{aei_panel()}}) with releases pinned
+and downloads verified, list documented breaks in sample and method
+(\code{\link[=aei_breaks]{aei_breaks()}}, \code{\link[=aei_comparability]{aei_comparability()}}), fetch the dated releases'
+raw and enriched usage tables, task statements, request hierarchies
+and country-level breakdowns, and fetch the labor market and robot
+exposure tables. Data is cached locally for subsequent calls.
 }
 \details{
 The Anthropic Economic Index is released by Anthropic under
@@ -43,6 +46,7 @@ Classification (SOC) System.
 Useful links:
 \itemize{
   \item \url{https://github.com/charlescoverdale/aieconindex}
+  \item \url{https://charlescoverdale.github.io/aieconindex/}
   \item Report bugs at \url{https://github.com/charlescoverdale/aieconindex/issues}
 }
 

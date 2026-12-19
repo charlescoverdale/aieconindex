@@ -6,12 +6,16 @@
 \usage{
 aei_labor_market(
   table = c("job_exposure", "task_penetration"),
+  vintage = "latest",
   use_cache = TRUE
 )
 }
 \arguments{
 \item{table}{Character. Either \code{"job_exposure"} (the default) or
 \code{"task_penetration"}.}
+
+\item{vintage}{Character. \code{"latest"} (the default) or a vintage such
+as \code{"2026_12"} or \code{"2026_03"} (\code{"2026-12"} is also accepted).}
 
 \item{use_cache}{Logical. If \code{TRUE} (the default), use the local
 cache when present.}
@@ -23,30 +27,45 @@ An \link{aei_tbl} containing the requested table.
 Alongside the dated releases, the Anthropic Economic Index publishes
 a standalone \code{labor_market_impacts} directory on Hugging Face with
 two tables from Anthropic's labor market research: occupation-level
-job exposure and task-level penetration. This function fetches
-either table. The directory keeps Anthropic's US spelling.
+job exposure and task-level penetration. This function fetches either
+table. The directory keeps Anthropic's US spelling.
 }
 \details{
-The two tables are:
+The tables are:
 \itemize{
-\item \code{"job_exposure"}: occupation-level exposure of jobs to AI
-usage, keyed on SOC occupation codes.
+\item \code{"job_exposure"}: occupation-level observed exposure of jobs
+to AI usage, keyed on SOC occupation codes (\code{occ_code}).
 \item \code{"task_penetration"}: task-level penetration of AI usage,
-keyed on O*NET task identifiers.
+keyed on O*NET 27.2 task text.
 }
-In December 2026 Anthropic moved these tables into dated vintage
-folders (\verb{2026_03/}, \verb{2026_12/}). This function reads the March 2026
-vintage, which holds the same tables earlier versions of the package
-returned. Clear the cache with \code{\link[=aei_cache_clear]{aei_cache_clear()}} (or call with
-\code{use_cache = FALSE}) to force a fresh download. See
-\url{https://www.anthropic.com/research/labor-market-impacts} for
+
+The directory is split into vintages, one subdirectory per update:
+\itemize{
+\item \code{"2026_03"}: the scores used in the March 2026 labor market
+impacts report, which merged usage classified against O*NET
+20.1 onto O*NET 27.2 by exact task text. Versions 0.2.2 and
+earlier of this package read these scores.
+\item \code{"2026_12"}: the same usage data (August and November 2025)
+re-merged with an improved O*NET 20.1 to 27.2 crosswalk, which
+\code{\link[=aei_task_matches]{aei_task_matches()}} returns. Used by the December 2026 report.
+Anthropic reports that the scores are highly correlated with
+the 2026_03 vintage and that employment-weighted average
+exposure is somewhat higher.
+}
+\code{vintage = "latest"} (the default) resolves to the newest vintage on
+Hugging Face, falling back to the newest known at package build time
+when offline. Pass a vintage explicitly to reproduce a specific
+report. The vintage read is stored in \code{attr(x, "aei_query")$release}.
+See \url{https://www.anthropic.com/research/labor-market-impacts} for
 the accompanying research.
 }
 \examples{
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-exposure <- aei_labor_market("job_exposure")
+exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
 head(exposure)
+# The scores behind the March 2026 report
+march <- aei_labor_market("job_exposure", vintage = "2026_03")
 options(op)
 }
 }
@@ -56,6 +75,9 @@ Other core data:
 \code{\link[=aei_download]{aei_download()}},
 \code{\link[=aei_geography]{aei_geography()}},
 \code{\link[=aei_index]{aei_index()}},
+\code{\link[=aei_panel]{aei_panel()}},
+\code{\link[=aei_robot_exposure]{aei_robot_exposure()}},
+\code{\link[=aei_task_matches]{aei_task_matches()}},
 \code{\link[=aei_tasks]{aei_tasks()}}
 }
 \concept{core data}

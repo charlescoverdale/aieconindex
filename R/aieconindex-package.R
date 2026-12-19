@@ -2,9 +2,12 @@
 #'
 #' Provides clean, tidy access to the Anthropic Economic Index (AEI)
 #' dataset hosted on Hugging Face. Functions list available releases,
-#' fetch raw and enriched usage tables, retrieve task statements,
-#' request hierarchies, and country-level breakdowns. Data is cached
-#' locally for subsequent calls.
+#' read the versioned monthly panel ([aei_panel()]) with releases pinned
+#' and downloads verified, list documented breaks in sample and method
+#' ([aei_breaks()], [aei_comparability()]), fetch the dated releases'
+#' raw and enriched usage tables, task statements, request hierarchies
+#' and country-level breakdowns, and fetch the labor market and robot
+#' exposure tables. Data is cached locally for subsequent calls.
 #'
 #' The Anthropic Economic Index is released by Anthropic under
 #' Creative Commons Attribution 4.0 International (CC-BY-4.0). When
@@ -27,7 +30,7 @@
 #' \url{https://arxiv.org/abs/2412.13678}
 #'
 #' U.S. Department of Labor, Employment and Training Administration.
-#' O*NET Database. \url{https://www.onetonline.org/}
+#' O&ast;NET Database. \url{https://www.onetonline.org/}
 #'
 #' U.S. Bureau of Labor Statistics. Standard Occupational
 #' Classification (SOC) System.

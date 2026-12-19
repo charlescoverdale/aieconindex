@@ -1,5 +1,49 @@
 # aieconindex (development version)
 
+Planned as 0.3.0. Support for the versioned monthly releases Anthropic
+began publishing on 2026-12-15, and for the new robot exposure and
+labour market tables.
+
+## The versioned monthly panel
+
+* New `aei_panel()` reads the versioned monthly series (`v1.0` onwards:
+  monthly from April 2024 for `claude_ai`, from April 2026 for
+  `claude_code` and `1p_api`, every month in each release). It filters
+  by `geo_id`, `geo_level`, `category_name`, `hierarchy_level`,
+  `metric_id` and `month` while reading, so one country's series no
+  longer means holding a 1.9 GB file in memory. With the 'arrow'
+  package installed it downloads Hugging Face's Parquet conversion
+  (about 400 MB for `claude_ai`) instead of the CSV; otherwise it reads
+  the CSV in chunks. Both return the same table.
+* `version` and `release` can be pinned (`version = "v1.0", release =
+  "2026-10"`). Anthropic updates a version directory in place each
+  month, so a pinned release is read from the Hugging Face commit that
+  published it and stays reproducible after the directory moves on.
+* Every download is verified before use: CSVs against the SHA-256 in
+  the release manifest, Parquet shards against Hugging Face's SHA-256
+  and their row count against the manifest, so a conversion that has
+  not caught up with a new release is never read. Partial downloads
+  are never mistaken for cached files.
+* The manifest and commit of release-2026-10 (`v1.0`, data through
+  2026-10-31) are bundled, so that release can be pinned and verified
+  offline. `aei_releases()` lists `v1.0` alongside the dated releases,
+  and `aei_files("v1.0")` and `aei_download("v1.0", ...)` work.
+* `aei_cite()` cites a versioned release in the form of Anthropic's
+  version README: pass `attr(x, "aei_query")$release` from a panel
+  (`"v1.0 release-2026-10"`).
+* New `aei_compare_months()` diffs two months of the panel.
+* New `aei_breaks()` returns the changes in measurement Anthropic
+  documents within the series (April 2026 `claude_ai` sampling method;
+  August 2026 `1p_api` background calls; September 2026 long-running
+  sessions; October 2026 chat and Cowork sampled together; partial
+  months when sources begin; lower geolocation coverage in April and
+  May 2024; April and May 2026 re-issued) as dates for plot shading.
+  New `aei_break_dummies()` adds them to a panel as step and pulse
+  dummies for regressions. `aei_panel()` and `aei_compare_months()`
+  message when the months read include one.
+
+## Comparability
+
 * New `aei_comparability()` lists the documented sample and method
   breaks between releases, so that cross-release changes are not read
   as changes in usage when they partly reflect a change in what was
@@ -27,7 +71,57 @@
   `claude_ai_products`, `sample_window`, `min_obs_rule`, `api_scope`,
   `classifier_model`)
   alongside the existing metadata.
+* `aei_comparability()` also covers the versioned series. Between a
+  dated release and `v1.0` it flags the change of series (Anthropic
+  states that the dated releases are not directly comparable with it,
+  and `v1.0` re-issues April and May 2026) and schema; `v1.0`'s
+  classifier (Claude Sonnet 4.6) is recorded. With `months =` it checks
+  months of a version against each other using the same documented
+  breaks as `aei_breaks()`, for `claude_code` as well as `claude_ai`
+  and `1p_api`.
 * New vignette section, "Comparing across releases".
+
+## Labour market and robot exposure
+
+* `aei_labor_market()` gains `vintage`. Anthropic split the labour
+  market tables into vintage folders on 2026-12-16: `"2026_03"` holds
+  the scores of the March 2026 report (what 0.2.2 and earlier
+  returned) and `"2026_12"` the scores re-merged with an improved
+  O*NET 20.1 to 27.2 crosswalk, used by the December 2026 report. The
+  default, `"latest"`, now reads `"2026_12"`, so results change from
+  0.2.2; pass `vintage = "2026_03"` to keep the old scores. The vintage
+  read is recorded in `attr(x, "aei_query")$release`.
+* New `aei_task_matches()` returns that crosswalk
+  (`labor_market_impacts/2026_12/task_matches.csv`) with the match
+  type for each O*NET 20.1 occupation-task pair.
+* New `aei_robot_exposure()` reads the robot exposure ratings released
+  with "What work can robots do?" (2026-09-30): an occupation index
+  (923 occupations) and task ratings (18,796 tasks), keyed on O*NET-SOC
+  2019 codes.
+
+## Fixes
+
+* `aei_compare()` now joins long-format releases on `geo_id`,
+  `geography`, `facet`, `level`, `variable` and `cluster_name`. It used
+  `cluster_name`, `facet` and `variable` alone, which match many rows
+  in every release file since 2025-09-15 (each file carries country,
+  state and global rows and repeats clusters across levels), so the
+  join paired each value with every geography: `aei_compare("2025-09-15",
+  "2026-03-24")` returned 4.8 million rows where 30,170 are true
+  matches, and the comparison of 2026-01-15 with 2026-03-24 ran out of
+  memory. Results from 0.2.2 and earlier for these releases should be
+  discarded.
+
+## Other changes
+
+* A pkgdown site, at <https://charlescoverdale.github.io/aieconindex/>,
+  with a showcase article ("The Economic Index in five charts") and a
+  concepts article ("What observed exposure measures"). The getting
+  started vignette is rewritten around the monthly panel and is now
+  precomputed, so neither R CMD check nor the site build reads from
+  Hugging Face.
+* 'arrow' (for Parquet) and 'digest' (to verify downloads on R before
+  4.5.0) are suggested; Imports are unchanged.
 
 # aieconindex 0.2.2
 

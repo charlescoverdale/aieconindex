@@ -78,8 +78,11 @@ options(op)
 }
 \seealso{
 Other analysis:
+\code{\link[=aei_break_dummies]{aei_break_dummies()}},
+\code{\link[=aei_breaks]{aei_breaks()}},
 \code{\link[=aei_comparability]{aei_comparability()}},
 \code{\link[=aei_compare]{aei_compare()}},
+\code{\link[=aei_compare_months]{aei_compare_months()}},
 \code{\link[=aei_concentration]{aei_concentration()}}
 }
 \concept{analysis}

@@ -41,6 +41,12 @@ the citation refers to the dataset snapshot at that release on
 Hugging Face, with the headline model and the Anthropic report PDF
 included when one is bundled.
 
+For the versioned monthly series, pass the version and release as
+\code{\link[=aei_panel]{aei_panel()}} records them, \code{attr(x, "aei_query")$release} (for
+example \code{"v1.0 release-2026-10"}), to cite the release read, in the
+form Anthropic's version README gives. A version alone (\code{"v1.0"})
+cites the newest release of it bundled with the package.
+
 Hugging Face datasets do not currently issue DOIs by default; the
 \code{url} field is the stable Hugging Face path. The methodological
 source paper is on arXiv and has a permanent identifier
@@ -51,6 +57,7 @@ aei_cite()
 aei_cite("2026-03-24", format = "bibtex")
 aei_cite("2025-09-15", format = "bibentry")
 aei_cite(format = "text", method = FALSE)
+aei_cite("v1.0 release-2026-10", format = "bibtex", method = FALSE)
 }
 \references{
 Handa, K., Tamkin, A., McCain, M., Huang, S., Durmus, E., Heck, S.,
