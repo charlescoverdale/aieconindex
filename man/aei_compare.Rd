@@ -34,7 +34,9 @@ cache when present.}
 }
 \value{
 An \link{aei_tbl} with the join keys plus \code{value_a}, \code{value_b},
-\code{delta} (= \code{value_b - value_a}), and \code{pct_change}.
+\code{delta} (= \code{value_b - value_a}), and \code{pct_change}. Any
+comparability flags are stored in
+\code{attr(x, "aei_query")$comparability}.
 }
 \description{
 Side-by-side diff of the same metric across two releases. Useful
@@ -61,12 +63,25 @@ Releases that ship in different schemas cannot be compared
 directly. Use \code{\link[=aei_download]{aei_download()}} and a hand-written join in that
 case.
 
+Releases that share a schema can still differ in what was sampled
+and how: for example, Max-plan conversations are in the \code{claude_ai}
+data by the 2026-03-24 release but not in 2025-09-15, and the
+classifier model changed between 2025-09-15 and 2026-01-15, so a
+comparison across those releases mixes changes in usage with changes
+in measurement. When the two releases differ in a documented
+comparability field, \code{aei_compare()} prints a message of class
+\code{aei_comparability_message} listing the differences, and stores them
+in \code{attr(x, "aei_query")$comparability}. See \code{\link[=aei_comparability]{aei_comparability()}}
+for the fields checked; silence the message with
+\code{\link[=suppressMessages]{suppressMessages()}}.
+
 Pct-change is calculated as \code{(value_b - value_a) / value_a * 100}
 and is \code{NA} where \code{value_a} is zero.
 }
 \examples{
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
+# Prints a message: the plans sampled and the classifier differ
 diff <- aei_compare("2025-09-15", "2026-03-24")
 head(diff[order(-abs(diff$delta)), ])
 options(op)
@@ -79,6 +94,7 @@ Evidence from Millions of Claude Conversations. arXiv:2503.04761.
 }
 \seealso{
 Other analysis:
+\code{\link[=aei_comparability]{aei_comparability()}},
 \code{\link[=aei_concentration]{aei_concentration()}},
 \code{\link[=aei_link]{aei_link()}}
 }

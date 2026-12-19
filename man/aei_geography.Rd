@@ -61,6 +61,11 @@ subregion rows and is only available from 2026-06-26 onwards.
 
 Releases before 2025-09-15 do not contain geographic data; calling
 \code{aei_geography()} on them returns an informative error.
+
+Country rows from different releases are not a consistent panel: the
+plans, products, sample window and suppression rule behind them have
+changed between releases. Run \code{\link[=aei_comparability]{aei_comparability()}} on the releases
+before stacking them.
 }
 \examples{
 \donttest{

@@ -25,6 +25,18 @@
 #' directly. Use [aei_download()] and a hand-written join in that
 #' case.
 #'
+#' Releases that share a schema can still differ in what was sampled
+#' and how: for example, Max-plan conversations are in the `claude_ai`
+#' data by the 2026-03-24 release but not in 2025-09-15, and the
+#' classifier model changed between 2025-09-15 and 2026-01-15, so a
+#' comparison across those releases mixes changes in usage with changes
+#' in measurement. When the two releases differ in a documented
+#' comparability field, `aei_compare()` prints a message of class
+#' `aei_comparability_message` listing the differences, and stores them
+#' in `attr(x, "aei_query")$comparability`. See [aei_comparability()]
+#' for the fields checked; silence the message with
+#' [suppressMessages()].
+#'
 #' Pct-change is calculated as `(value_b - value_a) / value_a * 100`
 #' and is `NA` where `value_a` is zero.
 #'
@@ -46,13 +58,16 @@
 #' \url{https://arxiv.org/abs/2503.04761}
 #'
 #' @return An [aei_tbl] with the join keys plus `value_a`, `value_b`,
-#'   `delta` (= `value_b - value_a`), and `pct_change`.
+#'   `delta` (= `value_b - value_a`), and `pct_change`. Any
+#'   comparability flags are stored in
+#'   `attr(x, "aei_query")$comparability`.
 #'
 #' @family analysis
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(aieconindex.cache_dir = tempdir())
+#' # Prints a message: the plans sampled and the classifier differ
 #' diff <- aei_compare("2025-09-15", "2026-03-24")
 #' head(diff[order(-abs(diff$delta)), ])
 #' options(op)
@@ -96,11 +111,14 @@ aei_compare <- function(release_a, release_b,
   out$pct_change <- ifelse(out$value_a == 0, NA_real_,
                            (out$value_b - out$value_a) / out$value_a * 100)
   rownames(out) <- NULL
+  flags <- .aei_comparability_pair(release_a_id, release_b_id, source)
+  .aei_comparability_inform(flags, release_a_id, release_b_id, source)
   new_aei_tbl(out, list(
-    endpoint   = "compare",
-    release    = paste(release_a_id, release_b_id, sep = " vs "),
-    facet      = paste(variant, source, sep = "/"),
-    fetched_at = Sys.time()
+    endpoint      = "compare",
+    release       = paste(release_a_id, release_b_id, sep = " vs "),
+    facet         = paste(variant, source, sep = "/"),
+    comparability = flags,
+    fetched_at    = Sys.time()
   ))
 }
 

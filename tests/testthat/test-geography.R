@@ -14,6 +14,7 @@ test_that("aei_geography errors informatively for pre-geographic releases", {
 
 test_that("aei_geography returns rows for a known country in 2025-09-15", {
   skip_on_cran()
+  skip_if_not_slow()
   skip_if_offline()
   withr::local_options(aieconindex.cache_dir = file.path(tempdir(), "aei-test-geo1"))
   on.exit(unlink(file.path(tempdir(), "aei-test-geo1"), recursive = TRUE), add = TRUE)
@@ -26,6 +27,7 @@ test_that("aei_geography returns rows for a known country in 2025-09-15", {
 
 test_that("aei_geography returns US-state rows when geography = state_us", {
   skip_on_cran()
+  skip_if_not_slow()
   skip_if_offline()
   withr::local_options(aieconindex.cache_dir = file.path(tempdir(), "aei-test-geo2"))
   on.exit(unlink(file.path(tempdir(), "aei-test-geo2"), recursive = TRUE), add = TRUE)

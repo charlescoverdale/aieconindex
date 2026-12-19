@@ -16,6 +16,24 @@
 #   - report_url points to the Anthropic report (PDF or web report) for
 #     that release when one exists; NA when the release is
 #     documentation-only.
+#   - The comparability columns (claude_ai_plans, claude_ai_products,
+#     sample_window, min_obs_rule, api_scope) are transcribed from each
+#     release's data_documentation.md and data filenames on Hugging
+#     Face, checked 2026-12-16. NA means the release documentation
+#     does not state it; it is never read as "same as other releases".
+#     Releases before 2025-09-15 ship no such documentation.
+#   - Where Anthropic's own sources disagree, the value starts with
+#     "Conflicting sources:" and is reported as such. The 2026-01-15
+#     data documentation says its Claude.ai sample is Free and Pro,
+#     while the January 2026 report (footnote 1) describes the same
+#     November 2025 sample as Free, Pro and Max.
+#   - classifier_model is the model Anthropic used to classify
+#     conversations, from the release reports: the January 2026 report
+#     (footnote 7) says it moved from Sonnet 4 (2025-09-15) to Sonnet
+#     4.5 (2026-01-15). Later reports do not state it. `model` is the
+#     headline model of the report and is not compared directly.
+#     The fields compared, and the note shown for each, live in
+#     .aei_comparability_fields below.
 #
 # Used as a fallback when the live Hugging Face API listing cannot be
 # reached, and as the lookup for citation metadata in `aei_cite()`.
@@ -41,6 +59,52 @@
                    "Economic primitives added.",
                    "Learning curves added.",
                    "Monthly cadence (April and May 2026 data); Artifacts metrics; new geo/category/metric schema; latest at package build."),
+  claude_ai_plans    = c(NA, NA,
+                         "Free and Pro",
+                         "Conflicting sources: Free and Pro (data documentation); Free, Pro and Max (January 2026 report)",
+                         "Free, Pro and Max", "Free, Pro and Max"),
+  claude_ai_products = c(NA, NA,
+                         "Claude chat", "Claude chat",
+                         "Claude chat", "Claude chat and Cowork"),
+  sample_window      = c(NA, NA,
+                         "one week", "one week",
+                         "one week", "calendar month"),
+  min_obs_rule       = c(NA, NA,
+                         "200 conversations per country, 100 per state (enrichment step)",
+                         "200 conversations per country, 100 per state (enrichment step)",
+                         NA,
+                         "Cell-level aggregation thresholds plus a per-geography sample floor"),
+  api_scope          = c(NA, NA,
+                         "1P API", "1P API", "1P API",
+                         "1P API excluding Claude Code"),
+  classifier_model   = c(NA, NA,
+                         "Claude Sonnet 4", "Claude Sonnet 4.5",
+                         NA, NA),
+  stringsAsFactors = FALSE
+)
+
+# Comparability fields checked by aei_comparability() and
+# aei_compare(), with the source each applies to and the note shown
+# when two releases differ on it. `schema` is derived from the release
+# date by .aei_release_schema() rather than stored above.
+.aei_comparability_fields <- data.frame(
+  field  = c("schema", "claude_ai_plans", "claude_ai_products",
+             "sample_window", "min_obs_rule", "api_scope",
+             "classifier_model"),
+  label  = c("File schema", "Plans sampled", "Products sampled",
+             "Sample window", "Minimum-observation rule", "API traffic scope",
+             "Classifier model"),
+  source = c("both", "claude_ai", "claude_ai", "both", "claude_ai", "1p_api",
+             "both"),
+  note   = c(
+    "Tables use different layouts and cannot be joined directly.",
+    "The user population differs, so changes partly reflect who is sampled, not only how usage moved.",
+    "The products covered differ, so changes partly reflect what is sampled.",
+    "Windows of different length have different sampling noise and seasonality.",
+    "Suppression rules differ, so which geographies appear can change for reasons unrelated to usage.",
+    "The API traffic covered differs, so changes partly reflect what is sampled.",
+    "Conversations were classified by different models, so task and interaction-mode shares can shift for reasons unrelated to usage."
+  ),
   stringsAsFactors = FALSE
 )
 

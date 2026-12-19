@@ -17,6 +17,7 @@ test_that("aei_compare errors informatively on unknown release", {
 
 test_that("aei_compare flags schema mismatches informatively (network)", {
   skip_on_cran()
+  skip_if_not_slow()
   skip_if_offline()
   withr::local_options(aieconindex.cache_dir = file.path(tempdir(), "aei-test-cmp2"))
   on.exit(unlink(file.path(tempdir(), "aei-test-cmp2"), recursive = TRUE), add = TRUE)

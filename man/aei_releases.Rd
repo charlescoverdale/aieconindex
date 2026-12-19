@@ -13,7 +13,10 @@ metadata. If \code{FALSE}, return the bundled list only.}
 }
 \value{
 An \link{aei_tbl} with columns \code{release_id}, \code{release_date},
-\code{model}, \code{report_url}, and \code{notes}.
+\code{model}, \code{report_url}, \code{notes}, and the comparability fields
+\code{claude_ai_plans}, \code{claude_ai_products}, \code{sample_window},
+\code{min_obs_rule}, \code{api_scope}, and \code{classifier_model} (\code{NA} where the release
+documentation does not state them). See \code{\link[=aei_comparability]{aei_comparability()}}.
 }
 \description{
 Queries the Hugging Face dataset listing for the Anthropic Economic

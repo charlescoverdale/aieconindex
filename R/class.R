@@ -96,6 +96,10 @@ summary.aei_tbl <- function(object, ...) {
   if (!is.null(q$release))  parts <- c(parts, paste0("release=", q$release))
   if (!is.null(q$facet))    parts <- c(parts, paste0("facet=", q$facet))
   if (!is.null(q$country))  parts <- c(parts, paste0("country=", q$country))
+  if (is.data.frame(q$comparability) && nrow(q$comparability) > 0L) {
+    n <- nrow(q$comparability)
+    parts <- c(parts, sprintf("%d comparability flag%s", n, if (n == 1L) "" else "s"))
+  }
   parts <- c(parts, sprintf("%d row%s", nrow(x), if (nrow(x) == 1L) "" else "s"))
   paste(parts, collapse = " \u00b7 ")
 }

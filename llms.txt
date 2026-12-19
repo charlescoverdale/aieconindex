@@ -13,6 +13,7 @@ Version: 0.2.2. License: MIT.
 - [`aei_cache_info()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_info.html): Inspect the local aieconindex cache
 - [`aei_cite()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cite.html): Citation strings for the Anthropic Economic Index
 - [`aei_clusters()`](https://charlescoverdale.github.io/aieconindex/reference/aei_clusters.html): Fetch the request-hierarchy tree for a release
+- [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.html): Check whether Anthropic Economic Index releases are comparable
 - [`aei_compare()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare.html): Compare two Anthropic Economic Index releases
 - [`aei_concentration()`](https://charlescoverdale.github.io/aieconindex/reference/aei_concentration.html): Usage concentration metrics for an Anthropic Economic Index slice
 - [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.html): Download an arbitrary file from an Anthropic Economic Index release

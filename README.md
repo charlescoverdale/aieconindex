@@ -156,14 +156,19 @@ Country codes are ISO-3 (`"GBR"`, `"AUS"`, `"USA"`). In the monthly schema (2026
 
 | Function | Returns |
 |---|---|
-| `aei_compare(release_a, release_b, ...)` | Release-on-release diff with `value_a`, `value_b`, `delta`, `pct_change`; join keys auto-detected from the shared schema |
+| `aei_compare(release_a, release_b, ...)` | Release-on-release diff with `value_a`, `value_b`, `delta`, `pct_change`; join keys auto-detected from the shared schema; messages when the releases differ in sample or method |
+| `aei_comparability(releases, source)` | Documented sample and method breaks between releases (plans, products, sample window, suppression rule, schema); run before building a panel |
 | `aei_link(x, y, by, type)` | Generic merge that preserves the `aei_tbl` class; for splicing AEI to user-supplied data on a shared key |
 | `aei_concentration(x, share_col, group_cols, top_n)` | HHI, top-N concentration ratio, Shannon entropy on usage shares |
 
 ```r
 # How did the cluster shares move between Sept 2025 and March 2026?
+# (prints a message: the plans sampled and the classifier differ)
 diff <- aei_compare("2025-09-15", "2026-03-24")
 head(diff[order(-abs(diff$delta)), ])
+
+# Which breaks sit inside a three-wave country panel?
+aei_comparability(c("2025-09-15", "2026-01-15", "2026-03-24"))
 
 # Splice AEI country shares to your own GDP-per-capita table
 overlay <- data.frame(

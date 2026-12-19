@@ -11,7 +11,10 @@
 #'   metadata. If `FALSE`, return the bundled list only.
 #'
 #' @return An [aei_tbl] with columns `release_id`, `release_date`,
-#'   `model`, `report_url`, and `notes`.
+#'   `model`, `report_url`, `notes`, and the comparability fields
+#'   `claude_ai_plans`, `claude_ai_products`, `sample_window`,
+#'   `min_obs_rule`, `api_scope`, and `classifier_model` (`NA` where the release
+#'   documentation does not state them). See [aei_comparability()].
 #'
 #' @family release discovery
 #' @export

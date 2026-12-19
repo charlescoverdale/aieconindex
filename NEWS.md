@@ -1,3 +1,34 @@
+# aieconindex (development version)
+
+* New `aei_comparability()` lists the documented sample and method
+  breaks between releases, so that cross-release changes are not read
+  as changes in usage when they partly reflect a change in what was
+  sampled. It checks the plans sampled (Max-plan conversations are in
+  the `claude_ai` data by 2026-03-24 and absent from 2025-09-15; for
+  2026-01-15 the data documentation says Free and Pro while the
+  January 2026 report says Free, Pro and Max, so both transitions are
+  flagged as `"conflicting"`), the classifier model (Claude Sonnet 4
+  to Sonnet 4.5 between 2025-09-15 and 2026-01-15), the products sampled (Cowork
+  from 2026-06-26), the sample window (one week up to 2026-03-24,
+  calendar months from 2026-06-26), the rule that suppresses small
+  geographies, the API traffic scope, and the file schema. With more
+  than two releases it checks each adjacent pair, the breaks that
+  matter for a panel. Fields the release documentation does not state
+  are reported as `"undocumented"` rather than assumed unchanged.
+  Thanks to Utku Kosman, whose cross-country convergence analysis
+  raised the Max-plan break and the conflicting sources.
+* `aei_compare()` previously returned deltas between releases with no
+  indication that the samples differed, including in its own example
+  (2025-09-15 vs 2026-03-24, which spans the Max-plan entry). It now
+  prints a message of class `aei_comparability_message` when the two
+  releases differ, and stores the flags in
+  `attr(x, "aei_query")$comparability`; `print()` shows the flag count.
+* `aei_releases()` returns the comparability fields (`claude_ai_plans`,
+  `claude_ai_products`, `sample_window`, `min_obs_rule`, `api_scope`,
+  `classifier_model`)
+  alongside the existing metadata.
+* New vignette section, "Comparing across releases".
+
 # aieconindex 0.2.2
 
 * `aei_labor_market()` works again. On 2026-12-16 Anthropic moved the

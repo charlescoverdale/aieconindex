@@ -27,6 +27,11 @@
 #' Releases before 2025-09-15 do not contain geographic data; calling
 #' `aei_geography()` on them returns an informative error.
 #'
+#' Country rows from different releases are not a consistent panel: the
+#' plans, products, sample window and suppression rule behind them have
+#' changed between releases. Run [aei_comparability()] on the releases
+#' before stacking them.
+#'
 #' @param release A release identifier. See [aei_files()]. Defaults to
 #'   `"latest"`.
 #' @param source Character. Either `"claude_ai"` or `"1p_api"`. The 1P

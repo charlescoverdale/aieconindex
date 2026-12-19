@@ -73,6 +73,34 @@ exposure <- aei_labor_market("job_exposure")
 penetration <- aei_labor_market("task_penetration")
 ```
 
+## Comparing across releases
+
+AEI releases are dated snapshots, not a consistent time series. Between releases Anthropic has changed what is sampled and how:
+
+| Release | Sample window | Plans sampled (`claude_ai`) | Products | Classifier |
+|---|---|---|---|---|
+| 2025-09-15 | one week | Free and Pro | Claude chat | Claude Sonnet 4 |
+| 2026-01-15 | one week | Free and Pro (data documentation) or Free, Pro and Max (January 2026 report) | Claude chat | Claude Sonnet 4.5 |
+| 2026-03-24 | one week | Free, Pro and Max | Claude chat | not stated |
+| 2026-06-26 | calendar month | Free, Pro and Max | Claude chat and Cowork | not stated |
+
+Anthropic's own sources disagree on whether the November 2025 sample behind the 2026-01-15 release included Max, so the Max-plan entry falls at one of two transitions and `aei_comparability()` flags both as `"conflicting"`. The 2026-06-26 release also replaced the 200-conversation country minimum with cell-level thresholds and a per-geography sample floor, and its API file excludes Claude Code.
+
+A change in a country's usage share across these releases can therefore mix a change in usage with the entry of Max-plan users, who are unlikely to be spread evenly across countries. `aei_comparability()` lists the documented breaks between any set of releases; with more than two it checks each adjacent pair, which is what matters for a panel:
+
+```{r}
+aei_comparability(c("2025-09-15", "2026-01-15", "2026-03-24"))
+```
+
+`aei_compare()` runs the same check and prints a message when the two releases differ. The flags are also stored with the result:
+
+```{r}
+diff <- aei_compare("2026-01-15", "2026-03-24")
+attr(diff, "aei_query")$comparability
+```
+
+A field marked `"undocumented"` is not stated in the release documentation for at least one of the releases. That does not mean it is unchanged. A field marked `"conflicting"` is one where Anthropic's sources disagree.
+
 ## Fetching arbitrary files
 
 For files that aren't covered by `aei_index()`, use `aei_download()`:

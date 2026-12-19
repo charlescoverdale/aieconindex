@@ -68,10 +68,12 @@
 
 # Fetch a raw file from Hugging Face into the cache and return the local
 # path. If the file is already cached, the cached copy is returned and
-# no network call is made.
+# no network call is made. `cache_id` sets the cache subdirectory when
+# it should differ from the release directory (versioned releases are
+# updated in place, so they are cached under their release month).
 .aei_fetch_file <- function(release_id, relpath, use_cache = TRUE,
-                            quiet = FALSE) {
-  dest <- .aei_cache_path(release_id, relpath)
+                            quiet = FALSE, cache_id = release_id) {
+  dest <- .aei_cache_path(cache_id, relpath)
   if (use_cache && file.exists(dest) && file.info(dest)$size > 0) {
     return(dest)
   }

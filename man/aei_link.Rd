@@ -78,6 +78,7 @@ options(op)
 }
 \seealso{
 Other analysis:
+\code{\link[=aei_comparability]{aei_comparability()}},
 \code{\link[=aei_compare]{aei_compare()}},
 \code{\link[=aei_concentration]{aei_concentration()}}
 }
