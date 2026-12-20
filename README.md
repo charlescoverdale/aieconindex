@@ -4,6 +4,18 @@
 
 [![CRAN status](https://www.r-pkg.org/badges/version/aieconindex)](https://CRAN.R-project.org/package=aieconindex) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/aieconindex)](https://cran.r-project.org/package=aieconindex) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/aieconindex)](https://CRAN.R-project.org/package=aieconindex) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![Data: CC-BY 4.0](https://img.shields.io/badge/data-CC--BY%204.0-blue.svg)](https://creativecommons.org/licenses/by/4.0/)
 
+## Guides
+
+Full documentation: **[charlescoverdale.github.io/aieconindex](https://charlescoverdale.github.io/aieconindex/)**
+
+| Article | What it covers |
+| :-- | :-- |
+| [Getting started](https://charlescoverdale.github.io/aieconindex/articles/aieconindex.html) | Reading the monthly panel and its breaks, the dated releases, and the labour market and robot exposure tables |
+| [The Economic Index in five charts](https://charlescoverdale.github.io/aieconindex/articles/five-charts.html) | Five findings from the monthly series, each starting from the calls that fetch its data |
+| [What observed exposure measures](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html) | What the numbers are and are not: shares not volumes, missing is not zero, and the two exposure vintages |
+
+The articles and the monthly panel examples below use the development version (see [Installation](#installation)).
+
 ## Background
 
 The [Anthropic Economic Index](https://www.anthropic.com/economic-index) (AEI) is a recurring open dataset that maps real Claude conversations to occupations and tasks. Anthropic classifies millions of conversations against the U.S. Department of Labor's [O*NET](https://www.onetonline.org/) task taxonomy and the Standard Occupational Classification (SOC) system, and publishes the resulting usage shares on [Hugging Face](https://huggingface.co/datasets/Anthropic/EconomicIndex) under CC-BY-4.0. Each release also splits conversations into automation-style interactions (the user delegates to Claude) and augmentation-style interactions (the user works through a task with Claude). From the September 2025 release onwards, the data is broken down by country and US state. Methodology is documented in [Handa et al. (2025)](https://arxiv.org/abs/2503.04761); the privacy-preserving classification pipeline is described in [Tamkin et al. (2024)](https://arxiv.org/abs/2412.13678).
@@ -14,6 +26,7 @@ Six dated releases shipped between February 2025 and June 2026, covering Claude 
 
 ## Table of contents
 
+- [Guides](#guides)
 - [Background](#background)
 - [Installation](#installation)
 - [Quick start](#quick-start)
@@ -45,7 +58,7 @@ install.packages("aieconindex")
 remotes::install_github("charlescoverdale/aieconindex")
 ```
 
-R 4.1.0 or later.
+R 4.1.0 or later. The monthly panel functions (`aei_panel()`, `aei_compare_months()`, `aei_breaks()`, `aei_break_dummies()`, `aei_comparability()`) and the `aei_task_matches()` and `aei_robot_exposure()` readers are in the development version only until 0.3.0 reaches CRAN; CRAN's 0.2.2 reads the dated releases.
 
 ## Quick start
 
