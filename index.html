@@ -65,6 +65,36 @@
 </blockquote>
 <p><a href="https://CRAN.R-project.org/package=aieconindex" class="external-link"><img src="https://www.r-pkg.org/badges/version/aieconindex" alt="CRAN status"></a> <a href="https://cran.r-project.org/package=aieconindex" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/aieconindex" alt="CRAN downloads"></a> <a href="https://CRAN.R-project.org/package=aieconindex" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/aieconindex" alt="Total Downloads"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a> <a href="https://creativecommons.org/licenses/by/4.0/" class="external-link"><img src="https://img.shields.io/badge/data-CC--BY%204.0-blue.svg" alt="Data: CC-BY 4.0"></a></p>
 <div class="section level2">
+<h2 id="guides">Guides<a class="anchor" aria-label="anchor" href="#guides"></a>
+</h2>
+<p>Full documentation: <strong><a href="https://charlescoverdale.github.io/aieconindex/">charlescoverdale.github.io/aieconindex</a></strong></p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th align="left">Article</th>
+<th align="left">What it covers</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left"><a href="https://charlescoverdale.github.io/aieconindex/articles/aieconindex.html">Getting started</a></td>
+<td align="left">Reading the monthly panel and its breaks, the dated releases, and the labour market and robot exposure tables</td>
+</tr>
+<tr>
+<td align="left"><a href="https://charlescoverdale.github.io/aieconindex/articles/five-charts.html">The Economic Index in five charts</a></td>
+<td align="left">Five findings from the monthly series, each starting from the calls that fetch its data</td>
+</tr>
+<tr>
+<td align="left"><a href="https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html">What observed exposure measures</a></td>
+<td align="left">What the numbers are and are not: shares not volumes, missing is not zero, and the two exposure vintages</td>
+</tr>
+</tbody>
+</table>
+<p>The articles and the monthly panel examples below use the development version (see <a href="#installation">Installation</a>).</p>
+</div>
+<div class="section level2">
 <h2 id="background">Background<a class="anchor" aria-label="anchor" href="#background"></a>
 </h2>
 <p>The <a href="https://www.anthropic.com/economic-index" class="external-link">Anthropic Economic Index</a> (AEI) is a recurring open dataset that maps real Claude conversations to occupations and tasks. Anthropic classifies millions of conversations against the U.S. Department of Labor’s <a href="https://www.onetonline.org/" class="external-link">O*NET</a> task taxonomy and the Standard Occupational Classification (SOC) system, and publishes the resulting usage shares on <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex" class="external-link">Hugging Face</a> under CC-BY-4.0. Each release also splits conversations into automation-style interactions (the user delegates to Claude) and augmentation-style interactions (the user works through a task with Claude). From the September 2025 release onwards, the data is broken down by country and US state. Methodology is documented in <a href="https://arxiv.org/abs/2503.04761" class="external-link">Handa et al. (2025)</a>; the privacy-preserving classification pipeline is described in <a href="https://arxiv.org/abs/2412.13678" class="external-link">Tamkin et al. (2024)</a>.</p>
@@ -75,6 +105,7 @@
 <h2 id="table-of-contents">Table of contents<a class="anchor" aria-label="anchor" href="#table-of-contents"></a>
 </h2>
 <ul>
+<li><a href="#guides">Guides</a></li>
 <li><a href="#background">Background</a></li>
 <li><a href="#installation">Installation</a></li>
 <li><a href="#quick-start">Quick start</a></li>
@@ -110,7 +141,7 @@
 <span><span class="co"># or the development version</span></span>
 <span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/aieconindex"</span><span class="op">)</span></span></code></pre></div>
-<p>R 4.1.0 or later.</p>
+<p>R 4.1.0 or later. The monthly panel functions (<code><a href="reference/aei_panel.html">aei_panel()</a></code>, <code><a href="reference/aei_compare_months.html">aei_compare_months()</a></code>, <code><a href="reference/aei_breaks.html">aei_breaks()</a></code>, <code><a href="reference/aei_break_dummies.html">aei_break_dummies()</a></code>, <code><a href="reference/aei_comparability.html">aei_comparability()</a></code>) and the <code><a href="reference/aei_task_matches.html">aei_task_matches()</a></code> and <code><a href="reference/aei_robot_exposure.html">aei_robot_exposure()</a></code> readers are in the development version only until 0.3.0 reaches CRAN; CRAN’s 0.2.2 reads the dated releases.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>

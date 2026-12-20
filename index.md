@@ -15,6 +15,20 @@ MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/
 [![Data: CC-BY
 4.0](https://img.shields.io/badge/data-CC--BY%204.0-blue.svg)](https://creativecommons.org/licenses/by/4.0/)
 
+## Guides
+
+Full documentation:
+**[charlescoverdale.github.io/aieconindex](https://charlescoverdale.github.io/aieconindex/)**
+
+| Article | What it covers |
+|:---|:---|
+| [Getting started](https://charlescoverdale.github.io/aieconindex/articles/aieconindex.html) | Reading the monthly panel and its breaks, the dated releases, and the labour market and robot exposure tables |
+| [The Economic Index in five charts](https://charlescoverdale.github.io/aieconindex/articles/five-charts.html) | Five findings from the monthly series, each starting from the calls that fetch its data |
+| [What observed exposure measures](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html) | What the numbers are and are not: shares not volumes, missing is not zero, and the two exposure vintages |
+
+The articles and the monthly panel examples below use the development
+version (see [Installation](#installation)).
+
 ## Background
 
 The [Anthropic Economic Index](https://www.anthropic.com/economic-index)
@@ -59,6 +73,7 @@ needed.
 
 ## Table of contents
 
+- [Guides](#guides)
 - [Background](#background)
 - [Installation](#installation)
 - [Quick start](#quick-start)
@@ -92,7 +107,18 @@ install.packages("aieconindex")
 remotes::install_github("charlescoverdale/aieconindex")
 ```
 
-R 4.1.0 or later.
+R 4.1.0 or later. The monthly panel functions
+([`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md),
+[`aei_compare_months()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare_months.md),
+[`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md),
+[`aei_break_dummies()`](https://charlescoverdale.github.io/aieconindex/reference/aei_break_dummies.md),
+[`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md))
+and the
+[`aei_task_matches()`](https://charlescoverdale.github.io/aieconindex/reference/aei_task_matches.md)
+and
+[`aei_robot_exposure()`](https://charlescoverdale.github.io/aieconindex/reference/aei_robot_exposure.md)
+readers are in the development version only until 0.3.0 reaches CRAN;
+CRAN’s 0.2.2 reads the dated releases.
 
 ## Quick start
 
