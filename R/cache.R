@@ -32,25 +32,51 @@ aei_cache_dir <- function() {
   tools::R_user_dir("aieconindex", "cache")
 }
 
+# The files in the cache folder that this package wrote. The default folder
+# is the package's own. A folder set with options(aieconindex.cache_dir = )
+# may also hold the user's work, so there only files in the folders this
+# package makes count.
+.aei_cache_files <- function(dir) {
+  if (.aei_own_cache(dir)) {
+    return(list.files(dir, full.names = TRUE, recursive = TRUE))
+  }
+  releases <- "^(release_[0-9]{4}_[0-9]{2}_[0-9]{2}|labor_market_impacts|robot_exposure)$"
+  top <- list.files(dir, pattern = releases)
+  versions <- list.files(dir, pattern = "^v[0-9]+\\.[0-9]+$")
+  months <- unlist(lapply(versions, function(v) {
+    file.path(v, list.files(file.path(dir, v), pattern = "^[0-9]{4}-[0-9]{2}$"))
+  }))
+  folders <- file.path(dir, c(top, months))
+  list.files(folders[dir.exists(folders)], full.names = TRUE, recursive = TRUE)
+}
+
+# Is this the package's own cache folder?
+.aei_own_cache <- function(dir) {
+  own <- tools::R_user_dir("aieconindex", "cache")
+  normalizePath(dir, mustWork = FALSE) == normalizePath(own, mustWork = FALSE)
+}
+
 #' Clear the aieconindex cache
 #'
 #' Deletes all locally cached AEI files. The next call to any data
 #' function will re-download from Hugging Face.
+#'
+#' In a folder set with `options(aieconindex.cache_dir = )`, only files that
+#' aieconindex downloaded are deleted. Anything else there is left alone.
 #'
 #' @return Invisible `NULL`.
 #' @family configuration
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(aieconindex.cache_dir = tempdir())
+#' op <- options(aieconindex.cache_dir = file.path(tempdir(), "aieconindex"))
 #' aei_cache_clear()
 #' options(op)
 #' }
 aei_cache_clear <- function() {
   cdir <- aei_cache_dir()
   if (dir.exists(cdir)) {
-    files <- list.files(cdir, full.names = TRUE, recursive = TRUE)
-    if (length(files)) unlink(files, recursive = TRUE)
+    unlink(.aei_cache_files(cdir))
     cli::cli_inform("Cache cleared.")
   } else {
     cli::cli_inform("No cache to clear.")
@@ -70,7 +96,7 @@ aei_cache_clear <- function() {
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(aieconindex.cache_dir = tempdir())
+#' op <- options(aieconindex.cache_dir = file.path(tempdir(), "aieconindex"))
 #' aei_cache_info()
 #' options(op)
 #' }
@@ -87,14 +113,14 @@ aei_cache_info <- function() {
                 size_human = "0 B", files = empty_files))
   }
   cdir_real <- normalizePath(cdir, mustWork = TRUE)
-  paths <- list.files(cdir_real, full.names = TRUE, recursive = TRUE)
+  paths <- .aei_cache_files(cdir_real)
   if (length(paths) == 0L) {
     return(list(dir = cdir, n_files = 0L, size_bytes = 0,
                 size_human = "0 B", files = empty_files))
   }
   info <- file.info(paths)
   files <- data.frame(
-    name = sub(paste0("^", cdir_real, .Platform$file.sep), "", paths, fixed = TRUE),
+    name = substring(paths, nchar(cdir_real) + 2L),
     size_bytes = info$size,
     modified = info$mtime,
     stringsAsFactors = FALSE

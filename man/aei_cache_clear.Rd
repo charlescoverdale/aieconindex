@@ -13,9 +13,13 @@ Invisible \code{NULL}.
 Deletes all locally cached AEI files. The next call to any data
 function will re-download from Hugging Face.
 }
+\details{
+In a folder set with \code{options(aieconindex.cache_dir = )}, only files that
+aieconindex downloaded are deleted. Anything else there is left alone.
+}
 \examples{
 \donttest{
-op <- options(aieconindex.cache_dir = tempdir())
+op <- options(aieconindex.cache_dir = file.path(tempdir(), "aieconindex"))
 aei_cache_clear()
 options(op)
 }

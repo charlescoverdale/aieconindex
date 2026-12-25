@@ -4,6 +4,15 @@ Planned as 0.3.0. Support for the versioned monthly releases Anthropic
 began publishing on 2026-12-15, and for the new robot exposure and
 labour market tables.
 
+## Bug fixes
+
+* `aei_cache_clear()` deletes only files that aieconindex downloaded. If you
+  had pointed `options(aieconindex.cache_dir = )` at a folder that held your
+  own work, it deleted everything in it, including subfolders. The default
+  cache folder was never affected. `aei_cache_info()` counts the same files.
+  File names in the result are now relative to the cache folder, as
+  intended; they were full paths.
+
 ## The versioned monthly panel
 
 * New `aei_panel()` reads the versioned monthly series (`v1.0` onwards:
