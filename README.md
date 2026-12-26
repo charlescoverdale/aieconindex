@@ -408,8 +408,8 @@ Anthropic ships its own replication code as Jupyter notebooks inside several rel
 - [Anthropic/EconomicIndex on Hugging Face](https://huggingface.co/datasets/Anthropic/EconomicIndex): the upstream dataset.
 - [Handa et al. (2025), arXiv:2503.04761](https://arxiv.org/abs/2503.04761): the methodological source paper.
 - [Tamkin et al. (2024), arXiv:2412.13678](https://arxiv.org/abs/2412.13678): the Clio system paper.
-- [Felten, Raj, and Seamans (2021)](https://doi.org/10.1002/smj.3286): the AI Occupational Exposure (AIOE) measure, on the same O*NET task taxonomy.
-- [Acemoglu and Restrepo (2020)](https://doi.org/10.1086/705716): the canonical automation-and-jobs paper referenced by AEI's interaction-type framework.
+- [Felten, Raj, and Seamans (2021)](https://doi.org/10.1002/smj.3286): the AI Occupational Exposure (AIOE) measure.
+- [Acemoglu and Restrepo (2018)](https://doi.org/10.1257/aer.20160696): a task-based model of automation, discussed by Handa et al. (2025).
 - [O*NET Database](https://www.onetonline.org/): the U.S. Department of Labor's task taxonomy.
 - Standard Occupational Classification (SOC): the U.S. Bureau of Labor Statistics' occupational classification system.
 - [Anthropic Economic Futures](https://www.anthropic.com/economic-futures): Anthropic's broader economic research programme.
@@ -450,7 +450,7 @@ For Anthropic-introduced schema changes that break `aei_index()` or `aei_geograp
 
 This package is released under the [MIT License](LICENSE.md).
 
-The underlying Anthropic Economic Index dataset is released by Anthropic under [Creative Commons Attribution 4.0 International (CC-BY-4.0)](https://creativecommons.org/licenses/by/4.0/). When using this package to retrieve or redistribute that data, attribution to Anthropic and to [Handa et al. (2025)](https://arxiv.org/abs/2503.04761) is required. Use `aei_cite()` for ready-made citation strings.
+The underlying Anthropic Economic Index dataset is released by Anthropic under [Creative Commons Attribution 4.0 International (CC-BY-4.0)](https://creativecommons.org/licenses/by/4.0/). When using this package to retrieve or redistribute that data, attribution to Anthropic is required, and the dataset page gives the citation for each release. [Handa et al. (2025)](https://arxiv.org/abs/2503.04761) describes the method. Use `aei_cite()` for ready-made citation strings.
 
 The bundled O*NET and SOC reference data (when accessed through the AEI) inherit their respective licences. See the [O*NET licensing page](https://www.onetonline.org/help/license) and the BLS Standard Occupational Classification documentation.
 
