@@ -575,11 +575,9 @@ same source files, with downstream analysis left to you.
   arXiv:2412.13678](https://arxiv.org/abs/2412.13678): the Clio system
   paper.
 - [Felten, Raj, and Seamans (2021)](https://doi.org/10.1002/smj.3286):
-  the AI Occupational Exposure (AIOE) measure, on the same O\*NET task
-  taxonomy.
-- [Acemoglu and Restrepo (2020)](https://doi.org/10.1086/705716): the
-  canonical automation-and-jobs paper referenced by AEI’s
-  interaction-type framework.
+  the AI Occupational Exposure (AIOE) measure.
+- [Acemoglu and Restrepo (2018)](https://doi.org/10.1257/aer.20160696):
+  a task-based model of automation, discussed by Handa et al. (2025).
 - [O\*NET Database](https://www.onetonline.org/): the U.S. Department of
   Labor’s task taxonomy.
 - Standard Occupational Classification (SOC): the U.S. Bureau of Labor
@@ -640,8 +638,9 @@ The underlying Anthropic Economic Index dataset is released by Anthropic
 under [Creative Commons Attribution 4.0 International
 (CC-BY-4.0)](https://creativecommons.org/licenses/by/4.0/). When using
 this package to retrieve or redistribute that data, attribution to
-Anthropic and to [Handa et al. (2025)](https://arxiv.org/abs/2503.04761)
-is required. Use
+Anthropic is required, and the dataset page gives the citation for each
+release. [Handa et al. (2025)](https://arxiv.org/abs/2503.04761)
+describes the method. Use
 [`aei_cite()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cite.md)
 for ready-made citation strings.
 
