@@ -28,7 +28,7 @@
 #' @examples
 #' \donttest{
 #' op <- options(aieconindex.cache_dir = tempdir())
-#' aei_releases()
+#' try(aei_releases())
 #' aei_releases(live = FALSE)
 #' options(op)
 #' }
@@ -133,7 +133,7 @@ aei_releases <- function(live = TRUE) {
 #' @examples
 #' \donttest{
 #' op <- options(aieconindex.cache_dir = tempdir())
-#' aei_files("2026-03-24", recursive = FALSE)
+#' try(aei_files("2026-03-24", recursive = FALSE))
 #' options(op)
 #' }
 aei_files <- function(release = "latest", recursive = TRUE) {

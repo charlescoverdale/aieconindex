@@ -36,7 +36,7 @@ release was published.
 \examples{
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-aei_releases()
+try(aei_releases())
 aei_releases(live = FALSE)
 options(op)
 }

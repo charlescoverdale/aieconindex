@@ -49,10 +49,12 @@
 #' @examples
 #' \donttest{
 #' op <- options(aieconindex.cache_dir = tempdir())
-#' exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
-#' head(exposure)
-#' # The scores behind the March 2026 report
-#' march <- aei_labor_market("job_exposure", vintage = "2026_03")
+#' try({
+#'   exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
+#'   head(exposure)
+#'   # The scores behind the March 2026 report
+#'   march <- aei_labor_market("job_exposure", vintage = "2026_03")
+#' })
 #' options(op)
 #' }
 aei_labor_market <- function(table = c("job_exposure", "task_penetration"),
@@ -109,8 +111,10 @@ aei_labor_market <- function(table = c("job_exposure", "task_penetration"),
 #' @examples
 #' \donttest{
 #' op <- options(aieconindex.cache_dir = tempdir())
-#' matches <- aei_task_matches()
-#' table(matches$match)
+#' try({
+#'   matches <- aei_task_matches()
+#'   table(matches$match)
+#' })
 #' options(op)
 #' }
 aei_task_matches <- function(vintage = "latest", use_cache = TRUE) {
@@ -247,8 +251,10 @@ aei_task_matches <- function(vintage = "latest", use_cache = TRUE) {
 #' @examples
 #' \donttest{
 #' op <- options(aieconindex.cache_dir = tempdir())
-#' robots <- aei_robot_exposure("occupations")
-#' head(robots[order(-robots$robot_exposure_index), ])
+#' try({
+#'   robots <- aei_robot_exposure("occupations")
+#'   head(robots[order(-robots$robot_exposure_index), ])
+#' })
 #' options(op)
 #' }
 aei_robot_exposure <- function(table = c("occupations", "tasks"),

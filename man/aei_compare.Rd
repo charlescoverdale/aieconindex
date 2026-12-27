@@ -87,9 +87,11 @@ fields checked; silence the message with \code{\link[=suppressMessages]{suppress
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
 # Which tasks gained most after the launch of Claude 3.7 Sonnet?
-d <- aei_compare("2025-02-10", "2025-03-27")
-d <- d[d$task_name != "none", ]
-head(d[order(-d$delta), c("task_name", "value_a", "value_b")], 3)
+try({
+  d <- aei_compare("2025-02-10", "2025-03-27")
+  d <- d[d$task_name != "none", ]
+  head(d[order(-d$delta), c("task_name", "value_a", "value_b")], 3)
+})
 options(op)
 }
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

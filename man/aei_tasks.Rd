@@ -39,11 +39,13 @@ usage row can match several statements.
 \examples{
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-statements <- aei_tasks()
-usage <- aei_index("2025-03-27")
-# Occupations whose O*NET tasks include the most common one
-top <- usage$task_name[which.max(usage$pct)]
-statements[tolower(statements$Task) == top, c("O*NET-SOC Code", "Title")]
+try({
+  statements <- aei_tasks()
+  usage <- aei_index("2025-03-27")
+  # Occupations whose O*NET tasks include the most common one
+  top <- usage$task_name[which.max(usage$pct)]
+  statements[tolower(statements$Task) == top, c("O*NET-SOC Code", "Title")]
+})
 options(op)
 }
 }

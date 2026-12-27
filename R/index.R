@@ -62,8 +62,10 @@
 #' @examples
 #' \donttest{
 #' op <- options(aieconindex.cache_dir = tempdir())
-#' tasks <- aei_index("2025-03-27")
-#' head(tasks[order(-tasks$pct), ], 3)
+#' try({
+#'   tasks <- aei_index("2025-03-27")
+#'   head(tasks[order(-tasks$pct), ], 3)
+#' })
 #' options(op)
 #' }
 #' @examplesIf interactive()
@@ -167,7 +169,7 @@ aei_index <- function(release = "latest",
 #' @examples
 #' \donttest{
 #' op <- options(aieconindex.cache_dir = tempdir())
-#' aei_download("2025-03-27", "automation_vs_augmentation_v2.csv")
+#' try(aei_download("2025-03-27", "automation_vs_augmentation_v2.csv"))
 #' options(op)
 #' }
 aei_download <- function(release, path, use_cache = TRUE) {

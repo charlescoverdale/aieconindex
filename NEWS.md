@@ -92,6 +92,9 @@ results change.
 
 ## Messages, errors and downloads
 
+* The examples no longer stop with an error when Hugging Face is down or has
+  changed, as CRAN's policy on internet resources asks.
+
 * `aei_link()` warns when no key matches, or when a key repeated in `y`
   repeats your rows.
 * `aei_geography()` warns when a place has no rows, and says when a source or

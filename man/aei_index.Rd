@@ -72,8 +72,10 @@ Each release's \code{data_documentation.md} has the full schema; read it with
 \examples{
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-tasks <- aei_index("2025-03-27")
-head(tasks[order(-tasks$pct), ], 3)
+try({
+  tasks <- aei_index("2025-03-27")
+  head(tasks[order(-tasks$pct), ], 3)
+})
 options(op)
 }
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

@@ -48,12 +48,14 @@ again for most releases, so names seldom match from one to the next.
 \examples{
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-tree <- aei_clusters()
-top <- tree$request_hierarchy
-length(top)
-# The broadest clusters, and the ones inside the first of them
-head(vapply(top, function(x) x$cluster_name, ""), 3)
-vapply(top[[1]]$children, function(x) x$cluster_name, "")
+try({
+  tree <- aei_clusters()
+  top <- tree$request_hierarchy
+  length(top)
+  # The broadest clusters, and the ones inside the first of them
+  head(vapply(top, function(x) x$cluster_name, ""), 3)
+  vapply(top[[1]]$children, function(x) x$cluster_name, "")
+})
 options(op)
 }
 }
