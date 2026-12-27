@@ -1,0 +1,11 @@
+geo_id,geography,date_start,date_end,platform_and_product,facet,level,variable,cluster_name,value
+GLOBAL,global,2025-08-04,2025-08-11,1P API,onet_task,0,onet_task_count,correct errors by making appropriate changes and rechecking the program to ensure that the desired results are produced.,11392.0
+GLOBAL,global,2025-08-04,2025-08-11,1P API,onet_task,0,onet_task_pct,correct errors by making appropriate changes and rechecking the program to ensure that the desired results are produced.,1.2059646128993329
+GLOBAL,global,2025-08-04,2025-08-11,1P API,onet_task,0,onet_task_count,"modify existing software to correct errors, to adapt it to new hardware, or to upgrade interfaces and improve performance.",54997.0
+GLOBAL,global,2025-08-04,2025-08-11,1P API,onet_task,0,onet_task_pct,"modify existing software to correct errors, to adapt it to new hardware, or to upgrade interfaces and improve performance.",5.822018593365924
+GLOBAL,global,2025-08-04,2025-08-11,1P API,onet_task,0,onet_task_count,none,38266.0
+GLOBAL,global,2025-08-04,2025-08-11,1P API,onet_task,0,onet_task_pct,none,4.050863928827762
+GLOBAL,global,2025-08-04,2025-08-11,1P API,onet_task,0,onet_task_count,not_classified,76618.0
+GLOBAL,global,2025-08-04,2025-08-11,1P API,onet_task,0,onet_task_pct,not_classified,8.110831874220601
+GLOBAL,global,2025-08-04,2025-08-11,1P API,onet_task,0,onet_task_count,"write new programs or modify existing programs to meet customer requirements, using current programming languages and technologies.",40678.0
+GLOBAL,global,2025-08-04,2025-08-11,1P API,onet_task,0,onet_task_pct,"write new programs or modify existing programs to meet customer requirements, using current programming languages and technologies.",4.306199835280817

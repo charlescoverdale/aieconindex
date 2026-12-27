@@ -18,8 +18,8 @@ aei_link(
 \item{y}{A \code{data.frame} (or \code{aei_tbl}) to join.}
 
 \item{by}{Character vector of column names present in both \code{x} and
-\code{y}. Pass a named vector (e.g. \code{c(cluster_name = "onet_id")}) to
-join columns with different names.}
+\code{y}. Pass a named vector (e.g. \code{c(node_external_id = "soc")}) to
+join columns with different names, the one in \code{x} first.}
 
 \item{type}{One of \code{"left"} (the default; keep all rows of \code{x}),
 \code{"inner"} (keep only matched rows), or \code{"full"} (keep all rows of
@@ -29,50 +29,58 @@ both, fill with \code{NA}).}
 append to overlapping column names.}
 }
 \value{
-An \link{aei_tbl} with the joined columns. Provenance metadata
-from \code{x} is preserved.
+An \link{aei_tbl} with the joined columns: the key columns first,
+then the rest of \code{x} and the rest of \code{y}.
 }
 \description{
-Generic merge helper that preserves the \link{aei_tbl} class and
-provenance metadata. Use it to splice the AEI to any external data
-frame on a shared key column, for example joining country-level
-AEI shares to working-age employment counts from a national
-labour-force survey, or joining O*NET task identifiers to a
-user-supplied occupational crosswalk (SOC to ANZSCO, SOC to ISCO,
-SOC to SOC2020 UK, etc.).
+Adds the columns of another table to an \link{aei_tbl}, matching on one or
+more shared columns: for example countries to employment counts from a
+labour force survey, or occupations to a crosswalk between
+classifications. The result keeps the record of where the index data
+came from.
 }
 \details{
-The function is a thin wrapper over \code{\link[base:merge]{base::merge()}} with two
-differences. First, it preserves the \code{aei_tbl} class and the
-\code{aei_query} provenance attribute on the returned object so that
-downstream code can still see where the AEI side of the join came
-from. Second, it warns when a join produces zero rows, which is
-usually a sign of a key mismatch (typed differently, different
-code system, or different case).
+A thin wrapper over \code{\link[base:merge]{base::merge()}} with four differences:
+\itemize{
+\item the \code{aei_tbl} class and its \code{aei_query} attribute are kept;
+\item rows stay in the order of \code{x};
+\item missing keys never match, where \code{merge()} pairs a missing key
+with every other missing key;
+\item it warns when no key in \code{x} is found in \code{y}, and when \code{y} repeats a
+key, which repeats rows of \code{x} and so double counts them in a
+sum.
+}
 
-For occupational crosswalks: the long-format AEI schema (from
-2025-09-15 onwards) carries the O*NET task identifier in the
-\code{cluster_name} column when \code{facet == "onet_task"}, and SOC major
-group codes appear in \code{cluster_name} when \code{facet == "onet_task"}
-and \code{variable == "soc_pct"}. See \code{data_documentation.md} in each
-release on Hugging Face for the authoritative schema.
+\strong{Countries.} Codes have three letters (\code{"GBR"}) in \code{\link[=aei_panel]{aei_panel()}}, in
+the 2026-06-26 release and in \code{\link[=aei_geography]{aei_geography()}} for 2025-09-15, and two
+(\code{"GB"}) in the raw tables of 2025-09-15, 2026-01-15 and 2026-03-24. The
+\pkg{countrycode} package converts between them.
 
-For country joins: country codes are ISO-3 in the enriched data
-(\code{"GBR"}, \code{"AUS"}, \code{"USA"}). If your external data uses ISO-2 codes,
-map them first with a small lookup table or with the
-\pkg{countrycode} package on CRAN.
+\strong{Occupations.} In \code{\link[=aei_panel]{aei_panel()}}, rows with
+\code{category_name == "soc_occupation"} have O*NET-SOC codes such as
+\code{"15-1252.00"} in \code{node_external_id} at \code{hierarchy_level} 0, and SOC
+major groups such as \code{"15"} at level 1. \code{\link[=aei_labor_market]{aei_labor_market()}} has SOC
+codes such as \code{"15-1252"} in \code{occ_code}. To go from the first to the
+second take the first seven characters, and add up the shares of the
+O*NET occupations that then share a code. The dated releases up to
+2026-03-24 give no occupation codes. The enriched table of 2025-09-15
+has shares by major group, by title, where \code{facet == "soc_occupation"},
+and \code{\link[=aei_tasks]{aei_tasks()}} links the text of a task to its occupations.
+
+\strong{Tasks.} In \code{\link[=aei_panel]{aei_panel()}}, join on \code{node_external_id} and not on
+\code{node_name}: a few O*NET tasks share the same text.
 }
 \examples{
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-# Join AEI country shares to a small external table of GDP per capita
-country <- aei_geography("2025-09-15")
-overlay <- data.frame(
-  geo_id = c("GBR", "AUS", "USA"),
-  gdp_pc = c(48000, 65000, 80000)
-)
-joined <- aei_link(country, overlay, by = "geo_id")
-head(joined)
+# Occupation codes for the exposure scores, and the robot index
+exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
+robots <- aei_robot_exposure("occupations")
+robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
+# Several O*NET occupations can share a SOC code, so average them first
+robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)
+joined <- aei_link(exposure, robots, by = "occ_code")
+head(joined, 3)
 options(op)
 }
 }

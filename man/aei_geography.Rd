@@ -2,7 +2,7 @@
 % Please edit documentation in R/geography.R
 \name{aei_geography}
 \alias{aei_geography}
-\title{Filter the usage table to country or subregion rows}
+\title{Filter a dated release to country or subregion rows}
 \usage{
 aei_geography(
   release = "latest",
@@ -14,66 +14,76 @@ aei_geography(
 }
 \arguments{
 \item{release}{A release identifier. See \code{\link[=aei_files]{aei_files()}}. Defaults to
-\code{"latest"}.}
+\code{"latest"}, the newest dated release.}
 
-\item{source}{Character. Either \code{"claude_ai"} or \code{"1p_api"}. The 1P
-API data ships only \code{"global"} rows, so country filtering will
-typically return nothing for that source.}
+\item{source}{Character. Only \code{"claude_ai"} has geographic data;
+\code{"1p_api"} gives an error that says so.}
 
-\item{geography}{Character. One of \code{"country"}, \code{"state_us"}, or
-\code{"subregion"}.}
+\item{geography}{Character. One of \code{"country"}, \code{"state_us"} (US states)
+or \code{"subregion"} (the subregions of every country, from 2026-01-15).}
 
-\item{country}{Optional ISO 3166-1 alpha-3 country code (for
-example \code{"GBR"}, \code{"AUS"}, \code{"USA"}). If \code{NULL} (the default), all
-rows at the requested level are returned.}
+\item{country}{Optional ISO 3166-1 country codes, two or three letters,
+in either case (\code{"GBR"} or \code{"gb"}). With \code{geography = "subregion"},
+the subregions of those countries are returned. \code{NULL} (the default)
+returns every row at the requested level.}
 
 \item{use_cache}{Logical. If \code{TRUE} (the default), use the local
 cache when present.}
 }
 \value{
 An \link{aei_tbl} containing the geographic rows of the usage
-table.
+table. See \code{\link[=aei_index]{aei_index()}} for the columns.
 }
 \description{
-From the 2025-09-15 release onward the Anthropic Economic Index
-ships geographic breakdowns as rows of its main usage table. This
-function fetches that table via \code{\link[=aei_index]{aei_index()}} and filters it to the
-requested geographic level, optionally to a single country.
+Reads the usage table of a dated release, from 2025-09-15 on, and keeps
+the countries, US states or subregions, for all countries or the ones
+named. For the monthly series published since December 2026, use the
+\code{geo_id} and \code{geo_level} arguments of \code{\link[=aei_panel]{aei_panel()}}.
 }
 \details{
-Two geographic schemas exist:
+\strong{What each release holds.} The 2025-09-15 release has countries and
+US states, and is read from its enriched table, which adds the
+per-capita index and usage tiers. The 2026-01-15 and 2026-03-24
+releases have countries and the subregions of every country, as counts
+and percentages only. The 2026-06-26 release has countries and
+subregions with the metrics of the monthly series, for April and May
+2026.
+
+\strong{Codes.} \code{geo_id} is returned as Anthropic published it:
 \itemize{
-\item Releases from 2025-09-15 to 2026-03-24 (long format) carry a
-\code{geography} column with values \code{"country"}, \code{"state_us"},
-and \code{"global"}, plus a \code{geo_id} column holding ISO-3 country
-codes or US state codes.
-\item Releases from 2026-06-26 onwards (monthly format) carry a
-\code{geo_level} column with values \code{"country"}, \code{"subregion"},
-and \code{"global"}, plus a \code{geo_id} column holding ISO 3166-1
-alpha-3 country codes or ISO 3166-2 subregion codes (US
-states appear as \code{"US-CA"}, \code{"US-NY"}, and so on).
+\item 2025-09-15: three-letter country codes (\code{"GBR"}) and two-letter
+state codes (\code{"CA"}).
+\item 2026-01-15 and 2026-03-24: two-letter country codes (\code{"GB"})
+and ISO 3166-2 subregion codes (\code{"US-CA"}, \code{"GB-ENG"}).
+\item 2026-06-26: three-letter country codes and ISO 3166-2 subregion
+codes.
 }
-The \code{geography} argument is mapped onto whichever schema the release
-uses: \code{"country"} selects country rows in both; \code{"state_us"} selects
-\code{state_us} rows in the long schema and US subregion rows (\code{geo_id}
-starting \code{"US-"}) in the monthly schema; \code{"subregion"} selects all
-subregion rows and is only available from 2026-06-26 onwards.
+The \code{country} argument takes either form of country code and works in
+every release.
 
-Releases before 2025-09-15 do not contain geographic data; calling
-\code{aei_geography()} on them returns an informative error.
+In releases up to 2026-03-24, conversations whose place could not be
+told, or was withheld, are counted under a \code{geo_id} of
+\code{"not_classified"}, or one such as \code{"ZA-not_classified"} within a
+country. They are returned with the rest: leave them out before ranking
+places.
 
-Country rows from different releases are not a consistent panel: the
-plans, products, sample window and suppression rule behind them have
-changed between releases. Run \code{\link[=aei_comparability]{aei_comparability()}} on the releases
-before stacking them.
+The first-party API has no country data in any release.
+
+Rows from different releases are not a consistent panel: the plans,
+products, sample window and suppression rule behind them have changed.
+Run \code{\link[=aei_comparability]{aei_comparability()}} on the releases before stacking them.
 }
 \examples{
-\donttest{
-op <- options(aieconindex.cache_dir = tempdir())
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# Downloads 26 MB
 uk <- aei_geography("2025-09-15", country = "GBR")
-head(uk)
-options(op)
-}
+uk[uk$variable == "usage_per_capita_index", c("geo_id", "value")]
+
+# The four nations of the UK, February 2026 (downloads 99 MB)
+nations <- aei_geography("2026-03-24", geography = "subregion",
+                         country = "GBR")
+nations[nations$variable == "usage_pct", c("geo_id", "value")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Handa, K. et al. (2025). Which Economic Tasks are Performed with AI?

@@ -28,17 +28,22 @@ as \code{"US-CA"}) and levels (\code{"global"}, \code{"country"}, \code{"subregi
 to keep.}
 
 \item{category_name}{Optional character vector of categories to keep:
-\code{"overall"}, \code{"onet"}, \code{"request"}, \code{"soc_occupation"}.}
+\code{"overall"} (all conversations together), \code{"onet"} (O*NET tasks and
+work activities), \code{"request"} (request topics) or \code{"soc_occupation"}.}
 
 \item{hierarchy_level}{Optional integer vector of hierarchy levels to
-keep (0 is the most granular).}
+keep, from 0, the most detailed: 0 to 3 for \code{"onet"}, 0 to 2 for
+\code{"request"}, 0 and 1 for \code{"soc_occupation"}.}
 
 \item{metric_id}{Optional character vector of metrics to keep, for
 example \code{"usage_pct"} or \code{"use_case_work_pct"}.}
 
 \item{month}{Optional months to keep, as \code{"YYYY-MM"}, \code{"YYYY-MM-DD"}
 or \code{Date} values; any day within a month selects that month. Pass a
-sequence of dates for a range.}
+sequence of dates for a range.
+
+Filters match exactly, capitals included. A value that matches nothing
+gives a warning of class \code{aei_warning_no_rows}.}
 
 \item{version}{A version such as \code{"v1.0"}, or \code{"latest"} (the
 default).}
@@ -118,16 +123,13 @@ They do not measure total usage or its growth. For categories other
 than \code{"overall"}, also filter to one \code{hierarchy_level}.
 }
 \examples{
-\donttest{
-op <- options(aieconindex.cache_dir = tempdir())
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # Share of Claude Code sessions that are for work, by month
 # (downloads about 7 MB with 'arrow' installed, 90 MB without)
 code <- aei_panel("claude_code", category_name = "overall",
                   metric_id = "use_case_work_pct")
 code[, c("date_start", "value")]
-options(op)
-}
-\dontrun{
+
 # The monthly share of UK Claude.ai conversations that are for work
 # (downloads about 400 MB with 'arrow' installed, 1.9 GB without)
 uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
@@ -137,7 +139,7 @@ uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
 uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
                 metric_id = "use_case_work_pct",
                 version = "v1.0", release = "2026-10")
-}
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other core data:

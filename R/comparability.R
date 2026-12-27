@@ -6,15 +6,25 @@
 #' sampled or how.
 #'
 #' @details
-#' AEI releases are not a consistent time series. Between releases
-#' Anthropic has changed which subscription plans are sampled (Max-plan
-#' conversations are in the `claude_ai` data by the 2026-03-24 release
-#' and absent from 2025-09-15; the sources disagree on 2026-01-15),
-#' the model used to classify conversations, which
-#' products are sampled (Cowork from 2026-06-26), the length of the
-#' sample window (one week up to 2026-03-24, calendar months from
-#' 2026-06-26), the rule that suppresses small geographies, and the
-#' file schema.
+#' The dated releases are not a consistent time series. Between them
+#' Anthropic has changed:
+#' \itemize{
+#'   \item the plans sampled: Max-plan conversations are in the
+#'         `claude_ai` data by the 2026-03-24 release and absent from
+#'         2025-09-15, and the sources disagree on 2026-01-15;
+#'   \item the model that classifies conversations;
+#'   \item the products sampled: Cowork from 2026-06-26;
+#'   \item the sample window: a week or so up to 2026-03-24, calendar
+#'         months from 2026-06-26;
+#'   \item the rule that leaves out small geographies or rare tasks;
+#'   \item the edition of O&ast;NET whose tasks are used: 20.1 up to
+#'         2026-03-24, 30.2 from 2026-06-26;
+#'   \item how a conversation is matched to a task: from 2026-06-26 the
+#'         classifier picks one of O&ast;NET's detailed work activities and
+#'         then a task within it, in place of a tree of tasks made for the
+#'         purpose;
+#'   \item the layout of the files.
+#' }
 #'
 #' For each pair of releases, the function compares the fields that
 #' apply to `source` and returns one row per field that differs or is
@@ -22,11 +32,12 @@
 #' date and each adjacent pair is checked, which is the set of breaks
 #' that matter for a panel built from those releases.
 #'
-#' A field is `"undocumented"` when the release documentation does not
-#' state it for at least one of the two releases (including releases
-#' published after this package version was built). Undocumented is
-#' not the same as unchanged: check the release's
-#' `data_documentation.md` with [aei_files()] and [aei_download()].
+#' A field is `"undocumented"` when neither the release's documentation
+#' nor its report states it for at least one of the two releases
+#' (including releases published after this package version was built).
+#' Undocumented is not the same as unchanged: check the release's
+#' `data_documentation.md` with [aei_files()] and [aei_download()]. The
+#' first two releases have no such file, so theirs come from the reports.
 #'
 #' A field is `"conflicting"` when Anthropic's own sources disagree for
 #' at least one of the releases. The one known case is the 2026-01-15
@@ -38,10 +49,15 @@
 #'
 #' The classifier model is the model Anthropic used to assign
 #' conversations to tasks and interaction modes. It is documented for
+#' 2025-02-10 (Claude 3.5 Sonnet), 2025-03-27 (Claude 3.7 Sonnet),
 #' 2025-09-15 (Claude Sonnet 4), 2026-01-15 (Claude Sonnet 4.5) and the
 #' versioned series `v1.0` (Claude Sonnet 4.6, every month) and not
-#' stated for 2026-03-24 or 2026-06-26. It differs from the headline
-#' model in [aei_releases()], which is not compared.
+#' stated for 2026-03-24 or 2026-06-26. It is not the `model` column of
+#' [aei_releases()], the headline model of the report, which is not
+#' compared.
+#'
+#' The first-party API is covered from 2025-09-15, so earlier releases
+#' cannot be compared for `source = "1p_api"`.
 #'
 #' **The versioned monthly series.** A versioned release such as
 #' `"v1.0"` can be compared with the dated releases. Anthropic states
@@ -85,11 +101,10 @@
 #' @family analysis
 #' @export
 #' @examples
-#' # Max-plan conversations are in 2026-03-24 but documented as absent
-#' # from 2026-01-15
-#' aei_comparability(c("2026-01-15", "2026-03-24"))
+#' # What changed between two releases
+#' aei_comparability(c("2026-03-24", "2026-06-26"))
 #'
-#' # The breaks in a three-wave country panel
+#' # The breaks in a panel of three country releases
 #' aei_comparability(c("2025-09-15", "2026-01-15", "2026-03-24"))
 #'
 #' # The dated June 2026 release against the versioned series
@@ -120,6 +135,16 @@ aei_comparability <- function(releases = NULL,
       "{.val claude_code} is a source of the versioned series only.",
       "i" = "Compare it across versions, or use {.arg months}."
     ))
+  }
+  if (identical(source, "1p_api")) {
+    none <- ids[!.aei_is_versioned(ids)]
+    none <- none[vapply(none, function(id) identical(.aei_release_schema(id), "wide"), NA)]
+    if (length(none)) {
+      cli::cli_abort(c(
+        "{.val {none}} {?has/have} no first-party API data.",
+        "i" = "They start with {.val release_2025_09_15}."
+      ), class = "aei_error_not_available")
+    }
   }
   ids <- ids[.aei_release_order(ids)]
   pairs <- lapply(seq_len(length(ids) - 1L), function(i) {
@@ -211,7 +236,7 @@ aei_comparability <- function(releases = NULL,
   status <- ifelse(undocumented, "undocumented",
                    ifelse(conflicting, "conflicting", "differs"))
   note <- ifelse(undocumented,
-                 "Not stated in the documentation for at least one release; comparability cannot be confirmed.",
+                 "Not stated for at least one release; comparability cannot be confirmed.",
                  ifelse(conflicting,
                         paste("Anthropic's sources disagree for at least one release, so this may have changed.",
                               fields$note),

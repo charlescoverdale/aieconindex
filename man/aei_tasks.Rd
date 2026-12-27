@@ -7,7 +7,8 @@
 aei_tasks(release = "2025-03-27", use_cache = TRUE)
 }
 \arguments{
-\item{release}{A release identifier. See \code{\link[=aei_files]{aei_files()}}.}
+\item{release}{A release identifier: \code{"2025-02-10"}, \code{"2025-03-27"}
+(the default) or \code{"2025-09-15"}.}
 
 \item{use_cache}{Logical. If \code{TRUE} (the default), use the local
 cache when present.}
@@ -16,24 +17,33 @@ cache when present.}
 An \link{aei_tbl} containing the task statements.
 }
 \description{
-Returns the table of O*NET task statements that the Anthropic Economic
-Index uses as its task taxonomy.
+Returns the O*NET task statements that the first three releases ship:
+one row per occupation and task, with occupation codes, titles and the
+full task text.
 }
 \details{
-The O*NET task statements file (\code{onet_task_statements.csv}) is
-shipped alongside the 2025-03-27 release; later releases reference
-O*NET through the enriched index file rather than redistributing
-the statements separately. The default \code{release} argument is set
-to \code{"2025-03-27"} for that reason. For later releases, the same
-task identifiers can be joined back from
-\code{aei_index(release, variant = "enriched")} where the
-\code{cluster_name} column carries the O*NET task identifier when
-\code{facet == "onet_task"}.
+\code{onet_task_statements.csv} is in the 2025-02-10, 2025-03-27 and
+2025-09-15 releases. It holds the same 19,530 occupation-task pairs in
+all three, those of O*NET 20.1, and 2025-09-15 adds a
+\code{soc_major_group} column. The 2026-01-15 and 2026-03-24 releases use the
+same tasks without shipping them. Releases from 2026-06-26, and the
+monthly series, use O*NET 30.2, whose tasks differ and are not in this
+file: see \code{node_external_id} in \code{\link[=aei_panel]{aei_panel()}}.
+
+To link the usage tables up to 2026-03-24 to occupations, match on the
+task text in lower case: usage tables hold \code{tolower(Task)} in
+\code{cluster_name} (where \code{facet == "onet_task"}) or, in the first two
+releases, \code{task_name}. Several occupations can share a task, so one
+usage row can match several statements.
 }
 \examples{
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-aei_tasks("2025-03-27")
+statements <- aei_tasks()
+usage <- aei_index("2025-03-27")
+# Occupations whose O*NET tasks include the most common one
+top <- usage$task_name[which.max(usage$pct)]
+statements[tolower(statements$Task) == top, c("O*NET-SOC Code", "Title")]
 options(op)
 }
 }

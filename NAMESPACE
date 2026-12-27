@@ -25,8 +25,3 @@ export(aei_releases)
 export(aei_robot_exposure)
 export(aei_task_matches)
 export(aei_tasks)
-importFrom(stats,setNames)
-importFrom(utils,
-  packageVersion,
-  read.csv
-)

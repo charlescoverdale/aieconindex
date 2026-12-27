@@ -57,7 +57,11 @@ test_that(".aei_release_schema classifies the three epochs", {
   expect_equal(aieconindex:::.aei_release_schema("labor_market_impacts"), "unknown")
 })
 
-test_that(".aei_index_pattern matches the two filename conventions", {
+test_that(".aei_index_pattern matches the filename conventions", {
+  wide_pat <- aieconindex:::.aei_index_pattern("wide", "raw", "claude_ai")
+  expect_true(grepl(wide_pat, "release_2025_02_10/onet_task_mappings.csv"))
+  expect_true(grepl(wide_pat, "release_2025_03_27/task_pct_v2.csv"))
+  expect_false(grepl(wide_pat, "release_2025_03_27/task_pct_v1.csv"))
   long_pat <- aieconindex:::.aei_index_pattern("long", "raw", "claude_ai")
   expect_true(grepl(long_pat, "data/aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv"))
   expect_false(grepl(long_pat, "data/aei_claude_ai_2026-06-26.csv"))

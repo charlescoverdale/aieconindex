@@ -39,6 +39,17 @@ test_that("the 2026-06-26 method change is flagged", {
   expect_false("claude_ai_plans" %in% out$field)
 })
 
+test_that("the change of O*NET edition and task method is flagged once", {
+  all <- aei_comparability(c("2025-02-10", "2025-03-27", "2025-09-15",
+                             "2026-01-15", "2026-03-24", "2026-06-26", "v1.0"))
+  onet <- all[all$field %in% c("onet_version", "task_method"), ]
+  expect_equal(unique(onet$release_b), "release_2026_06_26")
+  expect_equal(onet$value_a[onet$field == "onet_version"], "20.1")
+  expect_equal(onet$value_b[onet$field == "onet_version"], "30.2")
+  expect_error(aei_comparability(c("2025-03-27", "2025-09-15"), source = "1p_api"),
+               class = "aei_error_not_available")
+})
+
 test_that("source selects the fields checked", {
   api <- aei_comparability(c("2026-03-24", "2026-06-26"), source = "1p_api")
   expect_true("api_scope" %in% api$field)
@@ -62,9 +73,12 @@ test_that("undocumented fields are never read as unchanged", {
   )
   expect_true(nrow(out) > 0L)
   expect_true(all(out$status[out$field != "schema"] == "undocumented"))
-  # Pre-2025-09-15 releases carry no documentation of these fields
+  # The March 2025 report does not give a minimum number of conversations
   early <- aei_comparability(c("2025-02-10", "2025-03-27"))
-  expect_true(all(early$status == "undocumented"))
+  expect_equal(early$status[early$field == "min_obs_rule"], "undocumented")
+  expect_equal(early$value_a[early$field == "classifier_model"], "Claude 3.5 Sonnet")
+  expect_equal(early$value_b[early$field == "classifier_model"], "Claude 3.7 Sonnet")
+  expect_false("claude_ai_plans" %in% early$field)
 })
 
 test_that("aei_comparability validates its input", {

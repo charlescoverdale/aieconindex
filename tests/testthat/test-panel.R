@@ -203,7 +203,7 @@ test_that("offline, latest falls back to the newest cached or bundled release", 
                         .aei_live_versions = function() character(0L))
   expect_message(
     out <- aei_panel("claude_code", month = "2026-05", format = "csv"),
-    "newest available offline"
+    "newest known here"
   )
   expect_equal(attr(out, "aei_query")$data_release, "2026-10")
 })
@@ -313,6 +313,46 @@ test_that("aei_compare_months diffs two cached months and flags breaks", {
   expect_equal(d$delta[d$geo_id == "GBR"], 52.25 - 42)
   expect_equal(attr(d, "aei_query")$breaks$field,
                c("series_start", "session_scope"))
+})
+
+test_that("a filter that matches nothing gives a warning, with the reason", {
+  local_fixture_cache()
+  local_mocked_bindings(.aei_version_head = function(version) NULL)
+  read <- function(...) {
+    aei_panel("claude_code", ..., version = "v1.0", release = "2026-10", format = "csv")
+  }
+  expect_warning(out <- read(geo_id = "UK"), "three-letter country code",
+                 class = "aei_warning_no_rows")
+  expect_equal(nrow(out), 0L)
+  # Some values match and one does not
+  expect_warning(out <- suppressMessages(read(geo_id = c("GBR", "usa"))), "\"usa\"",
+                 class = "aei_warning_no_rows")
+  expect_equal(unique(out$geo_id), "GBR")
+  expect_warning(read(geo_level = "state"), "geo_level is", class = "aei_warning_no_rows")
+  expect_warning(read(category_name = "occupation"), "category_name is",
+                 class = "aei_warning_no_rows")
+  # A range of months that runs past the data is only noted
+  expect_message(read(month = c("2026-05", "2027-03")), "2027-03",
+                 class = "aei_message_no_rows")
+  expect_warning(read(month = "2027-03"), "2027-03", class = "aei_warning_no_rows")
+})
+
+test_that("the reason Hugging Face could not be read is passed on", {
+  local_fixture_cache()
+  httr2::local_mocked_responses(function(req) httr2::response(status_code = 503L))
+  local_mocked_bindings(.aei_request = function(url) {
+    httr2::req_error(httr2::request(url), is_error = function(resp) FALSE)
+  })
+  live <- aieconindex:::.aei_live_cache
+  old <- as.list(live)
+  rm(list = ls(live), envir = live)
+  withr::defer({
+    rm(list = ls(live), envir = live)
+    list2env(old, envir = live)
+  })
+  expect_message(aei_panel("claude_code", month = "2026-05", format = "csv"), "HTTP 503")
+  expect_error(aei_panel("claude_code", version = "v1.0", release = "2027-05"),
+               "HTTP 503", class = "aei_error_connection")
 })
 
 test_that("the newest v1.0 release resolves and its manifest is complete (network)", {

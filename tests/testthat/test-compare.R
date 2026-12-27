@@ -15,31 +15,20 @@ test_that("aei_compare errors informatively on unknown release", {
                regexp = "Could not resolve release")
 })
 
-test_that("aei_compare flags schema mismatches informatively (network)", {
-  skip_on_cran()
-  skip_if_not_slow()
-  skip_if_offline()
-  withr::local_options(aieconindex.cache_dir = file.path(tempdir(), "aei-test-cmp2"))
-  on.exit(unlink(file.path(tempdir(), "aei-test-cmp2"), recursive = TRUE), add = TRUE)
-  # Wide-format 2025-03-27 has no `cluster_name` / `facet` / `variable` columns
-  expect_error(
-    aei_compare("2025-03-27", "2025-09-15"),
-    regexp = "(Join keys not present|No.*CSV found|cannot be compared)"
-  )
-})
-
 test_that(".aei_compare_by picks keys from the shared schema", {
-  long_cols <- c("cluster_name", "facet", "variable", "value")
+  long_cols <- c("geo_id", "geography", "facet", "level", "variable",
+                 "cluster_name", "value")
   monthly_cols <- c("date_start", "date_end", "geo_id", "geo_level",
                     "category_name", "hierarchy_level", "metric_id",
-                    "node_name", "value")
-  expect_equal(aieconindex:::.aei_compare_by(long_cols, long_cols),
-               c("cluster_name", "facet", "variable"))
+                    "node_name", "node_external_id", "value")
+  # Node names repeat across tasks, so months are matched on ids
   expect_equal(aieconindex:::.aei_compare_by(monthly_cols, monthly_cols),
                c("geo_id", "geo_level", "category_name",
-                 "hierarchy_level", "metric_id", "node_name"))
+                 "hierarchy_level", "metric_id", "node_external_id"))
+  expect_equal(aieconindex:::.aei_compare_by(c("task_name", "pct"), c("task_name", "pct")),
+               "task_name")
   expect_error(aieconindex:::.aei_compare_by(long_cols, monthly_cols),
-               regexp = "default join keys")
+               regexp = "Could not choose columns")
 })
 
 test_that(".aei_compare_by keys long-format releases by geography and level", {
@@ -73,7 +62,7 @@ test_that(".aei_latest_window keeps only the most recent date window", {
     stringsAsFactors = FALSE
   )
   expect_message(out <- aieconindex:::.aei_latest_window(df, "release_x"),
-                 regexp = "multiple date windows")
+                 regexp = "several months")
   expect_equal(out$value, 2:3)
   # Tables without date_start pass through untouched
   df2 <- data.frame(value = 1:3)

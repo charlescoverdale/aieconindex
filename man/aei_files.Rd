@@ -16,12 +16,13 @@ string \code{"2026-03-24"}, or a version of the monthly series such as
 subdirectories. If \code{FALSE}, list only the top level of the release.}
 }
 \value{
-An \link{aei_tbl} with columns \code{path}, \code{type}, and \code{size_bytes}.
+An \link{aei_tbl} with columns \code{path} (starting with the release's
+own directory), \code{type} (\code{"file"} or \code{"directory"}), and \code{size_bytes}.
 }
 \description{
 Returns the file tree for a single release directory on Hugging Face,
-descending into subdirectories. Useful for inspecting what raw files
-are available before calling \code{\link[=aei_download]{aei_download()}} or \code{\link[=aei_index]{aei_index()}}.
+descending into subdirectories. Pass any \code{path} it returns to
+\code{\link[=aei_download]{aei_download()}} to read that file.
 }
 \examples{
 \donttest{

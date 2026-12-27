@@ -53,9 +53,42 @@ test_that("aei_link supports renamed join keys", {
   expect_true("aug_score" %in% names(out))
 })
 
-test_that("aei_link warns when join produces zero rows", {
+test_that("aei_link warns when nothing matches, for any type of join", {
   x <- aieconindex:::new_aei_tbl(data.frame(geo_id = c("GBR", "AUS"), value = 1:2))
   y <- data.frame(geo_id = c("ZZZ"), gdp = 1)
-  expect_warning(aei_link(x, y, by = "geo_id", type = "inner"),
-                 regexp = "zero rows")
+  for (type in c("left", "inner", "full")) {
+    expect_warning(aei_link(x, y, by = "geo_id", type = type),
+                   class = "aei_warning_no_match")
+  }
+})
+
+test_that("aei_link keeps the order of x and never matches missing keys", {
+  x <- aieconindex:::new_aei_tbl(data.frame(k = c("b", NA, "a"), v = 1:3))
+  y <- data.frame(k = c(NA, "a", "c"), w = 1:3)
+  left <- aei_link(x, y, by = "k")
+  expect_equal(left$k, c("b", NA, "a"))
+  expect_equal(left$w, c(NA, NA, 2L))
+  expect_equal(aei_link(x, y, by = "k", type = "inner")$v, 3L)
+  full <- aei_link(x, y, by = "k", type = "full")
+  expect_equal(nrow(full), 5L)
+  expect_equal(full$v, c(1L, 2L, 3L, NA, NA))
+  expect_setequal(full$w[4:5], c(1L, 3L))
+})
+
+test_that("aei_link warns when repeated keys repeat rows", {
+  x <- aieconindex:::new_aei_tbl(data.frame(k = c("a", "b"), v = 1:2))
+  y <- data.frame(k = c("a", "a", "z", "z"), w = 1:4)
+  expect_warning(out <- aei_link(x, y, by = "k"), class = "aei_warning_repeated_keys")
+  expect_equal(out$w, c(1L, 2L, NA))
+  # Keys repeated in x, or in rows of y that match nothing, are no cause
+  x2 <- aieconindex:::new_aei_tbl(data.frame(k = c("a", "a"), v = 1:2))
+  expect_no_warning(aei_link(x2, y[c(1, 3, 4), ], by = "k"))
+})
+
+test_that("aei_link takes a mix of named and unnamed keys, and shared names", {
+  x <- aieconindex:::new_aei_tbl(data.frame(g = c("A", "B"), m = 1:2, value = 3:4))
+  y <- data.frame(g = c("A", "B"), month = c(1L, 9L), value = 5:6)
+  out <- aei_link(x, y, by = c("g", m = "month"))
+  expect_equal(out$value.aei, 3:4)
+  expect_equal(out$value.y, c(5L, NA))
 })

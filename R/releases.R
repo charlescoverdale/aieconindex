@@ -19,8 +19,9 @@
 #' @return An [aei_tbl] with columns `release_id`, `release_date`,
 #'   `model`, `report_url`, `notes`, and the comparability fields
 #'   `claude_ai_plans`, `claude_ai_products`, `sample_window`,
-#'   `min_obs_rule`, `api_scope`, and `classifier_model` (`NA` where the release
-#'   documentation does not state them). See [aei_comparability()].
+#'   `min_obs_rule`, `api_scope`, `classifier_model`, `onet_version`, and
+#'   `task_method` (`NA` where neither the release's documentation nor its
+#'   report states them). See [aei_comparability()].
 #'
 #' @family release discovery
 #' @export
@@ -114,8 +115,8 @@ aei_releases <- function(live = TRUE) {
 #' List files in an Anthropic Economic Index release
 #'
 #' Returns the file tree for a single release directory on Hugging Face,
-#' descending into subdirectories. Useful for inspecting what raw files
-#' are available before calling [aei_download()] or [aei_index()].
+#' descending into subdirectories. Pass any `path` it returns to
+#' [aei_download()] to read that file.
 #'
 #' @param release A release identifier. Either `"latest"` (the latest
 #'   dated release), a release id such as `"release_2026_03_24"`, a date
@@ -124,7 +125,8 @@ aei_releases <- function(live = TRUE) {
 #' @param recursive Logical. If `TRUE` (the default), recurse into
 #'   subdirectories. If `FALSE`, list only the top level of the release.
 #'
-#' @return An [aei_tbl] with columns `path`, `type`, and `size_bytes`.
+#' @return An [aei_tbl] with columns `path` (starting with the release's
+#'   own directory), `type` (`"file"` or `"directory"`), and `size_bytes`.
 #'
 #' @family release discovery
 #' @export

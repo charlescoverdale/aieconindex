@@ -32,10 +32,12 @@ as \code{"US-CA"}) and levels (\code{"global"}, \code{"country"}, \code{"subregi
 to keep.}
 
 \item{category_name}{Optional character vector of categories to keep:
-\code{"overall"}, \code{"onet"}, \code{"request"}, \code{"soc_occupation"}.}
+\code{"overall"} (all conversations together), \code{"onet"} (O*NET tasks and
+work activities), \code{"request"} (request topics) or \code{"soc_occupation"}.}
 
 \item{hierarchy_level}{Optional integer vector of hierarchy levels to
-keep (0 is the most granular).}
+keep, from 0, the most detailed: 0 to 3 for \code{"onet"}, 0 to 2 for
+\code{"request"}, 0 and 1 for \code{"soc_occupation"}.}
 
 \item{metric_id}{Optional character vector of metrics to keep, for
 example \code{"usage_pct"} or \code{"use_case_work_pct"}.}
@@ -77,18 +79,18 @@ flagged: every month of a version is on the same footing. Flags are reported in 
 message of class \code{aei_comparability_message} and stored in
 \code{attr(x, "aei_query")$breaks}.
 
-Pct-change is \code{(value_b - value_a) / value_a * 100} and is \code{NA}
+\code{pct_change} is \code{(value_b - value_a) / value_a * 100} and is \code{NA}
 where \code{value_a} is zero.
 }
 \examples{
-\dontrun{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # Work share of conversations by country, May vs October 2026. Prints
 # a message: the sampling of chat and Cowork changed in between.
 d <- aei_compare_months("2026-05", "2026-10", source = "claude_ai",
                         geo_level = "country", category_name = "overall",
                         metric_id = "use_case_work_pct")
 head(d[order(-abs(d$delta)), ])
-}
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other analysis:

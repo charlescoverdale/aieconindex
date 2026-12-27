@@ -1,20 +1,26 @@
 #' Fetch the O&ast;NET task statements bundled with a release
 #'
-#' Returns the table of O&ast;NET task statements that the Anthropic Economic
-#' Index uses as its task taxonomy.
+#' Returns the O&ast;NET task statements that the first three releases ship:
+#' one row per occupation and task, with occupation codes, titles and the
+#' full task text.
 #'
 #' @details
-#' The O&ast;NET task statements file (`onet_task_statements.csv`) is
-#' shipped alongside the 2025-03-27 release; later releases reference
-#' O&ast;NET through the enriched index file rather than redistributing
-#' the statements separately. The default `release` argument is set
-#' to `"2025-03-27"` for that reason. For later releases, the same
-#' task identifiers can be joined back from
-#' \code{aei_index(release, variant = "enriched")} where the
-#' \code{cluster_name} column carries the O&ast;NET task identifier when
-#' \code{facet == "onet_task"}.
+#' `onet_task_statements.csv` is in the 2025-02-10, 2025-03-27 and
+#' 2025-09-15 releases. It holds the same 19,530 occupation-task pairs in
+#' all three, those of O&ast;NET 20.1, and 2025-09-15 adds a
+#' `soc_major_group` column. The 2026-01-15 and 2026-03-24 releases use the
+#' same tasks without shipping them. Releases from 2026-06-26, and the
+#' monthly series, use O&ast;NET 30.2, whose tasks differ and are not in this
+#' file: see `node_external_id` in [aei_panel()].
 #'
-#' @param release A release identifier. See [aei_files()].
+#' To link the usage tables up to 2026-03-24 to occupations, match on the
+#' task text in lower case: usage tables hold `tolower(Task)` in
+#' `cluster_name` (where `facet == "onet_task"`) or, in the first two
+#' releases, `task_name`. Several occupations can share a task, so one
+#' usage row can match several statements.
+#'
+#' @param release A release identifier: `"2025-02-10"`, `"2025-03-27"`
+#'   (the default) or `"2025-09-15"`.
 #' @param use_cache Logical. If `TRUE` (the default), use the local
 #'   cache when present.
 #'
@@ -33,7 +39,11 @@
 #' @examples
 #' \donttest{
 #' op <- options(aieconindex.cache_dir = tempdir())
-#' aei_tasks("2025-03-27")
+#' statements <- aei_tasks()
+#' usage <- aei_index("2025-03-27")
+#' # Occupations whose O*NET tasks include the most common one
+#' top <- usage$task_name[which.max(usage$pct)]
+#' statements[tolower(statements$Task) == top, c("O*NET-SOC Code", "Title")]
 #' options(op)
 #' }
 aei_tasks <- function(release = "2025-03-27", use_cache = TRUE) {
@@ -43,15 +53,13 @@ aei_tasks <- function(release = "2025-03-27", use_cache = TRUE) {
                            grepl("onet_task_statements\\.csv$", files$path)]
   if (length(candidates) == 0L) {
     cli::cli_abort(c(
-      "No onet_task_statements.csv found in release {.val {release_id}}.",
-      "i" = "The standalone task statements file ships in release_2025_03_27.",
-      "i" = "For later releases, join from {.code aei_index(., variant = \"enriched\")} where {.field facet == \"onet_task\"}."
-    ))
+      "Release {.val {release_id}} does not ship the O*NET task statements.",
+      "i" = "They are in {.val 2025-02-10}, {.val 2025-03-27} and {.val 2025-09-15}."
+    ), class = "aei_error_not_available")
   }
   relpath <- sub(paste0("^", release_id, "/"), "", candidates[1L])
   path <- .aei_fetch_file(release_id, relpath, use_cache = use_cache)
-  df <- utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
-  new_aei_tbl(df, list(
+  new_aei_tbl(.aei_read_csv(path), list(
     endpoint   = "tasks",
     release    = release_id,
     source_url = .aei_resolve_url(release_id, relpath),

@@ -6,23 +6,26 @@
 \alias{aieconindex-package}
 \title{aieconindex: Access the Anthropic Economic Index dataset}
 \description{
-Provides clean, tidy access to the Anthropic Economic Index (AEI)
-dataset hosted on Hugging Face. Functions list available releases,
-read the versioned monthly panel (\code{\link[=aei_panel]{aei_panel()}}) with releases pinned
-and downloads verified, list documented breaks in sample and method
-(\code{\link[=aei_breaks]{aei_breaks()}}, \code{\link[=aei_comparability]{aei_comparability()}}), fetch the dated releases'
-raw and enriched usage tables, task statements, request hierarchies
-and country-level breakdowns, and fetch the labor market and robot
-exposure tables. Data is cached locally for subsequent calls.
+Reads the Anthropic Economic Index (AEI), published on Hugging Face,
+into data frames. Start with \code{\link[=aei_panel]{aei_panel()}} for the monthly series, from
+April 2024, and \code{\link[=aei_breaks]{aei_breaks()}} for the months where its measurement
+changed. \code{\link[=aei_index]{aei_index()}} and \code{\link[=aei_geography]{aei_geography()}} read the dated releases of
+2025 and 2026, and \code{\link[=aei_comparability]{aei_comparability()}} lists how they differ.
+\code{\link[=aei_labor_market]{aei_labor_market()}} and \code{\link[=aei_robot_exposure]{aei_robot_exposure()}} read the exposure
+scores. Files are kept in a local cache.
 }
 \details{
 The Anthropic Economic Index is released by Anthropic under
-Creative Commons Attribution 4.0 International (CC-BY-4.0). When
-using this package to retrieve or redistribute that data, attribution
-to Anthropic is required. See \code{\link[=aei_cite]{aei_cite()}} for citation strings.
+Creative Commons Attribution 4.0 International (CC BY 4.0), which
+requires attribution to Anthropic when the data are used or passed on.
+See \code{\link[=aei_cite]{aei_cite()}} for citation strings. This package is not affiliated
+with or endorsed by Anthropic.
 
-This product uses the Anthropic Economic Index data but is not
-endorsed or certified by Anthropic.
+Task and occupation names come from the O*NET Database of the U.S.
+Department of Labor, Employment and Training Administration (USDOL/ETA),
+used under the CC BY 4.0 licence. O*NET is a trademark of USDOL/ETA.
+Anthropic has modified some of this information, and USDOL/ETA has not
+approved, endorsed or tested the modifications.
 }
 \references{
 Handa, K., Tamkin, A., McCain, M., Huang, S., Durmus, E., Heck, S.,
@@ -38,9 +41,6 @@ Real-World AI Use. arXiv:2412.13678.
 
 U.S. Department of Labor, Employment and Training Administration.
 O*NET Database. \url{https://www.onetonline.org/}
-
-U.S. Bureau of Labor Statistics. Standard Occupational
-Classification (SOC) System.
 }
 \seealso{
 Useful links:

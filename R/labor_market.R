@@ -126,19 +126,17 @@ aei_task_matches <- function(vintage = "latest", use_cache = TRUE) {
                col_classes = c(onetsoc_code_20_1 = "character",
                                task_id_20_1 = "character",
                                onetsoc_code_27_2 = "character"),
-               na_strings = "")
+               na = "")
 }
 
 # Read one table from a labour market vintage folder.
 .aei_read_lm <- function(table, vintage, use_cache = TRUE,
                          endpoint = "labor_market", col_classes = NA,
-                         na_strings = "NA") {
+                         na = character(0L)) {
   relpath <- .aei_lm_relpath(table, vintage)
   path <- .aei_fetch_file("labor_market_impacts", relpath,
                           use_cache = use_cache)
-  df <- utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE,
-                        colClasses = col_classes, na.strings = na_strings,
-                        encoding = "UTF-8")
+  df <- .aei_read_csv(path, na = na, colClasses = col_classes)
   new_aei_tbl(df, list(
     endpoint   = endpoint,
     release    = paste0("labor_market_impacts/", vintage),
@@ -260,9 +258,7 @@ aei_robot_exposure <- function(table = c("occupations", "tasks"),
   path <- .aei_fetch_file("robot_exposure", relpath, use_cache = use_cache)
   classes <- c(onetsoc_code = "character")
   if (identical(table, "tasks")) classes <- c(classes, task_id = "character")
-  df <- utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE,
-                        colClasses = classes, na.strings = "",
-                        encoding = "UTF-8")
+  df <- .aei_read_csv(path, na = "", colClasses = classes)
   new_aei_tbl(df, list(
     endpoint   = "robot_exposure",
     release    = "robot_exposure",

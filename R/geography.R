@@ -1,47 +1,53 @@
-#' Filter the usage table to country or subregion rows
+#' Filter a dated release to country or subregion rows
 #'
-#' From the 2025-09-15 release onward the Anthropic Economic Index
-#' ships geographic breakdowns as rows of its main usage table. This
-#' function fetches that table via [aei_index()] and filters it to the
-#' requested geographic level, optionally to a single country.
+#' Reads the usage table of a dated release, from 2025-09-15 on, and keeps
+#' the countries, US states or subregions, for all countries or the ones
+#' named. For the monthly series published since December 2026, use the
+#' `geo_id` and `geo_level` arguments of [aei_panel()].
 #'
 #' @details
-#' Two geographic schemas exist:
+#' **What each release holds.** The 2025-09-15 release has countries and
+#' US states, and is read from its enriched table, which adds the
+#' per-capita index and usage tiers. The 2026-01-15 and 2026-03-24
+#' releases have countries and the subregions of every country, as counts
+#' and percentages only. The 2026-06-26 release has countries and
+#' subregions with the metrics of the monthly series, for April and May
+#' 2026.
+#'
+#' **Codes.** `geo_id` is returned as Anthropic published it:
 #' \itemize{
-#'   \item Releases from 2025-09-15 to 2026-03-24 (long format) carry a
-#'         `geography` column with values `"country"`, `"state_us"`,
-#'         and `"global"`, plus a `geo_id` column holding ISO-3 country
-#'         codes or US state codes.
-#'   \item Releases from 2026-06-26 onwards (monthly format) carry a
-#'         `geo_level` column with values `"country"`, `"subregion"`,
-#'         and `"global"`, plus a `geo_id` column holding ISO 3166-1
-#'         alpha-3 country codes or ISO 3166-2 subregion codes (US
-#'         states appear as `"US-CA"`, `"US-NY"`, and so on).
+#'   \item 2025-09-15: three-letter country codes (`"GBR"`) and two-letter
+#'         state codes (`"CA"`).
+#'   \item 2026-01-15 and 2026-03-24: two-letter country codes (`"GB"`)
+#'         and ISO 3166-2 subregion codes (`"US-CA"`, `"GB-ENG"`).
+#'   \item 2026-06-26: three-letter country codes and ISO 3166-2 subregion
+#'         codes.
 #' }
-#' The `geography` argument is mapped onto whichever schema the release
-#' uses: `"country"` selects country rows in both; `"state_us"` selects
-#' `state_us` rows in the long schema and US subregion rows (`geo_id`
-#' starting `"US-"`) in the monthly schema; `"subregion"` selects all
-#' subregion rows and is only available from 2026-06-26 onwards.
+#' The `country` argument takes either form of country code and works in
+#' every release.
 #'
-#' Releases before 2025-09-15 do not contain geographic data; calling
-#' `aei_geography()` on them returns an informative error.
+#' In releases up to 2026-03-24, conversations whose place could not be
+#' told, or was withheld, are counted under a `geo_id` of
+#' `"not_classified"`, or one such as `"ZA-not_classified"` within a
+#' country. They are returned with the rest: leave them out before ranking
+#' places.
 #'
-#' Country rows from different releases are not a consistent panel: the
-#' plans, products, sample window and suppression rule behind them have
-#' changed between releases. Run [aei_comparability()] on the releases
-#' before stacking them.
+#' The first-party API has no country data in any release.
+#'
+#' Rows from different releases are not a consistent panel: the plans,
+#' products, sample window and suppression rule behind them have changed.
+#' Run [aei_comparability()] on the releases before stacking them.
 #'
 #' @param release A release identifier. See [aei_files()]. Defaults to
-#'   `"latest"`.
-#' @param source Character. Either `"claude_ai"` or `"1p_api"`. The 1P
-#'   API data ships only `"global"` rows, so country filtering will
-#'   typically return nothing for that source.
-#' @param geography Character. One of `"country"`, `"state_us"`, or
-#'   `"subregion"`.
-#' @param country Optional ISO 3166-1 alpha-3 country code (for
-#'   example `"GBR"`, `"AUS"`, `"USA"`). If `NULL` (the default), all
-#'   rows at the requested level are returned.
+#'   `"latest"`, the newest dated release.
+#' @param source Character. Only `"claude_ai"` has geographic data;
+#'   `"1p_api"` gives an error that says so.
+#' @param geography Character. One of `"country"`, `"state_us"` (US states)
+#'   or `"subregion"` (the subregions of every country, from 2026-01-15).
+#' @param country Optional ISO 3166-1 country codes, two or three letters,
+#'   in either case (`"GBR"` or `"gb"`). With `geography = "subregion"`,
+#'   the subregions of those countries are returned. `NULL` (the default)
+#'   returns every row at the requested level.
 #' @param use_cache Logical. If `TRUE` (the default), use the local
 #'   cache when present.
 #'
@@ -51,17 +57,19 @@
 #' \url{https://arxiv.org/abs/2503.04761}
 #'
 #' @return An [aei_tbl] containing the geographic rows of the usage
-#'   table.
+#'   table. See [aei_index()] for the columns.
 #'
 #' @family core data
 #' @export
-#' @examples
-#' \donttest{
-#' op <- options(aieconindex.cache_dir = tempdir())
+#' @examplesIf interactive()
+#' # Downloads 26 MB
 #' uk <- aei_geography("2025-09-15", country = "GBR")
-#' head(uk)
-#' options(op)
-#' }
+#' uk[uk$variable == "usage_per_capita_index", c("geo_id", "value")]
+#'
+#' # The four nations of the UK, February 2026 (downloads 99 MB)
+#' nations <- aei_geography("2026-03-24", geography = "subregion",
+#'                          country = "GBR")
+#' nations[nations$variable == "usage_pct", c("geo_id", "value")]
 aei_geography <- function(release = "latest",
                           source = c("claude_ai", "1p_api"),
                           geography = c("country", "state_us", "subregion"),
@@ -69,67 +77,90 @@ aei_geography <- function(release = "latest",
                           use_cache = TRUE) {
   source    <- match.arg(source)
   geography <- match.arg(geography)
+  if (!is.null(country)) .aei_country_codes(country)
   release_id <- .aei_resolve_release(release)
+  if (identical(source, "1p_api")) {
+    cli::cli_abort(c(
+      "The first-party API data have no geography: every release gives global figures only.",
+      "i" = "Read them with {.fn aei_index} or {.fn aei_panel}."
+    ), class = "aei_error_not_available")
+  }
   if (identical(.aei_release_schema(release_id), "wide")) {
     cli::cli_abort(c(
       "Release {.val {release_id}} does not contain geographic data.",
-      "i" = "Geographic facets were introduced in release_2025_09_15.",
-      "i" = "Use {.code aei_geography({.val \"2025-09-15\"})} or later."
-    ))
+      "i" = "Countries were introduced in {.val release_2025_09_15}."
+    ), class = "aei_error_not_available")
   }
-  enriched <- aei_index(release_id, source = source,
-                        variant = "enriched", use_cache = use_cache)
-  out <- .aei_geography_filter(enriched, geography, country, release_id)
+  if (identical(geography, "subregion") && identical(release_id, .aei_enriched_release)) {
+    cli::cli_abort(c(
+      "Release {.val {release_id}} has US states and no other subregions.",
+      "i" = "Use {.code geography = \"state_us\"}, or a release from {.val 2026-01-15} on."
+    ), class = "aei_error_not_available")
+  }
+  variant <- if (identical(release_id, .aei_enriched_release)) "enriched" else "raw"
+  usage <- aei_index(release_id, source = source, variant = variant,
+                     use_cache = use_cache)
+  out <- .aei_geography_filter(usage, geography, country, release_id)
   rownames(out) <- NULL
   new_aei_tbl(out, list(
     endpoint   = "geography",
     release    = release_id,
     facet      = paste(source, geography, sep = "/"),
-    country    = country,
-    source_url = attr(enriched, "aei_query")$source_url,
+    country    = if (!is.null(country)) paste(country, collapse = ","),
+    source_url = attr(usage, "aei_query")$source_url,
     fetched_at = Sys.time()
   ))
 }
 
 # Filter a usage table to the requested geographic level, dispatching
 # on whichever geographic schema the table carries. Split out from
-# aei_geography() so the logic can be unit-tested without downloading
-# the (large) usage tables.
+# aei_geography() so the logic can be tested without downloading the
+# (large) usage tables.
 .aei_geography_filter <- function(df, geography, country, release_id = "?") {
+  id <- as.character(df$geo_id)
+  us <- grepl("^US-", id)
   if ("geo_level" %in% names(df)) {
-    # Monthly schema (2026-06-26 onwards): geo_level + ISO 3166-2
-    # subregion codes.
+    # From 2026-06-26: geo_level, with ISO 3166-2 subregion codes.
     keep <- switch(geography,
       country   = df$geo_level == "country",
-      state_us  = df$geo_level == "subregion" &
-                    grepl("^US-", as.character(df$geo_id)),
+      state_us  = df$geo_level == "subregion" & us,
       subregion = df$geo_level == "subregion"
     )
-    out <- df[keep, , drop = FALSE]
   } else if ("geography" %in% names(df)) {
-    # Long schema (2025-09-15 to 2026-03-24): geography column with
-    # country / state_us / global.
-    if (identical(geography, "subregion")) {
-      cli::cli_abort(c(
-        "Release {.val {release_id}} predates the {.val subregion} level.",
-        "i" = "Subregion rows ship from release_2026_06_26 onwards.",
-        "i" = "Use {.code geography = \"state_us\"} for the US-state breakdown."
-      ))
-    }
-    out <- df[df$geography == geography, , drop = FALSE]
+    # 2025-09-15 has "state_us" rows ("CA"); 2026-01-15 and 2026-03-24
+    # have "country-state" rows with ISO 3166-2 codes ("US-CA").
+    keep <- switch(geography,
+      country   = df$geography == "country",
+      state_us  = df$geography == "state_us" | (df$geography == "country-state" & us),
+      subregion = df$geography == "country-state"
+    )
   } else {
     cli::cli_abort(c(
       "The table for release {.val {release_id}} has no {.field geography} or {.field geo_level} column.",
-      "i" = "The schema may have changed; use {.code aei_files({.val {release_id}})} to inspect."
+      "i" = "The layout may have changed; list the files with {.code aei_files(\"{release_id}\")}."
     ))
   }
   if (!is.null(country)) {
-    if (!"geo_id" %in% names(out)) {
-      cli::cli_warn("No `geo_id` column to filter on; returning all rows for geography = {.val {geography}}.")
+    codes <- .aei_country_codes(country)
+    in_country <- if (identical(geography, "country")) {
+      id %in% c(codes$iso2, codes$iso3)
     } else {
-      keep <- toupper(as.character(out$geo_id)) == toupper(country)
-      out <- out[keep, , drop = FALSE]
+      # State codes without a country ("CA") are in the US.
+      home <- ifelse(grepl("-", id), sub("-.*$", "", id), "US")
+      home %in% codes$iso2
+    }
+    keep <- keep & in_country
+    found <- if (identical(geography, "country")) {
+      codes$iso2 %in% id[keep] | codes$iso3 %in% id[keep]
+    } else {
+      codes$iso2 %in% unique(home[keep])
+    }
+    if (any(!found)) {
+      cli::cli_warn(c(
+        "Release {.val {release_id}} has no {geography} rows for {.val {codes$asked[!found]}}.",
+        "i" = "Places with too few conversations are not published."
+      ), class = "aei_warning_no_rows")
     }
   }
-  out
+  df[keep, , drop = FALSE]
 }

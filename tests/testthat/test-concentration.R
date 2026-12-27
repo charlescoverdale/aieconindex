@@ -70,6 +70,46 @@ test_that("aei_concentration handles all-zero shares without error", {
   expect_true(is.na(out$hhi))
 })
 
+test_that("rows that are not categories are left out, unless every row is", {
+  x <- data.frame(cluster_name = c("a", "b", "none", "not_classified"),
+                  value = c(30, 20, 10, 40))
+  expect_message(out <- aei_concentration(x), "50 of the total 100")
+  expect_equal(out$hhi, 30^2 + 20^2)
+  expect_equal(aei_concentration(x, exclude = NULL)$n, 4L)
+  expect_equal(suppressMessages(aei_concentration(x, exclude = "none"))$n, 3L)
+  # Labels for two facets at once, and for places within a country
+  two <- data.frame(cluster_name = c("a::directive", "a::not_classified"), value = 1:2)
+  expect_equal(suppressMessages(aei_concentration(two))$n, 1L)
+  place <- data.frame(geo_id = c("ZA-GP", "ZA-not_classified"), value = 1:2)
+  expect_equal(suppressMessages(aei_concentration(place))$n, 1L)
+  # A table of totals carries the label throughout
+  totals <- data.frame(geo_id = c("GBR", "USA"), cluster_name = "not_classified",
+                       value = c(60, 40))
+  expect_no_message(expect_equal(aei_concentration(totals)$n, 2L))
+})
+
+test_that("shares over 100 give a warning, within each group", {
+  x <- data.frame(g = c("a", "a", "b", "b"), value = c(60, 40, 50, 50))
+  expect_warning(aei_concentration(x), class = "aei_warning_share_total")
+  expect_no_warning(aei_concentration(x, group_cols = "g"))
+  expect_no_warning(aei_concentration(x, rescale = TRUE))
+  # Rounding is not a mistake
+  expect_no_warning(aei_concentration(data.frame(value = c(50.04, 50.02))))
+})
+
+test_that("arguments are checked", {
+  x <- data.frame(value = 1:3)
+  expect_error(aei_concentration(x, top_n = 1.5), "whole number")
+  expect_error(aei_concentration(x, top_n = c(1, 2)), "whole number")
+  expect_error(aei_concentration(x, share_col = c("a", "b")), "one column")
+  expect_equal(nrow(aei_concentration(x[0L, , drop = FALSE])), 1L)
+})
+
+test_that("groups come back in the order they appear", {
+  x <- data.frame(geo_id = c("USA", "GBR", "USA"), value = c(60, 100, 40))
+  expect_equal(aei_concentration(x, group_cols = "geo_id")$geo_id, c("USA", "GBR"))
+})
+
 test_that("aei_concentration rescale normalises shares before HHI and CR", {
   # Two equal shares that sum to 40: raw HHI is 800, rescaled 5000.
   df <- data.frame(value = c(20, 20))

@@ -65,14 +65,19 @@
 #'   as `"US-CA"`) and levels (`"global"`, `"country"`, `"subregion"`)
 #'   to keep.
 #' @param category_name Optional character vector of categories to keep:
-#'   `"overall"`, `"onet"`, `"request"`, `"soc_occupation"`.
+#'   `"overall"` (all conversations together), `"onet"` (O&ast;NET tasks and
+#'   work activities), `"request"` (request topics) or `"soc_occupation"`.
 #' @param hierarchy_level Optional integer vector of hierarchy levels to
-#'   keep (0 is the most granular).
+#'   keep, from 0, the most detailed: 0 to 3 for `"onet"`, 0 to 2 for
+#'   `"request"`, 0 and 1 for `"soc_occupation"`.
 #' @param metric_id Optional character vector of metrics to keep, for
 #'   example `"usage_pct"` or `"use_case_work_pct"`.
 #' @param month Optional months to keep, as `"YYYY-MM"`, `"YYYY-MM-DD"`
 #'   or `Date` values; any day within a month selects that month. Pass a
 #'   sequence of dates for a range.
+#'
+#'   Filters match exactly, capitals included. A value that matches nothing
+#'   gives a warning of class `aei_warning_no_rows`.
 #' @param version A version such as `"v1.0"`, or `"latest"` (the
 #'   default).
 #' @param release A release within the version, as `"2026-10"` or
@@ -89,17 +94,13 @@
 #'
 #' @family core data
 #' @export
-#' @examples
-#' \donttest{
-#' op <- options(aieconindex.cache_dir = tempdir())
+#' @examplesIf interactive()
 #' # Share of Claude Code sessions that are for work, by month
 #' # (downloads about 7 MB with 'arrow' installed, 90 MB without)
 #' code <- aei_panel("claude_code", category_name = "overall",
 #'                   metric_id = "use_case_work_pct")
 #' code[, c("date_start", "value")]
-#' options(op)
-#' }
-#' \dontrun{
+#'
 #' # The monthly share of UK Claude.ai conversations that are for work
 #' # (downloads about 400 MB with 'arrow' installed, 1.9 GB without)
 #' uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
@@ -109,7 +110,6 @@
 #' uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
 #'                 metric_id = "use_case_work_pct",
 #'                 version = "v1.0", release = "2026-10")
-#' }
 aei_panel <- function(source = c("claude_ai", "claude_code", "1p_api"),
                       geo_id = NULL, geo_level = NULL, category_name = NULL,
                       hierarchy_level = NULL, metric_id = NULL, month = NULL,
@@ -149,7 +149,7 @@ aei_panel <- function(source = c("claude_ai", "claude_code", "1p_api"),
 #' message of class `aei_comparability_message` and stored in
 #' `attr(x, "aei_query")$breaks`.
 #'
-#' Pct-change is `(value_b - value_a) / value_a * 100` and is `NA`
+#' `pct_change` is `(value_b - value_a) / value_a * 100` and is `NA`
 #' where `value_a` is zero.
 #'
 #' @inheritParams aei_panel
@@ -161,15 +161,13 @@ aei_panel <- function(source = c("claude_ai", "claude_code", "1p_api"),
 #'
 #' @family analysis
 #' @export
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive()
 #' # Work share of conversations by country, May vs October 2026. Prints
 #' # a message: the sampling of chat and Cowork changed in between.
 #' d <- aei_compare_months("2026-05", "2026-10", source = "claude_ai",
 #'                         geo_level = "country", category_name = "overall",
 #'                         metric_id = "use_case_work_pct")
 #' head(d[order(-abs(d$delta)), ])
-#' }
 aei_compare_months <- function(month_a, month_b,
                                source = c("claude_ai", "claude_code", "1p_api"),
                                geo_id = NULL, geo_level = NULL,
@@ -311,9 +309,10 @@ aei_compare_months <- function(month_a, month_b,
   if (is.null(head)) {
     if (!is.null(cached)) return(cached)
     cli::cli_abort(c(
-      "Could not reach Hugging Face to find release {.val {release}} of {.val {version}}.",
-      "i" = "Check your internet connection, or read a bundled release: {.val {.aei_known_versions$release[.aei_known_versions$version == version]}}."
-    ))
+      "Could not read Hugging Face to find release {.val {release}} of {.val {version}}.",
+      .aei_reason(),
+      "i" = "This package knows how to find: {.val {(.aei_known_versions$release[.aei_known_versions$version == version])}}."
+    ), class = "aei_error_connection")
   }
   if (!is.null(cached)) {
     cached$is_head <- FALSE
@@ -330,17 +329,31 @@ aei_compare_months <- function(month_a, month_b,
   if (!is.null(.aei_live_cache[[key]])) return(.aei_live_cache[[key]])
   path <- paste0(version, "/manifest.json")
   revision <- tryCatch(.aei_hf_last_commit(path, "main"),
-                       error = function(e) NULL)
+                       error = .aei_keep_reason)
   # If the commit lookup fails, read from the main branch instead.
   if (is.null(revision)) revision <- "main"
   manifest <- tryCatch(.aei_fetch_manifest(version, revision),
-                       error = function(e) NULL)
+                       error = .aei_keep_reason)
   if (is.null(manifest)) return(NULL)
   out <- list(version = version, release = manifest$release,
               revision = revision, manifest = manifest, is_head = TRUE)
   .aei_save_target(out)
   .aei_live_cache[[key]] <- out
   out
+}
+
+# Remember why Hugging Face could not be read, so that the message about
+# falling back can say so.
+.aei_keep_reason <- function(e) {
+  .aei_live_cache$reason <- strsplit(conditionMessage(e), "\n")[[1L]]
+  NULL
+}
+
+.aei_reason <- function() {
+  r <- .aei_live_cache$reason
+  if (is.null(r)) return(NULL)
+  r <- gsub("\\}", "}}", gsub("\\{", "{{", cli::ansi_strip(r)))
+  stats::setNames(r[1L], "x")
 }
 
 # A bundled release: revision from .aei_known_versions, manifest from
@@ -395,13 +408,14 @@ aei_compare_months <- function(month_a, month_b,
   candidates <- union(cached, bundled)
   if (length(candidates) == 0L) {
     cli::cli_abort(c(
-      "Could not reach Hugging Face to find the latest release of {.val {version}}.",
-      "i" = "Check your internet connection or try again later."
-    ))
+      "Could not read Hugging Face to find the latest release of {.val {version}}.",
+      .aei_reason()
+    ), class = "aei_error_connection")
   }
   release <- max(candidates)
   cli::cli_inform(c(
-    "Could not reach Hugging Face; reading release {.val {release}} of {.val {version}}, the newest available offline.",
+    "Could not read Hugging Face; using release {.val {release}} of {.val {version}}, the newest known here.",
+    .aei_reason(),
     "i" = "A newer release may have been published."
   ))
   if (release %in% cached) .aei_cached_target(version, release)
@@ -444,11 +458,8 @@ aei_compare_months <- function(month_a, month_b,
                 utils::URLencode(revision, reserved = TRUE))
   req <- httr2::req_body_json(.aei_request(url),
                               list(paths = list(path), expand = TRUE))
-  resp <- httr2::req_perform(req)
-  status <- httr2::resp_status(resp)
-  if (status >= 400L) {
-    cli::cli_abort("Hugging Face returned HTTP {status} for {.url {url}}.")
-  }
+  resp <- .aei_check_status(.aei_perform(req, url), url)
+  if (!httr2::resp_has_body(resp)) return(NULL)
   body <- httr2::resp_body_json(resp)
   if (length(body) == 0L) return(NULL)
   body[[1L]]$lastCommit$id %||% NULL
@@ -460,8 +471,8 @@ aei_compare_months <- function(month_a, month_b,
   ids <- character(0L)
   for (p in seq_len(max_pages) - 1L) {
     url <- paste0(.aei_hf_api, "/commits/main?p=", p)
-    resp <- httr2::req_perform(.aei_request(url))
-    if (httr2::resp_status(resp) >= 400L) break
+    resp <- .aei_perform(.aei_request(url), url)
+    if (httr2::resp_status(resp) >= 400L || !httr2::resp_has_body(resp)) break
     page <- httr2::resp_body_json(resp)
     if (length(page) == 0L) break
     ids <- c(ids, vapply(page, function(x) x$id %||% NA_character_,
@@ -474,13 +485,10 @@ aei_compare_months <- function(month_a, month_b,
 # Fetch and check a version's manifest as of a revision.
 .aei_fetch_manifest <- function(version, revision) {
   url <- .aei_resolve_url(version, "manifest.json", revision)
-  resp <- httr2::req_perform(.aei_request(url))
-  status <- httr2::resp_status(resp)
-  if (status >= 400L) {
-    cli::cli_abort("Hugging Face returned HTTP {status} for {.url {url}}.")
+  resp <- .aei_check_status(.aei_perform(.aei_request(url), url), url)
+  m <- if (httr2::resp_has_body(resp)) {
+    jsonlite::fromJSON(httr2::resp_body_string(resp), simplifyVector = FALSE)
   }
-  m <- jsonlite::fromJSON(httr2::resp_body_string(resp),
-                          simplifyVector = FALSE)
   .aei_check_manifest(m, url)
 }
 
@@ -589,13 +597,14 @@ aei_compare_months <- function(month_a, month_b,
     url <- .aei_resolve_url(target$version, relpath, target$revision)
   }
   df <- .aei_panel_tidy(df)
+  if (inform) .aei_check_matched(df, filters, target, source)
   months <- filters$date_start
   breaks <- .aei_breaks_in(target$version, source,
                            from = if (length(months)) min(months),
                            to = if (length(months)) max(months))
   # Re-issued months are on the same footing as the rest of the version.
   breaks <- breaks[breaks$type != "reissued", , drop = FALSE]
-  if (inform && nrow(breaks) > 0L) {
+  if (inform && nrow(breaks) > 0L && nrow(df) > 0L) {
     cli::cli_inform(
       c("The months read from {.val {target$version}} / {.val {source}} include {nrow(breaks)} documented change{?s} in measurement.",
         "i" = "See {.code attr(x, \"aei_query\")$breaks} or {.fn aei_breaks}."),
@@ -615,6 +624,76 @@ aei_compare_months <- function(month_a, month_b,
     source_url   = url,
     fetched_at   = Sys.time()
   ))
+}
+
+# Say so when a value asked for matched nothing: a code typed another way
+# ("UK", "gbr") otherwise gives a table with rows missing, or none. Months
+# are treated more gently, since a range that runs past the data is
+# normal.
+.aei_check_matched <- function(df, filters, target, source) {
+  missing <- lapply(names(filters), function(col) {
+    setdiff(as.character(filters[[col]]), as.character(unique(df[[col]])))
+  })
+  names(missing) <- sub("^date_start$", "month", names(filters))
+  missing$month <- substr(missing$month, 1L, 7L)
+  missing <- missing[lengths(missing) > 0L]
+  if (length(missing) == 0L) return(invisible(NULL))
+  where <- paste0("{.val ", target$version, "} / {.val ", source, "}")
+  if (nrow(df) == 0L) {
+    asked <- vapply(names(filters), function(col) {
+      v <- as.character(filters[[col]])
+      if (col == "date_start") v <- substr(v, 1L, 7L)
+      paste0(sub("^date_start$", "month", col), " = ", .aei_some(v))
+    }, "")
+    head <- paste0("No rows in ", where, " match ", paste(asked, collapse = ", "), ".")
+  } else {
+    if (identical(names(missing), "month")) {
+      cli::cli_inform(paste0("No rows for ", .aei_some(missing$month), " in ", where,
+                             ", which covers data through ",
+                             target$manifest$data_through %||% target$release, "."),
+                      class = "aei_message_no_rows")
+      return(invisible(NULL))
+    }
+    asked <- paste0(names(missing), " = ", vapply(missing, .aei_some, ""))
+    head <- paste0("No rows in ", where, " for ", paste(asked, collapse = ", "),
+                   " with the other filters given.")
+  }
+  cli::cli_warn(c(head, .aei_filter_hints(missing, source)),
+                class = "aei_warning_no_rows")
+  invisible(NULL)
+}
+
+# A few values, quoted, for a message.
+.aei_some <- function(v, n = 5L) {
+  v <- gsub("\\}", "}}", gsub("\\{", "{{", v))
+  shown <- paste0("\"", utils::head(v, n), "\"", collapse = ", ")
+  if (length(v) > n) paste0(shown, " and ", length(v) - n, " more") else shown
+}
+
+.aei_filter_hints <- function(missing, source) {
+  bad_id <- grep("^(GLOBAL|[A-Z]{3}|[A-Z]{2}-.+)$", missing$geo_id,
+                 value = TRUE, invert = TRUE)
+  levels <- c("global", "country", "subregion")
+  categories <- c("overall", "onet", "request", "soc_occupation")
+  hints <- c(
+    if (source != "claude_ai" &&
+        (any(missing$geo_id != "GLOBAL") || any(missing$geo_level != "global")))
+      sprintf("The %s data are global only.", source),
+    if (length(bad_id))
+      "geo_id is \"GLOBAL\", a three-letter country code (\"GBR\") or a subregion code (\"US-CA\"), in capitals.",
+    if (any(!missing$geo_level %in% levels))
+      "geo_level is \"global\", \"country\" or \"subregion\".",
+    if (any(!missing$category_name %in% categories))
+      "category_name is \"overall\", \"onet\", \"request\" or \"soc_occupation\".",
+    if (length(missing$metric_id))
+      "Read one month without metric_id to see the metrics published.",
+    if (length(missing$hierarchy_level))
+      "hierarchy_level runs from 0, the most detailed, to 3 for \"onet\", 2 for \"request\", 1 for \"soc_occupation\" and 0 for \"overall\"."
+  )
+  if (length(hints) == 0L) {
+    hints <- "Figures from too few conversations are not published, so a cell can be missing for a small place or a rare task."
+  }
+  stats::setNames(hints, rep("i", length(hints)))
 }
 
 # Put a panel read from either format into one shape: schema column
@@ -665,8 +744,7 @@ aei_compare_months <- function(month_a, month_b,
   url <- .aei_resolve_url(target$version, relpath, target$revision)
   part <- .aei_download(url, paste0(dest, ".part"))
   .aei_check_sha256(part, info$sha256, relpath)
-  file.rename(part, dest)
-  dest
+  .aei_move(part, dest)
 }
 
 # Read a panel CSV, in chunks when any filter is set so that only the
@@ -754,7 +832,7 @@ aei_compare_months <- function(month_a, month_b,
                   listing$path[i])
     part <- .aei_download(url, paste0(paths[i], ".part"))
     .aei_check_sha256(part, listing$sha256[i], listing$path[i])
-    file.rename(part, paths[i])
+    .aei_move(part, paths[i])
   }
   ds <- arrow::open_dataset(paths, format = "parquet")
   rows <- ds$num_rows
@@ -783,8 +861,8 @@ aei_compare_months <- function(month_a, month_b,
 .aei_parquet_listing <- function(version, source) {
   url <- paste0(.aei_hf_api, "/tree/refs%2Fconvert%2Fparquet/", version,
                 "/", source)
-  resp <- httr2::req_perform(.aei_request(url))
-  if (httr2::resp_status(resp) >= 400L) return(NULL)
+  resp <- .aei_perform(.aei_request(url), url)
+  if (httr2::resp_status(resp) >= 400L || !httr2::resp_has_body(resp)) return(NULL)
   body <- httr2::resp_body_json(resp)
   files <- Filter(function(x) identical(x$type, "file") &&
                     grepl("\\.parquet$", x$path %||% ""), body)
@@ -821,30 +899,8 @@ aei_compare_months <- function(month_a, month_b,
 }
 
 # ---------------------------------------------------------------------
-# Downloads and hashes
+# Hashes
 # ---------------------------------------------------------------------
-
-# Download `url` to `dest`, removing the file on any failure.
-.aei_download <- function(url, dest, quiet = FALSE) {
-  dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
-  if (!quiet) cli::cli_inform("Downloading {.url {url}}")
-  resp <- tryCatch(
-    httr2::req_perform(.aei_request(url), path = dest),
-    error = function(e) {
-      if (file.exists(dest)) unlink(dest)
-      cli::cli_abort(c(
-        "Failed to download {.url {url}}.",
-        "i" = "Original error: {conditionMessage(e)}"
-      ))
-    }
-  )
-  status <- httr2::resp_status(resp)
-  if (status >= 400L) {
-    if (file.exists(dest)) unlink(dest)
-    cli::cli_abort("Hugging Face returned HTTP {status} for {.url {url}}.")
-  }
-  dest
-}
 
 # SHA-256 of a file: tools::sha256sum() on R 4.5.0 or later, otherwise
 # the 'digest' package if installed, otherwise NA.

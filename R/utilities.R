@@ -21,19 +21,33 @@
 #   - The comparability columns (claude_ai_plans, claude_ai_products,
 #     sample_window, min_obs_rule, api_scope) are transcribed from each
 #     release's data_documentation.md and data filenames on Hugging
-#     Face, checked 2026-12-16. NA means the release documentation
-#     does not state it; it is never read as "same as other releases".
-#     Releases before 2025-09-15 ship no such documentation.
+#     Face, checked 2026-12-16. NA means neither the documentation nor
+#     the report states it; it is never read as "same as other releases".
+#   - The first two releases have no data documentation, so theirs come
+#     from the reports, checked 2026-12-27. Handa et al. (2025): Free and
+#     Pro conversations, 7-day samples from December 2024 and January
+#     2025, tasks with at least 15 conversations from 5 accounts. The
+#     March 2025 report: one million Free and Pro conversations from the
+#     11 days after the launch of Claude 3.7 Sonnet.
 #   - Where Anthropic's own sources disagree, the value starts with
 #     "Conflicting sources:" and is reported as such. The 2026-01-15
 #     data documentation says its Claude.ai sample is Free and Pro,
 #     while the January 2026 report (footnote 1) describes the same
 #     November 2025 sample as Free, Pro and Max.
 #   - classifier_model is the model Anthropic used to classify
-#     conversations, from the release reports: the January 2026 report
-#     (footnote 7) says it moved from Sonnet 4 (2025-09-15) to Sonnet
-#     4.5 (2026-01-15). Later reports do not state it. `model` is the
-#     headline model of the report and is not compared directly.
+#     conversations, from the release reports: the March 2025 report says
+#     Claude 3.7 Sonnet replaced Claude 3.5 Sonnet; the September 2025
+#     report (footnote 4) says Sonnet 4; the January 2026 report
+#     (footnote 7) says it moved to Sonnet 4.5. Later reports do not
+#     state it. `model` is the headline model of the report and is not
+#     compared directly.
+#   - onet_version is the edition of the O*NET database whose tasks are
+#     used. The README of labor_market_impacts says 20.1 for the 2025
+#     data and 30.2 from 2026-06-26, and the June 2026 appendix says the
+#     switch came with that release. The task statements in the first
+#     three releases are the 19,530 of O*NET 20.1, and every task in
+#     2026-01-15 and 2026-03-24 is one of them.
+#   - task_method is from chapter 1 of the June 2026 appendix.
 #     The fields compared, and the note shown for each, live in
 #     .aei_comparability_fields below.
 #
@@ -50,7 +64,7 @@
                    "Claude Sonnet 4", "Claude Sonnet 4.5",
                    "Claude Opus 4.5/4.6", "All Claude models"),
   report_url   = c("https://assets.anthropic.com/m/2e23255f1e84ca97/original/Economic_Tasks_AI_Paper.pdf",
-                   "https://assets.anthropic.com/m/2e23255f1e84ca97/original/Economic_Tasks_AI_Paper.pdf",
+                   "https://www.anthropic.com/news/anthropic-economic-index-insights-from-claude-sonnet-3-7",
                    "https://assets.anthropic.com/m/218c82b858610fac/original/Economic-Index.pdf",
                    "https://www-cdn.anthropic.com/096d94c1a91c6480806d8f24b2344c7e2a4bc666.pdf",
                    "https://www.anthropic.com/research/economic-index-march-2026-report",
@@ -60,28 +74,31 @@
                    "Geographic and first-party API data added.",
                    "Economic primitives added.",
                    "Learning curves added.",
-                   "Monthly cadence (April and May 2026 data); Artifacts metrics; new geo/category/metric schema; latest at package build."),
-  claude_ai_plans    = c(NA, NA,
+                   "Monthly cadence (April and May 2026 data); Artifacts metrics; new geo/category/metric schema."),
+  claude_ai_plans    = c("Free and Pro", "Free and Pro",
                          "Free and Pro",
                          "Conflicting sources: Free and Pro (data documentation); Free, Pro and Max (January 2026 report)",
                          "Free, Pro and Max", "Free, Pro and Max"),
-  claude_ai_products = c(NA, NA,
+  claude_ai_products = c("Claude chat", "Claude chat",
                          "Claude chat", "Claude chat",
                          "Claude chat", "Claude chat and Cowork"),
-  sample_window      = c(NA, NA,
+  sample_window      = c("one week", "11 days",
                          "one week", "one week",
                          "one week", "calendar month"),
-  min_obs_rule       = c(NA, NA,
+  min_obs_rule       = c("15 conversations from 5 accounts per task", NA,
                          "200 conversations per country, 100 per state (enrichment step)",
                          "200 conversations per country, 100 per state (enrichment step)",
                          NA,
                          "Cell-level aggregation thresholds plus a per-geography sample floor"),
-  api_scope          = c(NA, NA,
+  api_scope          = c("No API data", "No API data",
                          "1P API", "1P API", "1P API",
                          "1P API excluding Claude Code"),
-  classifier_model   = c(NA, NA,
+  classifier_model   = c("Claude 3.5 Sonnet", "Claude 3.7 Sonnet",
                          "Claude Sonnet 4", "Claude Sonnet 4.5",
                          NA, NA),
+  onet_version       = c("20.1", "20.1", "20.1", "20.1", "20.1", "30.2"),
+  task_method        = c(rep("Walks down a tree of O*NET tasks", 5L),
+                         "Picks an O*NET detailed work activity, then a task within it"),
   stringsAsFactors = FALSE
 )
 
@@ -115,6 +132,7 @@
   min_obs_rule       = "Cell-level aggregation thresholds plus a per-geography sample floor",
   api_scope          = "1P API excluding Claude Code",
   classifier_model   = "Claude Sonnet 4.6",
+  task_method        = "Picks an O*NET detailed work activity, then a task within it",
   stringsAsFactors   = FALSE
 )
 
@@ -126,21 +144,23 @@
 .aei_comparability_fields <- data.frame(
   field  = c("series", "schema", "claude_ai_plans", "claude_ai_products",
              "sample_window", "min_obs_rule", "api_scope",
-             "classifier_model"),
+             "classifier_model", "onet_version", "task_method"),
   label  = c("Series", "File schema", "Plans sampled", "Products sampled",
              "Sample window", "Minimum-observation rule", "API traffic scope",
-             "Classifier model"),
+             "Classifier model", "O*NET version", "Task classification"),
   source = c("both", "both", "claude_ai", "claude_ai", "both", "claude_ai",
-             "1p_api", "both"),
+             "1p_api", "both", "both", "both"),
   note   = c(
     "The releases belong to different series or versions.",
     "Tables use different layouts and cannot be joined directly.",
     "The user population differs, so changes partly reflect who is sampled, not only how usage moved.",
     "The products covered differ, so changes partly reflect what is sampled.",
-    "Windows of different length have different sampling noise and seasonality.",
-    "Suppression rules differ, so which geographies appear can change for reasons unrelated to usage.",
+    "Windows of different length have different sampling noise and seasonality. From 2026-06-26 a fixed number of conversations is sampled every hour, so quiet hours count for more.",
+    "Suppression rules differ, so which geographies and tasks appear can change for reasons unrelated to usage.",
     "The API traffic covered differs, so changes partly reflect what is sampled.",
-    "Conversations were classified by different models, so task and interaction-mode shares can shift for reasons unrelated to usage."
+    "Conversations were classified by different models, so task and interaction-mode shares can shift for reasons unrelated to usage.",
+    "Tasks come from different editions of O*NET, so task texts, and the occupations they belong to, differ.",
+    "Conversations are matched to tasks in a different way, so task and occupation shares can shift for reasons unrelated to usage."
   ),
   stringsAsFactors = FALSE
 )
@@ -155,11 +175,11 @@
 # Classify a release into one of the three schema epochs the AEI has
 # shipped so far. Date-based so that future releases default to the
 # newest known schema rather than failing outright.
-#   - "wide"    : up to 2025-03-27. One row per occupation/task, one
-#                 column per measure. Variant-specific filenames.
+#   - "wide"    : up to 2025-03-27. Several small tables, the main one
+#                 with a row per O*NET task and its share.
 #   - "long"    : 2025-09-15 to 2026-03-24. One row per
 #                 geography-facet-variable combination, single `value`
-#                 column. Filenames carry raw/enriched variants.
+#                 column. Filenames carry the raw/enriched variant.
 #   - "monthly" : 2026-06-26 onwards. Calendar-month aggregates with
 #                 `geo_level`, `category_name`, `metric_id` columns and
 #                 one file per source (no raw/enriched variant).
@@ -287,12 +307,16 @@
   ))
 }
 
-# Filename pattern for the canonical usage CSV of a release. The AEI
+# Filename pattern for the main usage CSV of a release. The first two
+# releases name their table of task shares differently; 2025-03-27 ships
+# the February shares again as task_pct_v1.csv beside its own. The AEI
 # dropped the raw/enriched variant from filenames with the monthly
 # schema (release_2026_06_26 onwards): files are now named
 # aei_<source>_<date>.csv rather than aei_<variant>_<source>_<dates>.csv.
 .aei_index_pattern <- function(schema, variant, source) {
-  if (identical(schema, "monthly")) {
+  if (identical(schema, "wide")) {
+    "/(onet_task_mappings|task_pct_v2)\\.csv$"
+  } else if (identical(schema, "monthly")) {
     sprintf("aei_%s_\\d{4}-\\d{2}-\\d{2}.*\\.csv$", source)
   } else {
     sprintf("aei_%s_%s.*\\.csv$", variant, source)

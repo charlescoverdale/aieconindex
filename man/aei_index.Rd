@@ -2,7 +2,7 @@
 % Please edit documentation in R/index.R
 \name{aei_index}
 \alias{aei_index}
-\title{Fetch the main usage table for an Anthropic Economic Index release}
+\title{Fetch the main usage table of a dated release}
 \usage{
 aei_index(
   release = "latest",
@@ -16,14 +16,13 @@ aei_index(
 of valid forms.}
 
 \item{source}{Character. Either \code{"claude_ai"} (Claude.ai consumer
-product traffic) or \code{"1p_api"} (first-party API traffic). Not all
-releases include both.}
+product traffic) or \code{"1p_api"} (first-party API traffic, from
+2025-09-15).}
 
 \item{variant}{Character. Either \code{"raw"} (counts and percentages
-straight from Anthropic's pipeline) or \code{"enriched"} (joined to
-O*NET / SOC metadata, with derived per-capita and tier metrics).
-Older releases may only ship one variant. Ignored for releases
-from 2026-06-26 onwards, which ship a single file per source.}
+straight from Anthropic's pipeline) or \code{"enriched"} (2025-09-15,
+\code{"claude_ai"} only). Ignored for releases that ship one table per
+source.}
 
 \item{use_cache}{Logical. If \code{TRUE} (the default), use the local
 cache when present. If \code{FALSE}, force a fresh download.}
@@ -32,52 +31,56 @@ cache when present. If \code{FALSE}, force a fresh download.}
 An \link{aei_tbl} containing the usage table.
 }
 \description{
-Convenience wrapper that locates the canonical usage CSV for a
-release and returns it as a tidy data frame. The shape and exact
-filename of the canonical table varies across releases (the AEI
-refactored its directory layout in late 2025); this function papers
-over that variation by matching against well-known filename patterns.
+Finds the main usage table of a dated release and returns it as a data
+frame. The table's layout changed twice between February 2025 and June
+2026, and the columns are returned as Anthropic published them: this
+function finds the right file, it does not put releases into one
+layout. For the monthly series published since December 2026 use
+\code{\link[=aei_panel]{aei_panel()}}.
 }
 \details{
-File discovery matches well-known filename patterns against the
-recursive file listing for a release: releases up to 2026-03-24 use
-\verb{aei_<variant>_<source>.*\\.csv$}, and releases from 2026-06-26
-onwards use \verb{aei_<source>_<date>.csv} (the raw/enriched variant was
-dropped from filenames with the monthly schema). When more than one
-match exists (because a release may ship multiple date windows or
-revisions), the matches are sorted lexicographically descending and
-the first is used. Because the AEI uses ISO dates in filenames,
-lexicographic sort approximates "most recent date window" but is
-not guaranteed to be correct if Anthropic changes its filename
-convention. Use \code{\link[=aei_files]{aei_files()}} to inspect available files for a
-release if the heuristic surprises you, then use \code{\link[=aei_download]{aei_download()}}
-to fetch a specific path.
+\strong{2025-02-10 and 2025-03-27.} One row per O*NET task, with its share
+of Claude.ai conversations: columns \code{task_name} (the task text in lower
+case, or \code{"none"}) and \code{pct}. The files are \code{onet_task_mappings.csv} and
+\code{task_pct_v2.csv}. \code{variant} is ignored, and there are no API data.
+These releases hold other tables too, such as the split between
+automation and augmentation: list them with \code{\link[=aei_files]{aei_files()}} and read them
+with \code{\link[=aei_download]{aei_download()}}.
 
-Schema differs across releases:
-\itemize{
-\item Releases up to and including 2025-03-27 ship wide-format
-tables (one row per occupation/task, columns for shares).
-\item Releases from 2025-09-15 to 2026-03-24 ship long-format
-tables (one row per geography-facet-variable combination,
-with a single \code{value} column).
-\item Releases from 2026-06-26 onwards ship calendar-month
-aggregates (one row per date window, geography, category,
-and metric, with \code{geo_level}, \code{category_name},
-\code{hierarchy_level}, \code{metric_id}, \code{node_name}, and \code{value}
-columns). These releases ship a single file per source, so
-the \code{variant} argument is ignored. A release can contain
-more than one calendar month; filter on \code{date_start} if you
-need a single window.
-}
-See \code{data_documentation.md} in each release directory for the
-authoritative schema.
+\strong{2025-09-15, 2026-01-15 and 2026-03-24.} One row per geography,
+\code{facet}, hierarchy \code{level}, \code{variable} and \code{cluster_name}, with a single
+\code{value} column that holds counts as well as percentages, so filter on
+\code{variable} first. Countries have two-letter codes (\code{"GB"}). The
+\code{"enriched"} variant exists for \code{"claude_ai"} in 2025-09-15 only: it has
+three-letter country codes and adds the per-capita index, usage tiers
+and occupation shares.
+
+\strong{2026-06-26.} One row per month, geography, category, metric and node
+(\code{date_start}, \code{geo_id}, \code{geo_level}, \code{category_name},
+\code{hierarchy_level}, \code{metric_id}, \code{node_name}, \code{node_external_id},
+\code{value}), for April and May 2026. Countries have three-letter codes.
+\code{variant} is ignored.
+
+In the first two layouts some conversations are counted under
+\code{"not_classified"} (filtered for privacy, or not classified) or
+\code{"none"} (no task or pattern applies). They are not tasks: leave them
+out before ranking or adding up tasks.
+
+Each release's \code{data_documentation.md} has the full schema; read it with
+\code{\link[=aei_download]{aei_download()}}.
 }
 \examples{
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-aei_index("2025-09-15", variant = "enriched")
+tasks <- aei_index("2025-03-27")
+head(tasks[order(-tasks$pct), ], 3)
 options(op)
 }
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# Larger files: 8 to 220 MB
+sept <- aei_index("2025-09-15", variant = "enriched")
+june <- aei_index("2026-06-26", source = "1p_api")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Handa, K. et al. (2025). Which Economic Tasks are Performed with AI?

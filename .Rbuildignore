@@ -23,3 +23,5 @@
 ^vignettes/.*\.Rmd\.orig$
 ^vignettes/precompute\.R$
 ^vignettes/_style\.R$
+^data-raw$
+^\.gitattributes$

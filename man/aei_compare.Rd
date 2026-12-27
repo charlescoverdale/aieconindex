@@ -2,7 +2,7 @@
 % Please edit documentation in R/compare.R
 \name{aei_compare}
 \alias{aei_compare}
-\title{Compare two Anthropic Economic Index releases}
+\title{Compare two dated releases}
 \usage{
 aei_compare(
   release_a,
@@ -10,7 +10,7 @@ aei_compare(
   source = c("claude_ai", "1p_api"),
   variant = c("raw", "enriched"),
   by = NULL,
-  value_col = "value",
+  value_col = NULL,
   use_cache = TRUE
 )
 }
@@ -20,73 +20,84 @@ aei_compare(
 
 \item{source}{Character. Either \code{"claude_ai"} or \code{"1p_api"}.}
 
-\item{variant}{Character. Either \code{"raw"} or \code{"enriched"}. Ignored
-for monthly-schema releases (2026-06-26 onwards).}
+\item{variant}{Character. \code{"raw"} (the default). The enriched table
+exists for one release only, so there is nothing to compare it with.}
 
-\item{by}{Character vector of join keys, or \code{NULL} (the default) to
-choose them automatically from the schema both releases share.}
+\item{by}{Character vector of columns to match on, or \code{NULL} (the
+default) to use the ones above. Together they must identify a row in
+each release.}
 
-\item{value_col}{Character. Name of the numeric column to compare.
-Default \code{"value"}.}
+\item{value_col}{Character. Name of the number column to compare. \code{NULL}
+(the default) means \code{"value"}, or \code{"pct"} for the first two releases.}
 
 \item{use_cache}{Logical. If \code{TRUE} (the default), use the local
 cache when present.}
 }
 \value{
-An \link{aei_tbl} with the join keys plus \code{value_a}, \code{value_b},
-\code{delta} (= \code{value_b - value_a}), and \code{pct_change}. Any
-comparability flags are stored in
-\code{attr(x, "aei_query")$comparability}.
+An \link{aei_tbl} with the matching columns plus \code{value_a},
+\code{value_b}, \code{delta} (\code{value_b - value_a}), and \code{pct_change}, sorted by
+the matching columns.
 }
 \description{
-Side-by-side diff of the same metric across two releases. Useful
-for tracking how the share of conversations classified to a given
-O*NET task or country has shifted between two points in time.
+Matches the same figure in two dated releases and returns both values
+and the change. To compare months of the monthly series, use
+\code{\link[=aei_compare_months]{aei_compare_months()}}.
 }
 \details{
-The function fetches both releases via \code{\link[=aei_index]{aei_index()}}, inner-joins
-them on the columns in \code{by}, and returns one row per shared key
-with both values plus the absolute and percentage change. When \code{by}
-is \code{NULL} (the default) the join keys are chosen from the columns
-the two tables share: \code{c("geo_id", "geography", "facet", "level", "variable", "cluster_name")} for the long-format schema (2025-09-15
-to 2026-03-24), or \code{c("geo_id", "geo_level", "category_name", "hierarchy_level", "metric_id", "node_name")} for the monthly schema
-(2026-06-26 onwards). Those columns identify one row in each table,
-so each key matches at most one row on each side. Long-format tables
-without the geography and level columns fall back to
-\code{c("cluster_name", "facet", "variable")}.
+The function reads both releases with \code{\link[=aei_index]{aei_index()}} and keeps the rows
+found in both. When \code{by} is \code{NULL} (the default) it matches on every
+column that identifies a row:
+\itemize{
+\item 2025-02-10 and 2025-03-27: \code{task_name}.
+\item 2025-09-15 to 2026-03-24: \code{geo_id}, \code{geography}, \code{facet},
+\code{level}, \code{variable} and \code{cluster_name}.
+}
+Releases with different layouts cannot be compared, and 2026-06-26 is
+the only one of its kind among the dated releases.
 
-Monthly-schema releases can contain more than one calendar month.
-Before joining, each side is filtered to its most recent
-\code{date_start} window so that keys stay unique; a message reports the
-window used.
+\strong{Pick a variable before ranking changes.} From 2025-09-15 the tables
+hold counts and percentages in one \code{value} column, so the largest
+\code{delta} is nearly always a count. Filter on \code{variable} first, as in the
+example.
 
-Releases that ship in different schemas cannot be compared
-directly. Use \code{\link[=aei_download]{aei_download()}} and a hand-written join in that
-case.
+\strong{Rows in one release only are left out}, including tasks and places
+that passed Anthropic's minimum size in one release and not the other.
+Request clusters were built again between 2025-09-15 and 2026-01-15, so
+hardly any \code{facet == "request"} rows match across those two; from
+2026-01-15 to 2026-03-24 a little over half of the most detailed ones
+do.
 
-Releases that share a schema can still differ in what was sampled
-and how: for example, Max-plan conversations are in the \code{claude_ai}
-data by the 2026-03-24 release but not in 2025-09-15, and the
-classifier model changed between 2025-09-15 and 2026-01-15, so a
-comparison across those releases mixes changes in usage with changes
-in measurement. When the two releases differ in a documented
-comparability field, \code{aei_compare()} prints a message of class
-\code{aei_comparability_message} listing the differences, and stores them
-in \code{attr(x, "aei_query")$comparability}. See \code{\link[=aei_comparability]{aei_comparability()}}
-for the fields checked; silence the message with
-\code{\link[=suppressMessages]{suppressMessages()}}.
+\strong{US states.} The 2025-09-15 release calls California \code{"CA"} and later
+ones \code{"US-CA"}. They are matched, and the result uses the later form.
 
-Pct-change is calculated as \code{(value_b - value_a) / value_a * 100}
-and is \code{NA} where \code{value_a} is zero.
+\strong{Differences in method.} Releases that share a layout can still
+differ in what was sampled and how. Max-plan conversations, for
+example, are in the 2026-03-24 release and not in 2025-09-15, and the
+classifier changed between 2025-09-15 and 2026-01-15, so a comparison
+across them mixes changes in use with changes in measurement. The
+documented differences are listed in a message of class
+\code{aei_comparability_message} and stored in
+\code{attr(x, "aei_query")$comparability}. See \code{\link[=aei_comparability]{aei_comparability()}} for the
+fields checked; silence the message with \code{\link[=suppressMessages]{suppressMessages()}}.
+
+\code{pct_change} is \code{(value_b - value_a) / value_a * 100}, and \code{NA} where
+\code{value_a} is zero.
 }
 \examples{
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-# Prints a message: the plans sampled and the classifier differ
-diff <- aei_compare("2025-09-15", "2026-03-24")
-head(diff[order(-abs(diff$delta)), ])
+# Which tasks gained most after the launch of Claude 3.7 Sonnet?
+d <- aei_compare("2025-02-10", "2025-03-27")
+d <- d[d$task_name != "none", ]
+head(d[order(-d$delta), c("task_name", "value_a", "value_b")], 3)
 options(op)
 }
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# Task shares worldwide, August 2025 and February 2026 (downloads 117 MB)
+d <- aei_compare("2025-09-15", "2026-03-24")
+world <- d[d$geo_id == "GLOBAL" & d$variable == "onet_task_pct", ]
+head(world[order(-abs(world$delta)), c("cluster_name", "value_a", "value_b")])
+\dontshow{\}) # examplesIf}
 }
 \references{
 Handa, K. et al. (2025). Which Economic Tasks are Performed with AI?

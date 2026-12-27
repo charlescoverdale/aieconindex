@@ -3,34 +3,26 @@ Title: Access the 'Anthropic Economic Index' Dataset
 Version: 0.2.2.9000
 Authors@R: person("Charles", "Coverdale", email = "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
     comment = c(ORCID = "0009-0005-0405-6153"))
-Description: Provides clean, tidy access to the 'Anthropic Economic Index'
-    (AEI) dataset hosted on 'Hugging Face'
-    <https://huggingface.co/datasets/Anthropic/EconomicIndex>. The AEI
-    is a recurring release from 'Anthropic' that maps usage of the
-    'Claude' family of large language models to occupations and tasks
-    using the 'O*NET' taxonomy and the 'Standard Occupational
-    Classification' system, following the methodology of Handa et al.
-    (2025) <doi:10.48550/arXiv.2503.04761> and the privacy-preserving system 'Clio'
-    of Tamkin et al. (2024) <doi:10.48550/arXiv.2412.13678>. Functions list available
-    releases, read the versioned monthly panel (from April 2024, by
-    country, category and metric) with releases pinned and downloads
-    checked against the published 'SHA-256' hashes, list the documented
-    breaks in sample and method within and between releases, fetch raw
-    and enriched usage tables, task statements, request hierarchies,
-    country-level breakdowns, the labor market impacts tables (job
-    exposure, task penetration and the 'O*NET' task crosswalk) and the
-    robot exposure ratings, compare two releases or two months, join
-    the index to user-supplied data on a shared key, and compute
-    usage-concentration metrics (Herfindahl-Hirschman Index, top-N
-    concentration ratios, Shannon entropy). Data is cached locally for
-    subsequent calls.
-    Reproducibility helpers produce 'BibTeX' or plain-text citations
-    that include the methodological source paper. This product uses the
-    'Anthropic Economic Index' data (released under CC-BY by
-    'Anthropic') but is not endorsed or certified by 'Anthropic'.
+Description: Reads the 'Anthropic Economic Index' (AEI)
+    <https://huggingface.co/datasets/Anthropic/EconomicIndex>, which maps
+    conversations with the 'Claude' language models to the tasks and
+    occupations of 'O*NET', following Handa et al. (2025)
+    <doi:10.48550/arXiv.2503.04761> and the privacy-preserving system of
+    Tamkin et al. (2024) <doi:10.48550/arXiv.2412.13678>. Covers the
+    monthly series from April 2024, by country, task, occupation and
+    metric, with releases pinned and downloads checked against published
+    hashes; the dated releases of 2025 and 2026; the scores of job
+    exposure and task penetration; and the robot exposure ratings. Lists
+    the documented changes in sample and method between releases and
+    months, compares releases and months with those changes flagged,
+    joins the index to other data, measures how concentrated usage is
+    (Herfindahl-Hirschman index, top-n shares and Shannon entropy) and
+    writes citations. The data are published by 'Anthropic' under the
+    CC BY 4.0 licence. This package is not affiliated with or endorsed by
+    'Anthropic'.
 License: MIT + file LICENSE
 Encoding: UTF-8
-Language: en-US
+Language: en-GB
 URL: https://github.com/charlescoverdale/aieconindex,
     https://charlescoverdale.github.io/aieconindex/
 BugReports: https://github.com/charlescoverdale/aieconindex/issues
