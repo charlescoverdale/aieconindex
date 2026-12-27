@@ -5,9 +5,9 @@ measures what people use Claude for: which tasks and occupations, for
 work or not, in which countries, and how much of the work they hand
 over. Anthropic publishes the data on [Hugging
 Face](https://huggingface.co/datasets/Anthropic/EconomicIndex).
-aieconindex reads it into R as tidy data frames, caches every download,
-verifies each file against the checksums Anthropic publishes, and keeps
-track of where the data’s measurement changes.
+aieconindex reads it into R as data frames, keeps every download, checks
+the files of the monthly series against their published checksums, and
+keeps track of where the measurement changes.
 
 This vignette covers the first steps. The
 [showcase](https://charlescoverdale.github.io/aieconindex/articles/five-charts.html)
@@ -22,8 +22,8 @@ explains what the numbers are and are not.
 install.packages("aieconindex")
 
 # Or the development version from GitHub
-# install.packages("remotes")
-remotes::install_github("charlescoverdale/aieconindex")
+# install.packages("pak")
+pak::pak("charlescoverdale/aieconindex")
 ```
 
 ``` r
@@ -51,8 +51,8 @@ aei_releases()[, c("release_id", "release_date", "sample_window")]
 #> 3 release_2026_03_24   2026-03-24       one week
 #> 4 release_2026_01_15   2026-01-15       one week
 #> 5 release_2025_09_15   2025-09-15       one week
-#> 6 release_2025_03_27   2025-03-27           <NA>
-#> 7 release_2025_02_10   2025-02-10           <NA>
+#> 6 release_2025_03_27   2025-03-27        11 days
+#> 7 release_2025_02_10   2025-02-10       one week
 ```
 
 ## The monthly panel
@@ -86,10 +86,10 @@ The message says that the months read cross documented changes in how
 the data are measured. More on those below.
 
 ![Line chart of the share of Claude conversations that are for work, UK
-and US, April 2024 to October 2026. Both rise to the mid 50s in the
-second half of 2024, peaking at 57.6%, and drift down from 2025. The UK
-ends at 45.6% and the US at 42.2%. Grey bands mark the three months in
-2026 where Anthropic changed how the data are
+and US, April 2024 to October 2026. Both rise from the low 40s in April
+2024 to above 50% by June, peaking at 57.6% that summer, and are lower
+by the end. The UK ends at 45.6% and the US at 42.2%. Grey bands mark
+the three months in 2026 where Anthropic changed how the data are
 sampled.](figures/start-panel-chart-1.png)
 
 The `claude_ai` file is 1.9 GB as CSV. With the `arrow` package
@@ -97,12 +97,13 @@ installed,
 [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md)
 reads the Parquet copy that Hugging Face makes of the newest release,
 about 400 MB, without loading it all into memory. Without `arrow` it
-reads the CSV in chunks. Both give the same table, and both are cached,
-so the second call takes under a second.
+reads the CSV in chunks. Both give the same table, and both are kept, so
+later calls need no download.
 
-Every file is checked before it is used: a CSV against the SHA-256 in
-the release’s `manifest.json`, and Parquet files against the SHA-256
-Hugging Face records and the row count in the manifest.
+Every file of the monthly series is checked before it is used: a CSV
+against the SHA-256 in the release’s `manifest.json`, and Parquet files
+against the SHA-256 Hugging Face records and the row count in the
+manifest.
 
 ### Pinning a release
 
@@ -130,10 +131,10 @@ attr(work, "aei_query")[c("version", "data_release", "data_through", "revision")
 
 ### Breaks in measurement
 
-Months within a version are not all measured the same way. Anthropic
-documents a new `claude_ai` sampling method in April 2026, long sessions
-added in September 2026, and chat and Cowork sampled together from
-October 2026.
+Months within a version are not all measured the same way. For
+`claude_ai`, Anthropic documents a new sampling method in April 2026,
+long sessions added in September 2026, and chat and Cowork sampled
+together from October 2026.
 [`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md)
 returns these as dates, ready for shading a chart as above:
 
@@ -197,40 +198,51 @@ names(attr(work, "aei_query"))
 
 The dated releases from 2025-02-10 to 2026-06-26 remain available.
 [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md)
-reads the main usage table of one, smoothing over the changes in file
-layout between releases, and
-[`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
-slices it by country or US state.
-[`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md)
-lists a release’s files and
-[`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
-fetches any one of them:
+finds and reads the main usage table of one. Its columns depend on the
+release, as Anthropic changed the layout twice:
 
 ``` r
 
-aei_files("2025-03-27", recursive = FALSE)[, c("path", "size_bytes")]
-#> # AEI: files · release=release_2025_03_27 · 14 rows
-#>                                                            path size_bytes
-#> 1  release_2025_03_27/automation_augmentation_by_occupation.png     672136
-#> 2     release_2025_03_27/automation_augmentation_comparison.png     149993
-#> 3     release_2025_03_27/automation_vs_augmentation_by_task.csv     561368
-#> 4          release_2025_03_27/automation_vs_augmentation_v1.csv        197
-#> 5          release_2025_03_27/automation_vs_augmentation_v2.csv        198
-#> 6                         release_2025_03_27/cluster_level_data          0
-#> 7      release_2025_03_27/normalized_automation_by_category.png     854296
-#> 8                   release_2025_03_27/onet_task_statements.csv    3592256
-#> 9                                  release_2025_03_27/README.md       3205
-#> 10                         release_2025_03_27/SOC_Structure.csv      77176
-#> 11                           release_2025_03_27/task_pct_v1.csv     461306
-#> 12                           release_2025_03_27/task_pct_v2.csv     435372
-#> 13               release_2025_03_27/task_thinking_fractions.csv     372332
-#> 14               release_2025_03_27/v2_report_replication.ipynb    1897331
+shares <- aei_index("2025-03-27")
+nrow(shares)
+#> [1] 3365
+names(shares)
+#> [1] "task_name" "pct"
+names(aei_index("2026-03-24"))
+#>  [1] "geo_id"               "geography"            "date_start"          
+#>  [4] "date_end"             "platform_and_product" "facet"               
+#>  [7] "level"                "variable"             "cluster_name"        
+#> [10] "value"
 ```
+
+[`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
+keeps the rows for countries, US states or subregions, and takes two- or
+three-letter country codes whichever the release uses:
+
+``` r
+
+mar <- aei_geography("2026-03-24", country = c("GBR", "USA"))
+mar[mar$variable == "usage_pct", c("geo_id", "value")]
+#> # AEI: geography · release=release_2026_03_24 · facet=claude_ai/country · country=GBR,USA · 2 rows
+#>      geo_id   value
+#> 14       GB  3.5869
+#> 2246     US 22.2372
+```
+
+Tables up to 2026-03-24 also count conversations under
+`"not_classified"` and `"none"`. Leave those rows out before ranking or
+adding up tasks;
+[`aei_concentration()`](https://charlescoverdale.github.io/aieconindex/reference/aei_concentration.md)
+does so by default.
+[`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md)
+lists a release’s files and
+[`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
+fetches any one of them.
 
 The dated releases and the monthly series are separate series. Anthropic
 says the dated data are not directly comparable with `v1.0`, and between
-dated releases the plans sampled, the classifier and the sample window
-all changed.
+dated releases the plans sampled, the classifier, the sample window and
+the edition of O\*NET all changed.
 [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)
 flags the differences and
 [`aei_compare()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare.md)
@@ -280,8 +292,22 @@ The data are released under CC BY 4.0. Cite the release you used:
 
 ``` r
 
-aei_cite("v1.0 release-2026-10", format = "bibtex")
-#> [1] "@misc{aei-release-2026-10-v1.0,\n  author = {{Anthropic}},\n  title = {Anthropic Economic Index data (release-2026-10, v1.0)},\n  year = {2026},\n  note = {Versioned monthly series. CC-BY-4.0.},\n  url = {https://www.anthropic.com/economic-index}\n}\n\n@misc{handa2025economic,\n  author = {Handa, Kunal and Tamkin, Alex and McCain, Miles and Huang, Saffron and Durmus, Esin and Heck, Sarah and Mueller, Jared and Hong, Jerry and Ritchie, Stuart and Belonax, Tim and Troy, Kevin K. and Amodei, Dario and Kaplan, Jared and Clark, Jack and Ganguli, Deep},\n  title = {Which Economic Tasks are Performed with AI? Evidence from Millions of Claude Conversations},\n  year = {2025},\n  note = {arXiv:2503.04761},\n  url = {https://arxiv.org/abs/2503.04761}\n}"
+cat(aei_cite("v1.0 release-2026-10", format = "bibtex"))
+#> @misc{aei-release-2026-10-v1.0,
+#>   author = {{Anthropic}},
+#>   title = {Anthropic Economic Index data (release-2026-10, v1.0)},
+#>   year = {2026},
+#>   note = {CC BY 4.0.},
+#>   url = {https://www.anthropic.com/economic-index}
+#> }
+#> 
+#> @misc{handa2025economic,
+#>   author = {Kunal Handa and Alex Tamkin and Miles McCain and Saffron Huang and Esin Durmus and Sarah Heck and Jared Mueller and Jerry Hong and Stuart Ritchie and Tim Belonax and Kevin K. Troy and Dario Amodei and Jared Kaplan and Jack Clark and Deep Ganguli},
+#>   title = {Which Economic Tasks are Performed with AI? Evidence from Millions of Claude Conversations},
+#>   year = {2025},
+#>   note = {arXiv:2503.04761},
+#>   url = {https://arxiv.org/abs/2503.04761}
+#> }
 ```
 
 aieconindex is not affiliated with or endorsed by Anthropic.

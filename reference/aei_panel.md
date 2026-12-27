@@ -39,13 +39,15 @@ aei_panel(
 
 - category_name:
 
-  Optional character vector of categories to keep: `"overall"`,
-  `"onet"`, `"request"`, `"soc_occupation"`.
+  Optional character vector of categories to keep: `"overall"` (all
+  conversations together), `"onet"` (O\*NET tasks and work activities),
+  `"request"` (request topics) or `"soc_occupation"`.
 
 - hierarchy_level:
 
-  Optional integer vector of hierarchy levels to keep (0 is the most
-  granular).
+  Optional integer vector of hierarchy levels to keep, from 0, the most
+  detailed: 0 to 3 for `"onet"`, 0 to 2 for `"request"`, 0 and 1 for
+  `"soc_occupation"`.
 
 - metric_id:
 
@@ -57,6 +59,9 @@ aei_panel(
   Optional months to keep, as `"YYYY-MM"`, `"YYYY-MM-DD"` or `Date`
   values; any day within a month selects that month. Pass a sequence of
   dates for a range.
+
+  Filters match exactly, capitals included. A value that matches nothing
+  gives a warning of class `aei_warning_no_rows`.
 
 - version:
 
@@ -153,16 +158,13 @@ Other core data:
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(aieconindex.cache_dir = tempdir())
+if (FALSE) { # interactive()
 # Share of Claude Code sessions that are for work, by month
 # (downloads about 7 MB with 'arrow' installed, 90 MB without)
 code <- aei_panel("claude_code", category_name = "overall",
                   metric_id = "use_case_work_pct")
 code[, c("date_start", "value")]
-options(op)
-# }
-if (FALSE) { # \dontrun{
+
 # The monthly share of UK Claude.ai conversations that are for work
 # (downloads about 400 MB with 'arrow' installed, 1.9 GB without)
 uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
@@ -172,5 +174,5 @@ uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
 uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
                 metric_id = "use_case_work_pct",
                 version = "v1.0", release = "2026-10")
-} # }
+}
 ```

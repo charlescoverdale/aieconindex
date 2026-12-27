@@ -1,11 +1,9 @@
 # List files in an Anthropic Economic Index release
 
 Returns the file tree for a single release directory on Hugging Face,
-descending into subdirectories. Useful for inspecting what raw files are
-available before calling
+descending into subdirectories. Pass any `path` it returns to
 [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
-or
-[`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md).
+to read that file.
 
 ## Usage
 
@@ -30,7 +28,8 @@ aei_files(release = "latest", recursive = TRUE)
 
 An
 [aei_tbl](https://charlescoverdale.github.io/aieconindex/reference/aei_tbl.md)
-with columns `path`, `type`, and `size_bytes`.
+with columns `path` (starting with the release's own directory), `type`
+(`"file"` or `"directory"`), and `size_bytes`.
 
 ## See also
 

@@ -46,13 +46,15 @@ aei_compare_months(
 
 - category_name:
 
-  Optional character vector of categories to keep: `"overall"`,
-  `"onet"`, `"request"`, `"soc_occupation"`.
+  Optional character vector of categories to keep: `"overall"` (all
+  conversations together), `"onet"` (O\*NET tasks and work activities),
+  `"request"` (request topics) or `"soc_occupation"`.
 
 - hierarchy_level:
 
-  Optional integer vector of hierarchy levels to keep (0 is the most
-  granular).
+  Optional integer vector of hierarchy levels to keep, from 0, the most
+  detailed: 0 to 3 for `"onet"`, 0 to 2 for `"request"`, 0 and 1 for
+  `"soc_occupation"`.
 
 - metric_id:
 
@@ -100,7 +102,7 @@ flagged: every month of a version is on the same footing. Flags are
 reported in a message of class `aei_comparability_message` and stored in
 `attr(x, "aei_query")$breaks`.
 
-Pct-change is `(value_b - value_a) / value_a * 100` and is `NA` where
+`pct_change` is `(value_b - value_a) / value_a * 100` and is `NA` where
 `value_a` is zero.
 
 ## See also
@@ -116,12 +118,12 @@ Other analysis:
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+if (FALSE) { # interactive()
 # Work share of conversations by country, May vs October 2026. Prints
 # a message: the sampling of chat and Cowork changed in between.
 d <- aei_compare_months("2026-05", "2026-10", source = "claude_ai",
                         geo_level = "country", category_name = "overall",
                         metric_id = "use_case_work_pct")
 head(d[order(-abs(d$delta)), ])
-} # }
+}
 ```

@@ -13,6 +13,12 @@ aei_cache_clear()
 
 Invisible `NULL`.
 
+## Details
+
+In a folder set with `options(aieconindex.cache_dir = )`, only files
+that aieconindex downloaded are deleted. Anything else there is left
+alone.
+
 ## See also
 
 Other configuration:
@@ -22,7 +28,7 @@ Other configuration:
 
 ``` r
 # \donttest{
-op <- options(aieconindex.cache_dir = tempdir())
+op <- options(aieconindex.cache_dir = file.path(tempdir(), "aieconindex"))
 aei_cache_clear()
 options(op)
 # }

@@ -26,9 +26,9 @@ An
 [aei_tbl](https://charlescoverdale.github.io/aieconindex/reference/aei_tbl.md)
 with columns `release_id`, `release_date`, `model`, `report_url`,
 `notes`, and the comparability fields `claude_ai_plans`,
-`claude_ai_products`, `sample_window`, `min_obs_rule`, `api_scope`, and
-`classifier_model` (`NA` where the release documentation does not state
-them). See
+`claude_ai_products`, `sample_window`, `min_obs_rule`, `api_scope`,
+`classifier_model`, `onet_version`, and `task_method` (`NA` where
+neither the release's documentation nor its report states them). See
 [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md).
 
 ## Details

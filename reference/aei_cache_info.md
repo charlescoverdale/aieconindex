@@ -24,7 +24,7 @@ Other configuration:
 
 ``` r
 # \donttest{
-op <- options(aieconindex.cache_dir = tempdir())
+op <- options(aieconindex.cache_dir = file.path(tempdir(), "aieconindex"))
 aei_cache_info()
 options(op)
 # }

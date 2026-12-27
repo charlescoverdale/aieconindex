@@ -1,8 +1,8 @@
-# Compare two Anthropic Economic Index releases
+# Compare two dated releases
 
-Side-by-side diff of the same metric across two releases. Useful for
-tracking how the share of conversations classified to a given O\*NET
-task or country has shifted between two points in time.
+Matches the same figure in two dated releases and returns both values
+and the change. To compare months of the monthly series, use
+[`aei_compare_months()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare_months.md).
 
 ## Usage
 
@@ -13,7 +13,7 @@ aei_compare(
   source = c("claude_ai", "1p_api"),
   variant = c("raw", "enriched"),
   by = NULL,
-  value_col = "value",
+  value_col = NULL,
   use_cache = TRUE
 )
 ```
@@ -32,17 +32,18 @@ aei_compare(
 
 - variant:
 
-  Character. Either `"raw"` or `"enriched"`. Ignored for monthly-schema
-  releases (2026-06-26 onwards).
+  Character. `"raw"` (the default). The enriched table exists for one
+  release only, so there is nothing to compare it with.
 
 - by:
 
-  Character vector of join keys, or `NULL` (the default) to choose them
-  automatically from the schema both releases share.
+  Character vector of columns to match on, or `NULL` (the default) to
+  use the ones above. Together they must identify a row in each release.
 
 - value_col:
 
-  Character. Name of the numeric column to compare. Default `"value"`.
+  Character. Name of the number column to compare. `NULL` (the default)
+  means `"value"`, or `"pct"` for the first two releases.
 
 - use_cache:
 
@@ -52,49 +53,52 @@ aei_compare(
 
 An
 [aei_tbl](https://charlescoverdale.github.io/aieconindex/reference/aei_tbl.md)
-with the join keys plus `value_a`, `value_b`, `delta` (=
-`value_b - value_a`), and `pct_change`. Any comparability flags are
-stored in `attr(x, "aei_query")$comparability`.
+with the matching columns plus `value_a`, `value_b`, `delta`
+(`value_b - value_a`), and `pct_change`, sorted by the matching columns.
 
 ## Details
 
-The function fetches both releases via
-[`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md),
-inner-joins them on the columns in `by`, and returns one row per shared
-key with both values plus the absolute and percentage change. When `by`
-is `NULL` (the default) the join keys are chosen from the columns the
-two tables share:
-`c("geo_id", "geography", "facet", "level", "variable", "cluster_name")`
-for the long-format schema (2025-09-15 to 2026-03-24), or
-`c("geo_id", "geo_level", "category_name", "hierarchy_level", "metric_id", "node_name")`
-for the monthly schema (2026-06-26 onwards). Those columns identify one
-row in each table, so each key matches at most one row on each side.
-Long-format tables without the geography and level columns fall back to
-`c("cluster_name", "facet", "variable")`.
+The function reads both releases with
+[`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md)
+and keeps the rows found in both. When `by` is `NULL` (the default) it
+matches on every column that identifies a row:
 
-Monthly-schema releases can contain more than one calendar month. Before
-joining, each side is filtered to its most recent `date_start` window so
-that keys stay unique; a message reports the window used.
+- 2025-02-10 and 2025-03-27: `task_name`.
 
-Releases that ship in different schemas cannot be compared directly. Use
-[`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
-and a hand-written join in that case.
+- 2025-09-15 to 2026-03-24: `geo_id`, `geography`, `facet`, `level`,
+  `variable` and `cluster_name`.
 
-Releases that share a schema can still differ in what was sampled and
-how: for example, Max-plan conversations are in the `claude_ai` data by
-the 2026-03-24 release but not in 2025-09-15, and the classifier model
-changed between 2025-09-15 and 2026-01-15, so a comparison across those
-releases mixes changes in usage with changes in measurement. When the
-two releases differ in a documented comparability field, `aei_compare()`
-prints a message of class `aei_comparability_message` listing the
-differences, and stores them in `attr(x, "aei_query")$comparability`.
-See
+Releases with different layouts cannot be compared, and 2026-06-26 is
+the only one of its kind among the dated releases.
+
+**Pick a variable before ranking changes.** From 2025-09-15 the tables
+hold counts and percentages in one `value` column, so the largest
+`delta` is nearly always a count. Filter on `variable` first, as in the
+example.
+
+**Rows in one release only are left out**, including tasks and places
+that passed Anthropic's minimum size in one release and not the other.
+Request clusters were built again between 2025-09-15 and 2026-01-15, so
+hardly any `facet == "request"` rows match across those two; from
+2026-01-15 to 2026-03-24 a little over half of the most detailed ones
+do.
+
+**US states.** The 2025-09-15 release calls California `"CA"` and later
+ones `"US-CA"`. They are matched, and the result uses the later form.
+
+**Differences in method.** Releases that share a layout can still differ
+in what was sampled and how. Max-plan conversations, for example, are in
+the 2026-03-24 release and not in 2025-09-15, and the classifier changed
+between 2025-09-15 and 2026-01-15, so a comparison across them mixes
+changes in use with changes in measurement. The documented differences
+are listed in a message of class `aei_comparability_message` and stored
+in `attr(x, "aei_query")$comparability`. See
 [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)
 for the fields checked; silence the message with
 [`suppressMessages()`](https://rdrr.io/r/base/message.html).
 
-Pct-change is calculated as `(value_b - value_a) / value_a * 100` and is
-`NA` where `value_a` is zero.
+`pct_change` is `(value_b - value_a) / value_a * 100`, and `NA` where
+`value_a` is zero.
 
 ## References
 
@@ -117,9 +121,16 @@ Other analysis:
 ``` r
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-# Prints a message: the plans sampled and the classifier differ
-diff <- aei_compare("2025-09-15", "2026-03-24")
-head(diff[order(-abs(diff$delta)), ])
+# Which tasks gained most after the launch of Claude 3.7 Sonnet?
+d <- aei_compare("2025-02-10", "2025-03-27")
+d <- d[d$task_name != "none", ]
+head(d[order(-d$delta), c("task_name", "value_a", "value_b")], 3)
 options(op)
 # }
+if (FALSE) { # interactive()
+# Task shares worldwide, August 2025 and February 2026 (downloads 117 MB)
+d <- aei_compare("2025-09-15", "2026-03-24")
+world <- d[d$geo_id == "GLOBAL" & d$variable == "onet_task_pct", ]
+head(world[order(-abs(world$delta)), c("cluster_name", "value_a", "value_b")])
+}
 ```

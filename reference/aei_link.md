@@ -1,13 +1,11 @@
 # Join an Anthropic Economic Index table to your own data
 
-Generic merge helper that preserves the
-[aei_tbl](https://charlescoverdale.github.io/aieconindex/reference/aei_tbl.md)
-class and provenance metadata. Use it to splice the AEI to any external
-data frame on a shared key column, for example joining country-level AEI
-shares to working-age employment counts from a national labour-force
-survey, or joining O\*NET task identifiers to a user-supplied
-occupational crosswalk (SOC to ANZSCO, SOC to ISCO, SOC to SOC2020 UK,
-etc.).
+Adds the columns of another table to an
+[aei_tbl](https://charlescoverdale.github.io/aieconindex/reference/aei_tbl.md),
+matching on one or more shared columns: for example countries to
+employment counts from a labour force survey, or occupations to a
+crosswalk between classifications. The result keeps the record of where
+the index data came from.
 
 ## Usage
 
@@ -36,8 +34,8 @@ aei_link(
 - by:
 
   Character vector of column names present in both `x` and `y`. Pass a
-  named vector (e.g. `c(cluster_name = "onet_id")`) to join columns with
-  different names.
+  named vector (e.g. `c(node_external_id = "soc")`) to join columns with
+  different names, the one in `x` first.
 
 - type:
 
@@ -54,29 +52,52 @@ aei_link(
 
 An
 [aei_tbl](https://charlescoverdale.github.io/aieconindex/reference/aei_tbl.md)
-with the joined columns. Provenance metadata from `x` is preserved.
+with the joined columns: the key columns first, then the rest of `x` and
+the rest of `y`.
 
 ## Details
 
-The function is a thin wrapper over
-[`base::merge()`](https://rdrr.io/r/base/merge.html) with two
-differences. First, it preserves the `aei_tbl` class and the `aei_query`
-provenance attribute on the returned object so that downstream code can
-still see where the AEI side of the join came from. Second, it warns
-when a join produces zero rows, which is usually a sign of a key
-mismatch (typed differently, different code system, or different case).
+A thin wrapper over [`base::merge()`](https://rdrr.io/r/base/merge.html)
+with four differences:
 
-For occupational crosswalks: the long-format AEI schema (from 2025-09-15
-onwards) carries the O\*NET task identifier in the `cluster_name` column
-when `facet == "onet_task"`, and SOC major group codes appear in
-`cluster_name` when `facet == "onet_task"` and `variable == "soc_pct"`.
-See `data_documentation.md` in each release on Hugging Face for the
-authoritative schema.
+- the `aei_tbl` class and its `aei_query` attribute are kept;
 
-For country joins: country codes are ISO-3 in the enriched data
-(`"GBR"`, `"AUS"`, `"USA"`). If your external data uses ISO-2 codes, map
-them first with a small lookup table or with the countrycode package on
-CRAN.
+- rows stay in the order of `x`;
+
+- missing keys never match, where
+  [`merge()`](https://rdrr.io/r/base/merge.html) pairs a missing key
+  with every other missing key;
+
+- it warns when no key in `x` is found in `y`, and when `y` repeats a
+  key, which repeats rows of `x` and so double counts them in a sum.
+
+**Countries.** Codes have three letters (`"GBR"`) in
+[`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md),
+in the 2026-06-26 release and in
+[`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
+for 2025-09-15, and two (`"GB"`) in the raw tables of 2025-09-15,
+2026-01-15 and 2026-03-24. The countrycode package converts between
+them.
+
+**Occupations.** In
+[`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md),
+rows with `category_name == "soc_occupation"` have O\*NET-SOC codes such
+as `"15-1252.00"` in `node_external_id` at `hierarchy_level` 0, and SOC
+major groups such as `"15"` at level 1.
+[`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md)
+has SOC codes such as `"15-1252"` in `occ_code`. To go from the first to
+the second take the first seven characters, and add up the shares of the
+O\*NET occupations that then share a code. The dated releases up to
+2026-03-24 give no occupation codes. The enriched table of 2025-09-15
+has shares by major group, by title, where `facet == "soc_occupation"`,
+and
+[`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
+links the text of a task to its occupations.
+
+**Tasks.** In
+[`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md),
+join on `node_external_id` and not on `node_name`: a few O\*NET tasks
+share the same text.
 
 ## See also
 
@@ -93,14 +114,14 @@ Other analysis:
 ``` r
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-# Join AEI country shares to a small external table of GDP per capita
-country <- aei_geography("2025-09-15")
-overlay <- data.frame(
-  geo_id = c("GBR", "AUS", "USA"),
-  gdp_pc = c(48000, 65000, 80000)
-)
-joined <- aei_link(country, overlay, by = "geo_id")
-head(joined)
+# Occupation codes for the exposure scores, and the robot index
+exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
+robots <- aei_robot_exposure("occupations")
+robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
+# Several O*NET occupations can share a SOC code, so average them first
+robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)
+joined <- aei_link(exposure, robots, by = "occ_code")
+head(joined, 3)
 options(op)
 # }
 ```

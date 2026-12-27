@@ -1,10 +1,8 @@
-# Usage concentration metrics for an Anthropic Economic Index slice
+# How concentrated is usage?
 
-Computes Herfindahl-Hirschman Index (HHI), top-N concentration ratios
-(CR4 by default), and Shannon entropy on a vector of usage shares.
-Useful for asking "how concentrated is Claude usage across tasks /
-occupations / countries?" against the same data the AEI reports for
-percentage shares.
+Computes the Herfindahl-Hirschman Index (HHI), the share of the largest
+N (CR4 by default) and Shannon entropy from a column of shares: how
+concentrated is Claude usage across tasks, occupations or countries?
 
 ## Usage
 
@@ -14,7 +12,8 @@ aei_concentration(
   share_col = NULL,
   group_cols = NULL,
   top_n = 4L,
-  rescale = FALSE
+  rescale = FALSE,
+  exclude = c("not_classified", "none")
 )
 ```
 
@@ -28,8 +27,8 @@ aei_concentration(
 
 - share_col:
 
-  Character. Name of the share column. Defaults to `"value"` (the
-  long-format AEI column name) if present, otherwise `"pct"`.
+  Character. Name of the share column. Defaults to `"value"` if present,
+  otherwise `"pct"`.
 
 - group_cols:
 
@@ -38,47 +37,55 @@ aei_concentration(
 
 - top_n:
 
-  Integer. The N for the CR_n top-share metric. Default 4.
+  Whole number. The n for the CR_n share. Default 4.
 
 - rescale:
 
-  Logical. If `TRUE`, normalise the (positive) shares to percentages
-  summing to 100 before computing HHI and CR_n, so the metrics measure
-  concentration within the rows supplied. Default `FALSE` (use shares as
-  supplied).
+  Logical. If `TRUE`, rescale the shares to sum to 100 (within each
+  group) before computing the HHI and CR_n. Default `FALSE`.
+
+- exclude:
+
+  Character vector of labels to leave out, or `NULL` to keep every row.
 
 ## Value
 
 A `data.frame` with columns `n` (number of non-zero shares), `hhi`,
 `cr_n` (named after `top_n`, e.g. `cr_4`), `entropy_bits`,
-`entropy_max_bits` (= `log2(n)`), and `entropy_normalised`
-(`entropy_bits / entropy_max_bits`, on the unit interval). When
-`group_cols` is supplied, the grouping columns are prepended.
+`entropy_max_bits` (`log2(n)`), and `entropy_normalised`
+(`entropy_bits / entropy_max_bits`, from 0 to 1). When `group_cols` is
+supplied, the grouping columns come first.
 
 ## Details
 
-Three measures are produced for each call:
+Three measures are returned:
 
-- **HHI** = sum of squared shares. Shares are used as supplied:
-  percentages (0 to 100) give an HHI on the 0 to 10,000 scale,
-  proportions (0 to 1) give an HHI on the 0 to 1 scale.
+- **HHI**: the sum of squared shares. Percentages (0 to 100) give an
+  index from 0 to 10,000, proportions (0 to 1) one from 0 to 1.
 
-- **CR_n** = sum of the top-n shares. Defaults to CR4. Same units as the
-  input.
+- **CR_n**: the sum of the n largest shares, in the units supplied.
 
-- **Entropy** = Shannon entropy in bits, computed on the normalised
-  proportions (so it is invariant to the input scale). Maximum entropy
-  at uniform distribution is `log2(n)` where `n` is the number of
-  non-zero shares.
+- **Entropy**: Shannon entropy in bits, from the shares rescaled to sum
+  to one. It is largest, `log2(n)`, when all n shares are equal.
 
-When `x` is a filtered subset whose shares no longer total 100 (or 1),
-the raw HHI and CR_n understate within-subset concentration. Set
-`rescale = TRUE` to normalise shares to percentages summing to 100
-before computing HHI and CR_n; entropy is unaffected.
+**Rows that are not categories.** The usage tables up to 2026-03-24
+count some conversations under `"not_classified"` (filtered for privacy,
+or not classified) and `"none"` (no task applies). In the UK they are 29
+per cent of conversations in the 2025-09-15 release, and counting them
+as two very large tasks makes the HHI twelve times too high. They are
+left out by default, with a message. Rows are left out when a name or
+place column (`cluster_name`, `node_name`, `task_name` or `geo_id`)
+holds one of the `exclude` labels, unless every row does: tables of
+totals carry one label throughout.
 
-Rows with `NA`, zero, or negative shares are dropped before computation.
-If a `group_cols` argument is supplied, the metrics are computed within
-each group.
+**Rows that do not sum to 100.** Once those rows are gone, or when `x`
+is a subset, the shares no longer sum to 100 and the HHI and CR_n
+understate concentration among the rows supplied. Set `rescale = TRUE`
+to rescale them to 100 first; entropy is the same either way. Shares
+that sum to more than 100 usually mean that `x` mixes several variables,
+months, places or hierarchy levels, and give a warning.
+
+Rows with missing, zero or negative shares are dropped.
 
 ## References
 
@@ -102,11 +109,19 @@ Other analysis:
 ## Examples
 
 ``` r
+aei_concentration(data.frame(value = c(40, 30, 20, 10)))
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-uk <- aei_geography("2025-09-15", country = "GBR")
-uk_tasks <- uk[uk$facet == "onet_task" & uk$variable == "onet_task_pct", ]
-aei_concentration(uk_tasks)
+# Did usage become more spread out between the first two releases?
+first <- aei_index("2025-02-10")
+second <- aei_index("2025-03-27")
+rbind(aei_concentration(first), aei_concentration(second))
 options(op)
 # }
+if (FALSE) { # interactive()
+# Across O*NET tasks in the UK, August 2025 (downloads 26 MB)
+uk <- aei_geography("2025-09-15", country = "GBR")
+uk_tasks <- uk[uk$variable == "onet_task_pct", ]
+aei_concentration(uk_tasks, rescale = TRUE)
+}
 ```

@@ -4,8 +4,8 @@ Lower-level fetcher than
 [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md).
 Pass any path returned by
 [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md)
-and get the file back as a parsed data frame (CSV) or list (JSON), or as
-a local path if the file extension is unrecognised.
+and get the file back as a data frame (CSV) or list (JSON), or as a
+local path for any other type of file.
 
 ## Usage
 
@@ -22,8 +22,10 @@ aei_download(release, path, use_cache = TRUE)
 
 - path:
 
-  Character. A relative path within the release directory, for example
-  `"data/aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv"`.
+  Character. A path within the release directory, for example
+  `"data/aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv"`. A path as
+  [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md)
+  returns it, with the release at the front, also works.
 
 - use_cache:
 
@@ -38,15 +40,17 @@ local path of the cached file.
 
 ## Details
 
-CSV files are read with
-`utils::read.csv(stringsAsFactors = FALSE, check.names = FALSE)`, which
-preserves the original column names verbatim (the AEI uses dots and
-double colons in some column names that R would otherwise mangle). JSON
-files are parsed with `jsonlite::fromJSON(simplifyVector = FALSE)` to
-preserve the nested tree structure of the request hierarchies. For other
-extensions (e.g. PDF reports, PNG figures, IPython notebooks) the
-function returns the local cached path so that the caller can do
-whatever they like with the file.
+CSV files are read with their column names as published. Text is kept as
+it stands, including `"NA"`, the two-letter code of Namibia. JSON files
+are parsed with `jsonlite::fromJSON(simplifyVector = FALSE)`, which
+keeps the nested structure of the request hierarchies. For any other
+type of file (such as PDF reports, PNG figures and Jupyter notebooks)
+the function returns the path of the cached copy.
+
+A few files with a `.csv` extension are not plain tables, such as the US
+Bureau of Economic Analysis file in 2025-09-15, which has title and note
+lines. They give an error that names the cached copy, so that it can be
+read another way.
 
 ## See also
 
@@ -65,7 +69,7 @@ Other core data:
 ``` r
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-aei_download("2025-03-27", "task_pct_v2.csv")
+aei_download("2025-03-27", "automation_vs_augmentation_v2.csv")
 options(op)
 # }
 ```

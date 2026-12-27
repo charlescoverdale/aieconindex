@@ -1,7 +1,8 @@
 # Fetch the O\*NET task statements bundled with a release
 
-Returns the table of O\*NET task statements that the Anthropic Economic
-Index uses as its task taxonomy.
+Returns the O\*NET task statements that the first three releases ship:
+one row per occupation and task, with occupation codes, titles and the
+full task text.
 
 ## Usage
 
@@ -13,8 +14,8 @@ aei_tasks(release = "2025-03-27", use_cache = TRUE)
 
 - release:
 
-  A release identifier. See
-  [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md).
+  A release identifier: `"2025-02-10"`, `"2025-03-27"` (the default) or
+  `"2025-09-15"`.
 
 - use_cache:
 
@@ -28,14 +29,20 @@ containing the task statements.
 
 ## Details
 
-The O\*NET task statements file (`onet_task_statements.csv`) is shipped
-alongside the 2025-03-27 release; later releases reference O\*NET
-through the enriched index file rather than redistributing the
-statements separately. The default `release` argument is set to
-`"2025-03-27"` for that reason. For later releases, the same task
-identifiers can be joined back from
-`aei_index(release, variant = "enriched")` where the `cluster_name`
-column carries the O\*NET task identifier when `facet == "onet_task"`.
+`onet_task_statements.csv` is in the 2025-02-10, 2025-03-27 and
+2025-09-15 releases. It holds the same 19,530 occupation-task pairs in
+all three, those of O\*NET 20.1, and 2025-09-15 adds a `soc_major_group`
+column. The 2026-01-15 and 2026-03-24 releases use the same tasks
+without shipping them. Releases from 2026-06-26, and the monthly series,
+use O\*NET 30.2, whose tasks differ and are not in this file: see
+`node_external_id` in
+[`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md).
+
+To link the usage tables up to 2026-03-24 to occupations, match on the
+task text in lower case: usage tables hold `tolower(Task)` in
+`cluster_name` (where `facet == "onet_task"`) or, in the first two
+releases, `task_name`. Several occupations can share a task, so one
+usage row can match several statements.
 
 ## References
 
@@ -63,7 +70,11 @@ Other core data:
 ``` r
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-aei_tasks("2025-03-27")
+statements <- aei_tasks()
+usage <- aei_index("2025-03-27")
+# Occupations whose O*NET tasks include the most common one
+top <- usage$task_name[which.max(usage$pct)]
+statements[tolower(statements$Task) == top, c("O*NET-SOC Code", "Title")]
 options(op)
 # }
 ```

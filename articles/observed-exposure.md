@@ -3,8 +3,9 @@
 There are two ways to ask how exposed a job is to AI. The first asks
 what AI *could* do. Eloundou and co-authors (2023) rated every task in
 the US O\*NET database for whether a large language model, alone or with
-added software, could halve the time it takes. That is theoretical
-exposure, and it says nothing about whether anyone uses AI that way.
+added software, could at least halve the time it takes. That is
+theoretical exposure, and it says nothing about whether anyone uses AI
+that way.
 
 The second asks what people *are* doing with it. The Anthropic Economic
 Index is this kind: it samples real conversations with Claude and
@@ -21,9 +22,10 @@ computed from the data when the page is built.
 
 Each month Anthropic samples a fixed number of conversations every hour.
 For `claude_ai` the unit is a chat or Cowork session active in a given
-hour. A classifier model (Claude Sonnet 4.6, for every month of `v1.0`)
-reads each transcript and assigns it to a task in O\*NET’s hierarchy of
-work activities.
+hour (until September 2026, a day of a session for Cowork). A classifier
+model (Claude Sonnet 4.6, for every month of `v1.0`) reads each
+transcript and assigns it to a task in O\*NET’s hierarchy of work
+activities.
 
 The occupation comes from the task, not from the user. In Anthropic’s
 words, occupations “describe what the person was doing, not who was
@@ -48,7 +50,7 @@ total usage or its growth”. If use of Claude doubled everywhere and
 nothing else changed, every number in the file would stay the same.
 
 The usage index for countries is relative twice over. It is a country’s
-share of conversations divided by its share of the working-age
+share of located conversations divided by its share of the working-age
 population, and the shares are taken among the countries published that
 month. 102 countries were published in June 2024 and 118 in October
 2026. The UK’s index fell from 3.70 to 2.89 over that time. That says
@@ -104,8 +106,9 @@ Massenkoff and McCrory (March 2026) build it in four steps:
     share of working time spent on it.
 
 The score runs from 0 to 1. Across the 756 occupations in the December
-2026 scores, 391 (51.7%) score zero: their tasks did not appear often
-enough to pass the threshold. The most exposed are:
+2026 scores, 391 (51.7%) score zero: none of their tasks was both in
+reach of a language model on those ratings and seen often enough in work
+use to pass the threshold. The most exposed are:
 
 | Occupation                       | SOC code | Observed exposure |
 |:---------------------------------|:---------|------------------:|
@@ -122,8 +125,8 @@ December 2026 scores re-match it through a new crosswalk, which
 returns: of its 19,530 task rows, 16,687 match on exact text, 866 once
 punctuation is removed, 441 on task ID, 427 by text similarity, and
 1,109 not at all. The two vintages correlate at 0.97 across occupations,
-and 90 occupations score higher in December. Pass `vintage = "2026_03"`
-to reproduce the March report.
+and 90 occupations score higher in December, one lower and the rest the
+same. Pass `vintage = "2026_03"` to reproduce the March report.
 
 ## What observed exposure does not measure
 
@@ -147,11 +150,11 @@ measures pick out different jobs:
 
 ![Scatter of 756 occupations, observed exposure to Claude use on the
 horizontal axis from 0 to 0.75 and robot exposure index on the vertical
-axis from 0 to 2.2. Points sit along the two axes: occupations high on
-one score are low on the other. The correlation is -0.40. No occupation
-has observed exposure above 0.3 and a robot index above 1. Computer
-programmers score highest on observed exposure; taxi drivers highest on
-robot exposure.](figures/exposure-robots-chart-1.png)
+axis from 0 to 2.2. Most points sit close to one of the two axes:
+occupations high on one score are low on the other. The correlation is
+-0.40. No occupation has observed exposure above 0.3 and a robot index
+above 1. Computer programmers score highest on observed exposure; taxi
+drivers highest on robot exposure.](figures/exposure-robots-chart-1.png)
 
 **The capability frontier.** The theoretical ratings that gate step 1
 date from early 2023. Tasks that models have learned since then can only

@@ -1,15 +1,16 @@
-# Fetch the request-hierarchy tree for a release
+# Fetch the request hierarchy of the September 2025 release
 
-The Anthropic Economic Index groups Claude requests into a multi-level
-hierarchy of clusters using the Clio privacy-preserving system. From the
-2025-09-15 release onwards each release ships these trees as JSON files.
-This function fetches the relevant tree as a parsed nested list.
+Anthropic groups what people ask Claude for into a hierarchy of
+clusters, using its Clio system. The 2025-09-15 release ships the
+hierarchy as a tree, with a description of each cluster, for Claude.ai
+and for the first-party API. This function fetches one of them as a
+nested list. No other release ships a tree.
 
 ## Usage
 
 ``` r
 aei_clusters(
-  release = "latest",
+  release = "2025-09-15",
   source = c("claude_ai", "1p_api"),
   use_cache = TRUE
 )
@@ -19,8 +20,8 @@ aei_clusters(
 
 - release:
 
-  A release identifier. See
-  [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md).
+  A release identifier. The default, `"2025-09-15"`, is the only release
+  with a tree.
 
 - source:
 
@@ -32,19 +33,28 @@ aei_clusters(
 
 ## Value
 
-The parsed request hierarchy as a nested list.
+The request hierarchy as a nested list.
 
 ## Details
 
-Clusters are produced by the Clio system (Tamkin et al. 2024), which
-summarises requests into facets, then groups them into a tree where each
-level represents a coarser grouping. The JSON returned has one entry per
-top-level cluster, each with `name`, optional `description`, optional
-`count`, and a list of `children` mirroring the same shape. Cluster
-summaries that fail Clio's privacy checks (low cell counts, identifying
-information) are dropped before the tree is published.
+Clio (Tamkin et al. 2024) summarises conversations and then groups them
+at several levels, leaving out clusters that fail its privacy checks.
+The result is a list with one element, `request_hierarchy`, which holds
+the broadest clusters (level 2: 25 for `"claude_ai"`, 31 for
+`"1p_api"`). Each cluster has `level`, `cluster_name`,
+`cluster_description` and `children`, a list of clusters one level down,
+to level 0. The tree has no counts or shares. Those are in the usage
+table, by name: rows of
+[`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md)
+with `facet == "request"`.
 
-Releases before 2025-09-15 do not contain request-hierarchy trees.
+The other releases with request clusters (2026-01-15, 2026-03-24,
+2026-06-26 and the monthly series) give their names, levels and shares
+in the usage table and no tree. In the monthly series they are
+`category_name = "request"` in
+[`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md).
+The clusters were built again for most releases, so names seldom match
+from one to the next.
 
 ## References
 
@@ -68,8 +78,12 @@ Other core data:
 ``` r
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-tree <- aei_clusters("2025-09-15")
-length(tree)
+tree <- aei_clusters()
+top <- tree$request_hierarchy
+length(top)
+# The broadest clusters, and the ones inside the first of them
+head(vapply(top, function(x) x$cluster_name, ""), 3)
+vapply(top[[1]]$children, function(x) x$cluster_name, "")
 options(op)
 # }
 ```

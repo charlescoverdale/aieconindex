@@ -1,11 +1,10 @@
-# Filter the usage table to country or subregion rows
+# Filter a dated release to country or subregion rows
 
-From the 2025-09-15 release onward the Anthropic Economic Index ships
-geographic breakdowns as rows of its main usage table. This function
-fetches that table via
-[`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md)
-and filters it to the requested geographic level, optionally to a single
-country.
+Reads the usage table of a dated release, from 2025-09-15 on, and keeps
+the countries, US states or subregions, for all countries or the ones
+named. For the monthly series published since December 2026, use the
+`geo_id` and `geo_level` arguments of
+[`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md).
 
 ## Usage
 
@@ -25,23 +24,24 @@ aei_geography(
 
   A release identifier. See
   [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md).
-  Defaults to `"latest"`.
+  Defaults to `"latest"`, the newest dated release.
 
 - source:
 
-  Character. Either `"claude_ai"` or `"1p_api"`. The 1P API data ships
-  only `"global"` rows, so country filtering will typically return
-  nothing for that source.
+  Character. Only `"claude_ai"` has geographic data; `"1p_api"` gives an
+  error that says so.
 
 - geography:
 
-  Character. One of `"country"`, `"state_us"`, or `"subregion"`.
+  Character. One of `"country"`, `"state_us"` (US states) or
+  `"subregion"` (the subregions of every country, from 2026-01-15).
 
 - country:
 
-  Optional ISO 3166-1 alpha-3 country code (for example `"GBR"`,
-  `"AUS"`, `"USA"`). If `NULL` (the default), all rows at the requested
-  level are returned.
+  Optional ISO 3166-1 country codes, two or three letters, in either
+  case (`"GBR"` or `"gb"`). With `geography = "subregion"`, the
+  subregions of those countries are returned. `NULL` (the default)
+  returns every row at the requested level.
 
 - use_cache:
 
@@ -51,34 +51,43 @@ aei_geography(
 
 An
 [aei_tbl](https://charlescoverdale.github.io/aieconindex/reference/aei_tbl.md)
-containing the geographic rows of the usage table.
+containing the geographic rows of the usage table. See
+[`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md)
+for the columns.
 
 ## Details
 
-Two geographic schemas exist:
+**What each release holds.** The 2025-09-15 release has countries and US
+states, and is read from its enriched table, which adds the per-capita
+index and usage tiers. The 2026-01-15 and 2026-03-24 releases have
+countries and the subregions of every country, as counts and percentages
+only. The 2026-06-26 release has countries and subregions with the
+metrics of the monthly series, for April and May 2026.
 
-- Releases from 2025-09-15 to 2026-03-24 (long format) carry a
-  `geography` column with values `"country"`, `"state_us"`, and
-  `"global"`, plus a `geo_id` column holding ISO-3 country codes or US
-  state codes.
+**Codes.** `geo_id` is returned as Anthropic published it:
 
-- Releases from 2026-06-26 onwards (monthly format) carry a `geo_level`
-  column with values `"country"`, `"subregion"`, and `"global"`, plus a
-  `geo_id` column holding ISO 3166-1 alpha-3 country codes or ISO 3166-2
-  subregion codes (US states appear as `"US-CA"`, `"US-NY"`, and so on).
+- 2025-09-15: three-letter country codes (`"GBR"`) and two-letter state
+  codes (`"CA"`).
 
-The `geography` argument is mapped onto whichever schema the release
-uses: `"country"` selects country rows in both; `"state_us"` selects
-`state_us` rows in the long schema and US subregion rows (`geo_id`
-starting `"US-"`) in the monthly schema; `"subregion"` selects all
-subregion rows and is only available from 2026-06-26 onwards.
+- 2026-01-15 and 2026-03-24: two-letter country codes (`"GB"`) and ISO
+  3166-2 subregion codes (`"US-CA"`, `"GB-ENG"`).
 
-Releases before 2025-09-15 do not contain geographic data; calling
-`aei_geography()` on them returns an informative error.
+- 2026-06-26: three-letter country codes and ISO 3166-2 subregion codes.
 
-Country rows from different releases are not a consistent panel: the
-plans, products, sample window and suppression rule behind them have
-changed between releases. Run
+The `country` argument takes either form of country code and works in
+every release.
+
+In releases up to 2026-03-24, conversations whose place could not be
+told, or was withheld, are counted under a `geo_id` of
+`"not_classified"`, or one such as `"ZA-not_classified"` within a
+country. They are returned with the rest: leave them out before ranking
+places.
+
+The first-party API has no country data in any release.
+
+Rows from different releases are not a consistent panel: the plans,
+products, sample window and suppression rule behind them have changed.
+Run
 [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)
 on the releases before stacking them.
 
@@ -103,10 +112,14 @@ Other core data:
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(aieconindex.cache_dir = tempdir())
+if (FALSE) { # interactive()
+# Downloads 26 MB
 uk <- aei_geography("2025-09-15", country = "GBR")
-head(uk)
-options(op)
-# }
+uk[uk$variable == "usage_per_capita_index", c("geo_id", "value")]
+
+# The four nations of the UK, February 2026 (downloads 99 MB)
+nations <- aei_geography("2026-03-24", geography = "subregion",
+                         country = "GBR")
+nations[nations$variable == "usage_pct", c("geo_id", "value")]
+}
 ```

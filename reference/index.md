@@ -25,15 +25,15 @@ The versioned monthly series, from April 2024
 Usage tables from the dated releases, February 2025 to June 2026
 
 - [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md)
-  : Fetch the main usage table for an Anthropic Economic Index release
+  : Fetch the main usage table of a dated release
 - [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
-  : Filter the usage table to country or subregion rows
+  : Filter a dated release to country or subregion rows
 - [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
   : Fetch the O\*NET task statements bundled with a release
 - [`aei_clusters()`](https://charlescoverdale.github.io/aieconindex/reference/aei_clusters.md)
-  : Fetch the request-hierarchy tree for a release
+  : Fetch the request hierarchy of the September 2025 release
 - [`aei_compare()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare.md)
-  : Compare two Anthropic Economic Index releases
+  : Compare two dated releases
 
 ## Labour market and robot exposure
 
@@ -63,7 +63,7 @@ Where measurement changes, as dates, dummies and flags
 Summaries and joins to other data
 
 - [`aei_concentration()`](https://charlescoverdale.github.io/aieconindex/reference/aei_concentration.md)
-  : Usage concentration metrics for an Anthropic Economic Index slice
+  : How concentrated is usage?
 - [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
   : Join an Anthropic Economic Index table to your own data
 

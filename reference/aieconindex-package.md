@@ -1,29 +1,36 @@
 # aieconindex: Access the Anthropic Economic Index dataset
 
-Provides clean, tidy access to the Anthropic Economic Index (AEI)
-dataset hosted on Hugging Face. Functions list available releases, read
-the versioned monthly panel
-([`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md))
-with releases pinned and downloads verified, list documented breaks in
-sample and method
-([`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md),
-[`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)),
-fetch the dated releases' raw and enriched usage tables, task
-statements, request hierarchies and country-level breakdowns, and fetch
-the labor market and robot exposure tables. Data is cached locally for
-subsequent calls.
+Reads the Anthropic Economic Index (AEI), published on Hugging Face,
+into data frames. Start with
+[`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md)
+for the monthly series, from April 2024, and
+[`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md)
+for the months where its measurement changed.
+[`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md)
+and
+[`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
+read the dated releases of 2025 and 2026, and
+[`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)
+lists how they differ.
+[`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md)
+and
+[`aei_robot_exposure()`](https://charlescoverdale.github.io/aieconindex/reference/aei_robot_exposure.md)
+read the exposure scores. Files are kept in a local cache.
 
 ## Details
 
 The Anthropic Economic Index is released by Anthropic under Creative
-Commons Attribution 4.0 International (CC-BY-4.0). When using this
-package to retrieve or redistribute that data, attribution to Anthropic
-is required. See
+Commons Attribution 4.0 International (CC BY 4.0), which requires
+attribution to Anthropic when the data are used or passed on. See
 [`aei_cite()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cite.md)
-for citation strings.
+for citation strings. This package is not affiliated with or endorsed by
+Anthropic.
 
-This product uses the Anthropic Economic Index data but is not endorsed
-or certified by Anthropic.
+Task and occupation names come from the O\*NET Database of the U.S.
+Department of Labor, Employment and Training Administration (USDOL/ETA),
+used under the CC BY 4.0 licence. O\*NET is a trademark of USDOL/ETA.
+Anthropic has modified some of this information, and USDOL/ETA has not
+approved, endorsed or tested the modifications.
 
 ## References
 
@@ -38,9 +45,6 @@ Real-World AI Use. arXiv:2412.13678. <https://arxiv.org/abs/2412.13678>
 
 U.S. Department of Labor, Employment and Training Administration. O\*NET
 Database. <https://www.onetonline.org/>
-
-U.S. Bureau of Labor Statistics. Standard Occupational Classification
-(SOC) System.
 
 ## See also
 
