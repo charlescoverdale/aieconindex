@@ -145,7 +145,7 @@
   field  = c("series", "schema", "claude_ai_plans", "claude_ai_products",
              "sample_window", "min_obs_rule", "api_scope",
              "classifier_model", "onet_version", "task_method"),
-  label  = c("Series", "File schema", "Plans sampled", "Products sampled",
+  label  = c("Series", "File layout", "Plans sampled", "Products sampled",
              "Sample window", "Minimum-observation rule", "API traffic scope",
              "Classifier model", "O*NET version", "Task classification"),
   source = c("both", "both", "claude_ai", "claude_ai", "both", "claude_ai",

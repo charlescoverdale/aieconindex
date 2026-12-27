@@ -102,7 +102,8 @@ test_that("the dated releases are flagged against the versioned series", {
   expect_equal(series$status, "differs")
   expect_match(series$note, "not directly comparable")
   expect_match(series$note, "April 2026 and May 2026")
-  expect_equal(out$value_b[out$field == "schema"], "versioned")
+  # The monthly series has the columns of the June 2026 release
+  expect_false("schema" %in% out$field)
   # v1.0 states its classifier; 2026-06-26 does not
   cls <- out[out$field == "classifier_model", , drop = FALSE]
   expect_equal(cls$status, "undocumented")

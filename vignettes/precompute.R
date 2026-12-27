@@ -1,13 +1,16 @@
-# Pre-render the vignette and the pkgdown articles, which read data from
-# Hugging Face.
+# Pre-render the vignette, the pkgdown articles and README.md, which read
+# data from Hugging Face.
 #
 # Run from the package root (it loads the source with pkgload):
 #   Rscript vignettes/precompute.R
 #   Rscript vignettes/precompute.R five-charts.Rmd.orig   # just one
+#   Rscript vignettes/precompute.R README.Rmd
 #
 # This knits each .Rmd.orig into the .Rmd beside it, so neither R CMD check
-# nor the pkgdown build makes a network call. Commit the .Rmd files and
-# their figures/ directories.
+# nor the pkgdown build makes a network call. Commit the .Rmd files, their
+# figures/ directories and README.md. An error in a page stops the script.
+#
+# README.md needs pandoc. Outside RStudio, set RSTUDIO_PANDOC to its folder.
 #
 # The monthly claude_ai file is large (about 400 MB as Parquet). To reuse a
 # cache you already hold, point AEI_PRECOMPUTE_CACHE at it:
@@ -38,4 +41,9 @@ for (orig in orig_files) {
   })
 }
 
-message("Done. Commit the .Rmd files and their figures/ directories.")
+if (length(args) == 0L || "README.Rmd" %in% args) {
+  message("Rendering README.Rmd")
+  rmarkdown::render("README.Rmd", quiet = TRUE)
+}
+
+message("Done. Commit the .Rmd files, their figures/ directories and README.md.")

@@ -150,6 +150,7 @@ aei_concentration <- function(x,
 .aei_drop_unclassified <- function(x, share_col, exclude, rescale = FALSE) {
   if (length(exclude) == 0L || nrow(x) == 0L) return(x)
   drop <- rep(FALSE, nrow(x))
+  labels <- character(0L)
   for (col in intersect(c("cluster_name", "node_name", "task_name", "geo_id"), names(x))) {
     v <- as.character(x[[col]])
     # "task::not_classified" in tables of two facets, "ZA-not_classified"
@@ -157,11 +158,15 @@ aei_concentration <- function(x,
     last <- sub("^.*::", "", v)
     if (col == "geo_id") last <- sub("^[A-Z]{2}-", "", last)
     hit <- !is.na(v) & last %in% exclude
-    if (!all(hit)) drop <- drop | hit
+    if (!all(hit)) {
+      drop <- drop | hit
+      labels <- c(labels, last[hit])
+    }
   }
   if (any(drop)) {
+    labels <- unique(labels)
     cli::cli_inform(c(
-      "Left out {sum(drop)} row{?s} that {?is/are} not {?a category/categories} ({.val {exclude}}), {round(.aei_share_total(x[[share_col]][drop]), 1)} of the total {round(.aei_share_total(x[[share_col]]), 1)}.",
+      "Left out {sum(drop)} row{?s} that {?is/are} not {?a category/categories} ({.val {labels}}), {round(.aei_share_total(x[[share_col]][drop]), 1)} of the total {round(.aei_share_total(x[[share_col]]), 1)}.",
       "i" = if (!isTRUE(rescale)) "Use {.code rescale = TRUE} for concentration among the rows that remain, or {.code exclude = NULL} to keep them."
     ), class = "aei_message_excluded")
   }

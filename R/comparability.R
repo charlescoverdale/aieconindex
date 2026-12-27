@@ -160,6 +160,17 @@ aei_comparability <- function(releases = NULL,
   ))
 }
 
+# What a row of a release's usage table is. The monthly series has the
+# layout of the June 2026 release.
+.aei_layout_name <- function(id) {
+  switch(.aei_release_schema(id),
+    wide = "One row per task",
+    long = "One row per place, facet, variable and cluster",
+    monthly = , versioned = "One row per month, place, category, metric and node",
+    NA_character_
+  )
+}
+
 # Order release ids oldest to newest: dated releases by date, then
 # versioned releases by version number (every version post-dates the
 # dated releases).
@@ -214,7 +225,7 @@ aei_comparability <- function(releases = NULL,
                                     versions = .aei_known_versions) {
   fields <- fields[fields$source %in% c("both", source), , drop = FALSE]
   value_of <- function(id, field) {
-    if (identical(field, "schema")) return(.aei_release_schema(id))
+    if (identical(field, "schema")) return(.aei_layout_name(id))
     if (identical(field, "series")) return(.aei_release_series(id))
     row <- if (.aei_is_versioned(id)) {
       versions[versions$version == id, , drop = FALSE]

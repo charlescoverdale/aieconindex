@@ -1,0 +1,271 @@
+---
+output:
+  github_document:
+    html_preview: false
+    md_extensions: -implicit_figures
+---
+
+<!-- README.md is made from README.Rmd by vignettes/precompute.R. Edit README.Rmd,
+     run the script, then read the result: words about the numbers may need changing too. -->
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(width = 90)
+library(aieconindex)
+```
+
+# aieconindex
+
+<!-- badges: start -->
+[![CRAN status](https://www.r-pkg.org/badges/version/aieconindex)](https://CRAN.R-project.org/package=aieconindex) [![R-CMD-check](https://github.com/charlescoverdale/aieconindex/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/aieconindex/actions/workflows/R-CMD-check.yaml) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/aieconindex)](https://CRAN.R-project.org/package=aieconindex) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/aieconindex)](https://CRAN.R-project.org/package=aieconindex) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: end -->
+
+An R package for the [Anthropic Economic Index](https://www.anthropic.com/economic-index): what people use Claude for, by task, occupation, country and month.
+
+
+## What is the Anthropic Economic Index?
+
+Anthropic samples conversations with Claude, has a model classify each one against the tasks in the US Department of Labor's [O*NET](https://www.onetonline.org/) database, and publishes the shares on [Hugging Face](https://huggingface.co/datasets/Anthropic/EconomicIndex) under a CC BY 4.0 licence. The data also say how people work with Claude (handing a task over, or working through it together), whether the use is for work, and, from the September 2025 release, which country it came from. [Handa et al. (2025)](https://arxiv.org/abs/2503.04761) describe the method and [Tamkin et al. (2024)](https://arxiv.org/abs/2412.13678) the system that keeps conversations private.
+
+The index has come in two forms:
+
+- **The monthly series**, since December 2026. Version `v1.0` covers every month from April 2024, and a new release adds a month about 45 days after it ends.
+- **Dated releases**, six of them from February 2025 to June 2026, each a snapshot of one sample.
+
+Anthropic also publishes scores of how exposed each occupation is to use of Claude, and ratings of how far robots could do its physical tasks.
+
+
+## Why does this package exist?
+
+The files can be downloaded by hand. The hard parts come after that:
+
+- **The layout changed twice** across the dated releases. The package finds the right file in each and reads it.
+- **The measurement changed too.** The plans and products sampled, the sample window, the model that classifies conversations and the edition of O*NET have all changed. The package lists the changes from Anthropic's documentation, as dates and as flags on any comparison.
+- **The files are large and are updated in place.** The main monthly file is 1.9 GB. The package reads the rows asked for, checks each monthly file against its published hash, and can pin a release so that results do not move.
+
+
+## Guides
+
+Full documentation: **[charlescoverdale.github.io/aieconindex](https://charlescoverdale.github.io/aieconindex/)**
+
+| Article | What it covers |
+| :-- | :-- |
+| [Getting started](https://charlescoverdale.github.io/aieconindex/articles/aieconindex.html) | Reading the monthly series and its breaks, the dated releases, and the exposure tables |
+| [The Economic Index in five charts](https://charlescoverdale.github.io/aieconindex/articles/five-charts.html) | Five findings from the monthly series, each starting from the calls that fetch its data |
+| [What observed exposure measures](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html) | What the numbers are and are not: shares not volumes, missing is not zero, and the two sets of exposure scores |
+
+
+## Installation
+
+```r
+install.packages("aieconindex")
+
+# or the development version, which this page describes
+# install.packages("pak")
+pak::pak("charlescoverdale/aieconindex")
+```
+
+The version on CRAN (0.2.2) has none of the monthly functions, and several of its functions for the dated releases do not work or give wrong results: see the [change log](https://charlescoverdale.github.io/aieconindex/news/).
+
+No API key is needed. Installing [arrow](https://arrow.apache.org/docs/r/) as well makes the monthly series quicker to read: about 400 MB to download in place of 1.9 GB.
+
+
+## Quick start
+
+```{r quick}
+library(aieconindex)
+
+# The share of UK conversations that are for work, by month
+uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
+                metric_id = "use_case_work_pct",
+                version = "v1.0", release = "2026-10")
+tail(uk[, c("date_start", "value")], 3)
+```
+
+The message says that Anthropic changed how it samples or locates conversations in some of these months. `aei_breaks()` lists the changes:
+
+```{r breaks}
+aei_breaks("v1.0", source = "claude_ai")[, c("date_start", "type", "label")]
+```
+
+
+## Examples
+
+```{r quiet, include = FALSE}
+knitr::opts_chunk$set(message = FALSE)
+```
+
+### Use by country
+
+The usage index divides a country's share of conversations by its share of the working-age population, among the countries published. Above 1 means more use than its population would suggest.
+
+```{r countries}
+index <- aei_panel("claude_ai", geo_level = "country", category_name = "overall",
+                   metric_id = "usage_per_capita_index", month = "2026-10",
+                   version = "v1.0", release = "2026-10")
+head(index[order(-index$value), c("geo_id", "value")], 5)
+```
+
+### Use by occupation
+
+```{r occupations}
+groups <- aei_panel("claude_ai", geo_id = "GBR", category_name = "soc_occupation",
+                    hierarchy_level = 1, metric_id = "pct", month = "2026-10",
+                    version = "v1.0", release = "2026-10")
+head(groups[order(-groups$value), c("node_name", "value")], 5)
+```
+
+The occupation is that of the task, not of the person asking.
+
+### Two months compared
+
+```{r months}
+change <- aei_compare_months("2026-05", "2026-10", geo_id = "GBR",
+                             category_name = "soc_occupation", hierarchy_level = 1,
+                             metric_id = "pct", version = "v1.0", release = "2026-10")
+head(change[order(-abs(change$delta)), c("node_name", "value_a", "value_b", "delta")], 3)
+```
+
+### A dated release
+
+```{r dated}
+sept <- aei_geography("2025-09-15", country = "GBR")
+tasks <- sept[sept$variable == "onet_task_pct", ]
+tasks <- tasks[!tasks$cluster_name %in% c("none", "not_classified"), ]
+top <- tasks[order(-tasks$value), ][1:3, c("cluster_name", "value")]
+top$cluster_name <- substr(top$cluster_name, 1, 70)
+top
+```
+
+### What changed between releases
+
+```{r comparability}
+aei_comparability(c("2026-03-24", "2026-06-26"))[, c("label", "value_a", "value_b", "status")]
+```
+
+### Exposure of jobs
+
+```{r exposure}
+exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
+head(exposure[order(-exposure$observed_exposure), ], 3)
+```
+
+### How concentrated use is
+
+```{r concentration, message = TRUE}
+feb <- aei_index("2025-02-10")
+mar <- aei_index("2025-03-27")
+rbind(aei_concentration(feb), aei_concentration(mar))
+```
+
+
+## Functions
+
+**Monthly series**
+
+| Function | What it returns |
+| :-- | :-- |
+| `aei_panel()` | The monthly series for Claude chat and Cowork (`"claude_ai"`), Claude Code or the first-party API, for the places, categories, metrics and months asked for |
+| `aei_compare_months()` | Two months side by side, with any change in measurement between them |
+| `aei_breaks()` | The months where measurement changed, with dates for shading a chart |
+| `aei_break_dummies()` | A panel with dummy variables for those months added |
+
+**Dated releases**
+
+| Function | What it returns |
+| :-- | :-- |
+| `aei_releases()`, `aei_files()` | What Anthropic has published, and the files in a release |
+| `aei_index()` | The main usage table of a release |
+| `aei_geography()` | Its rows for countries, US states or subregions |
+| `aei_tasks()` | The O*NET task statements shipped with the first three releases |
+| `aei_clusters()` | The tree of request topics shipped with September 2025 |
+| `aei_compare()` | Two releases side by side |
+| `aei_comparability()` | The documented differences between releases, or between months |
+| `aei_download()` | Any file in a release |
+
+**Exposure scores**
+
+| Function | What it returns |
+| :-- | :-- |
+| `aei_labor_market()` | Observed exposure by occupation, and penetration by task, in the March or December 2026 version |
+| `aei_task_matches()` | The match between O*NET 20.1 and 27.2 tasks behind the December 2026 scores |
+| `aei_robot_exposure()` | The robot exposure index by occupation, or ratings by task |
+
+**Working with the data**
+
+| Function | What it returns |
+| :-- | :-- |
+| `aei_link()` | An index table joined to your own data, with a warning when keys do not match |
+| `aei_concentration()` | Herfindahl-Hirschman index, top-n share and entropy |
+| `aei_cite()` | Citations as text, BibTeX or `bibentry` |
+| `aei_cache_dir()`, `aei_cache_info()`, `aei_cache_clear()` | Where files are kept, what is there, and removing them |
+
+Every table is a data frame that also records the release, file and time it was read, in `attr(x, "aei_query")`.
+
+
+## Releases
+
+| Release | What it added |
+| :-- | :-- |
+| `v1.0` (December 2026 on) | Monthly from April 2024: Claude chat by country and subregion, and Claude Code and the API from April 2026. Every month is classified by Claude Sonnet 4.6 against O*NET 30.2 |
+| `2026-06-26` | April and May 2026, the first monthly data |
+| `2026-03-24` | February 2026, "Learning curves" |
+| `2026-01-15` | November 2025, "Economic primitives": purpose, autonomy, success, time taken and more. Subregions outside the US |
+| `2025-09-15` | August 2025: countries, US states and the first-party API |
+| `2025-03-27` | The 11 days after the launch of Claude 3.7 Sonnet |
+| `2025-02-10` | The first release, with the paper by Handa et al. |
+
+The dated releases are not directly comparable with `v1.0`, or in several ways with each other. Releases published after this version of the package was built are found from the listing on Hugging Face.
+
+
+## Limitations
+
+- The data are shares of sampled conversations. They do not measure how much Claude is used, or whether use is growing.
+- A cell with too few conversations is not published, so a missing row is not a zero.
+- They cover Claude only, not other AI tools.
+
+[What observed exposure measures](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html) goes through these in detail.
+
+
+## Related work
+
+- [Handa et al. (2025)](https://arxiv.org/abs/2503.04761), the paper that introduced the index, and [Tamkin et al. (2024)](https://arxiv.org/abs/2412.13678) on Clio.
+- [Felten, Raj and Seamans (2021)](https://doi.org/10.1002/smj.3286), who measure occupations' exposure from what AI can do.
+- [Acemoglu and Restrepo (2018)](https://doi.org/10.1257/aer.20160696), a model of automation built on tasks.
+- Anthropic's own replication notebooks, in Python, inside the February, March and September 2025 releases.
+
+
+## Related packages
+
+| Package | What it covers |
+| :-- | :-- |
+| [`ons`](https://github.com/charlescoverdale/ons) | UK official statistics, including employment, unemployment and pay |
+| [`fred`](https://github.com/charlescoverdale/fred) | US and other series from the Federal Reserve Bank of St. Louis |
+| [`readoecd`](https://github.com/charlescoverdale/readoecd) | OECD statistics, including productivity, unemployment and education |
+| [`inequality`](https://github.com/charlescoverdale/inequality) | Measures of inequality and poverty |
+| [`evaluatellm`](https://github.com/charlescoverdale/evaluatellm) | Statistical inference for evaluations of language models |
+
+
+## Citation
+
+Cite the release you used, which `aei_cite()` writes out:
+
+```{r cite, comment = ""}
+cat(aei_cite("v1.0 release-2026-10", format = "bibtex", method = FALSE))
+```
+
+`citation("aieconindex")` gives the citation for the package.
+
+
+## Issues
+
+Please report problems or request features at <https://github.com/charlescoverdale/aieconindex/issues>. If Anthropic changes a file and a function stops working, the output of `aei_files()` for that release helps.
+
+
+## Licence and attribution
+
+The package is released under the [MIT licence](LICENSE.md).
+
+The data are published by Anthropic under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), which requires attribution. Task and occupation names come from the O*NET Database of the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the CC BY 4.0 licence. O*NET® is a trademark of USDOL/ETA. Anthropic has modified some of this information, and USDOL/ETA has not approved, endorsed or tested the modifications.
+
+This package is not affiliated with or endorsed by Anthropic.

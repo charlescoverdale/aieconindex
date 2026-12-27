@@ -1,11 +1,12 @@
 # aieconindex: full API reference
 
-> Provides clean, tidy access to the 'Anthropic Economic Index' (AEI) dataset hosted on 'Hugging Face'.
+> Reads the 'Anthropic Economic Index' (AEI), which maps conversations with the 'Claude' language models to the tasks and occupations of 'O*NET', following Handa et al. (2025) and the privacy-preserving system of Tamkin et al. (2024).
 
 - Version: 0.2.2.9000
 - Install: `install.packages("aieconindex")`
 - CRAN: https://CRAN.R-project.org/package=aieconindex
 - GitHub: https://github.com/charlescoverdale/aieconindex
+- Reference site: https://charlescoverdale.github.io/aieconindex/
 
 This file is a self-contained reference for LLM agents: every exported
 function with its signature, arguments, return value, and example.
@@ -100,7 +101,7 @@ Invisible `NULL`.
 **Example**
 
 ```r
-op <- options(aieconindex.cache_dir = tempdir())
+op <- options(aieconindex.cache_dir = file.path(tempdir(), "aieconindex"))
 aei_cache_clear()
 options(op)
 ```
@@ -144,7 +145,7 @@ A list with elements `dir`, `n_files`, `size_bytes`, `size_human`, and `files` (
 **Example**
 
 ```r
-op <- options(aieconindex.cache_dir = tempdir())
+op <- options(aieconindex.cache_dir = file.path(tempdir(), "aieconindex"))
 aei_cache_info()
 options(op)
 ```
@@ -155,7 +156,7 @@ options(op)
 
 **Citation strings for the Anthropic Economic Index**
 
-Returns a citation for either the Anthropic Economic Index project as a whole or a specific release, in the requested format. The Anthropic Economic Index data is released under Creative Commons Attribution 4.0 International (CC-BY-4.0); attribution is required when redistributing the data.
+Returns a citation for the index as a whole, for one dated release or for one release of the monthly series, in the format asked for. The index is published under Creative Commons Attribution 4.0 International (CC BY 4.0), which requires attribution.
 
 **Usage**
 
@@ -171,35 +172,34 @@ aei_cite(
 
 - `release`: A release identifier, or `"all"` (the default) to cite the project rather than a specific release.
 - `format`: One of `"text"`, `"bibtex"`, or `"bibentry"`.
-- `method`: Logical. If `TRUE` (the default), include the methodological source paper (Handa et al. 2025) in the BibTeX or bibentry output. Set to `FALSE` to return the dataset citation only.
+- `method`: Logical. If `TRUE` (the default), add the paper that introduced the index (Handa et al. 2025). Set to `FALSE` to leave it out.
 
 **Returns**
 
-A character vector for `"text"` and `"bibtex"`; a `bibentry` object (possibly with multiple entries) for `"bibentry"`.
+One character string for `"text"` and `"bibtex"`, with a blank line between entries; a `bibentry` object with one or more entries for `"bibentry"`.
 
 **Example**
 
 ```r
-aei_cite()
-aei_cite("2026-03-24", format = "bibtex")
-aei_cite("2025-09-15", format = "bibentry")
-aei_cite(format = "text", method = FALSE)
-aei_cite("v1.0 release-2026-10", format = "bibtex", method = FALSE)
+cat(aei_cite("2025-09-15"))
+cat(aei_cite("2026-03-24", format = "bibtex", method = FALSE))
+aei_cite("2025-02-10", format = "bibentry")
+cat(aei_cite("v1.0 release-2026-10", format = "bibtex", method = FALSE))
 ```
 
 ---
 
 ## `aei_clusters()`
 
-**Fetch the request-hierarchy tree for a release**
+**Fetch the request hierarchy of the September 2025 release**
 
-The Anthropic Economic Index groups Claude requests into a multi-level hierarchy of clusters using the Clio privacy-preserving system. From the 2025-09-15 release onwards each release ships these trees as JSON files. This function fetches the relevant tree as a parsed nested list.
+Anthropic groups what people ask Claude for into a hierarchy of clusters, using its Clio system. The 2025-09-15 release ships the hierarchy as a tree, with a description of each cluster, for Claude.ai and for the first-party API. This function fetches one of them as a nested list. No other release ships a tree.
 
 **Usage**
 
 ```r
 aei_clusters(
-  release = "latest",
+  release = "2025-09-15",
   source = c("claude_ai", "1p_api"),
   use_cache = TRUE
 )
@@ -207,20 +207,24 @@ aei_clusters(
 
 **Arguments**
 
-- `release`: A release identifier. See `aei_files()`.
+- `release`: A release identifier. The default, `"2025-09-15"`, is the only release with a tree.
 - `source`: Character. Either `"claude_ai"` or `"1p_api"`.
 - `use_cache`: Logical. If `TRUE` (the default), use the local cache when present.
 
 **Returns**
 
-The parsed request hierarchy as a nested list.
+The request hierarchy as a nested list.
 
 **Example**
 
 ```r
 op <- options(aieconindex.cache_dir = tempdir())
-tree <- aei_clusters("2025-09-15")
-length(tree)
+tree <- aei_clusters()
+top <- tree$request_hierarchy
+length(top)
+# The broadest clusters, and the ones inside the first of them
+head(vapply(top, function(x) x$cluster_name, ""), 3)
+vapply(top[[1]]$children, function(x) x$cluster_name, "")
 options(op)
 ```
 
@@ -257,11 +261,10 @@ An aei_tbl with one row per flagged field and columns `release_a`, `release_b`, 
 **Example**
 
 ```r
-# Max-plan conversations are in 2026-03-24 but documented as absent
-# from 2026-01-15
-aei_comparability(c("2026-01-15", "2026-03-24"))
+# What changed between two releases
+aei_comparability(c("2026-03-24", "2026-06-26"))
 
-# The breaks in a three-wave country panel
+# The breaks in a panel of three country releases
 aei_comparability(c("2025-09-15", "2026-01-15", "2026-03-24"))
 
 # The dated June 2026 release against the versioned series
@@ -275,9 +278,9 @@ aei_comparability(months = c("2026-05", "2026-10"), version = "v1.0")
 
 ## `aei_compare()`
 
-**Compare two Anthropic Economic Index releases**
+**Compare two dated releases**
 
-Side-by-side diff of the same metric across two releases. Useful for tracking how the share of conversations classified to a given O*NET task or country has shifted between two points in time.
+Matches the same figure in two dated releases and returns both values and the change. To compare months of the monthly series, use `aei_compare_months()`.
 
 **Usage**
 
@@ -288,7 +291,7 @@ aei_compare(
   source = c("claude_ai", "1p_api"),
   variant = c("raw", "enriched"),
   by = NULL,
-  value_col = "value",
+  value_col = NULL,
   use_cache = TRUE
 )
 ```
@@ -297,23 +300,31 @@ aei_compare(
 
 - `release_a, release_b`: Release identifiers. See `aei_files()`. `release_a` is treated as the baseline.
 - `source`: Character. Either `"claude_ai"` or `"1p_api"`.
-- `variant`: Character. Either `"raw"` or `"enriched"`. Ignored for monthly-schema releases (2026-06-26 onwards).
-- `by`: Character vector of join keys, or `NULL` (the default) to choose them automatically from the schema both releases share.
-- `value_col`: Character. Name of the numeric column to compare. Default `"value"`.
+- `variant`: Character. `"raw"` (the default). The enriched table exists for one release only, so there is nothing to compare it with.
+- `by`: Character vector of columns to match on, or `NULL` (the default) to use the ones above. Together they must identify a row in each release.
+- `value_col`: Character. Name of the number column to compare. `NULL` (the default) means `"value"`, or `"pct"` for the first two releases.
 - `use_cache`: Logical. If `TRUE` (the default), use the local cache when present.
 
 **Returns**
 
-An aei_tbl with the join keys plus `value_a`, `value_b`, `delta` (= `value_b - value_a`), and `pct_change`. Any comparability flags are stored in `attr(x, "aei_query")$comparability`.
+An aei_tbl with the matching columns plus `value_a`, `value_b`, `delta` (`value_b - value_a`), and `pct_change`, sorted by the matching columns.
 
 **Example**
 
 ```r
 op <- options(aieconindex.cache_dir = tempdir())
-# Prints a message: the plans sampled and the classifier differ
-diff <- aei_compare("2025-09-15", "2026-03-24")
-head(diff[order(-abs(diff$delta)), ])
+# Which tasks gained most after the launch of Claude 3.7 Sonnet?
+d <- aei_compare("2025-02-10", "2025-03-27")
+d <- d[d$task_name != "none", ]
+head(d[order(-d$delta), c("task_name", "value_a", "value_b")], 3)
 options(op)
+
+if (interactive()) withAutoprint({ # examplesIf
+# Task shares worldwide, August 2025 and February 2026 (downloads 117 MB)
+d <- aei_compare("2025-09-15", "2026-03-24")
+world <- d[d$geo_id == "GLOBAL" & d$variable == "onet_task_pct", ]
+head(world[order(-abs(world$delta)), c("cluster_name", "value_a", "value_b")])
+}) # examplesIf
 ```
 
 ---
@@ -348,8 +359,8 @@ aei_compare_months(
 - `month_a, month_b`: The baseline and comparison months, as `"YYYY-MM"`, `"YYYY-MM-DD"`, or a `Date`.
 - `source`: Character. One of `"claude_ai"` (the default), `"claude_code"`, or `"1p_api"`.
 - `geo_id, geo_level`: Optional character vectors of geography ids (`"GLOBAL"`, ISO 3166-1 alpha-3 such as `"GBR"`, or ISO 3166-2 such as `"US-CA"`) and levels (`"global"`, `"country"`, `"subregion"`) to keep.
-- `category_name`: Optional character vector of categories to keep: `"overall"`, `"onet"`, `"request"`, `"soc_occupation"`.
-- `hierarchy_level`: Optional integer vector of hierarchy levels to keep (0 is the most granular).
+- `category_name`: Optional character vector of categories to keep: `"overall"` (all conversations together), `"onet"` (O*NET tasks and work activities), `"request"` (request topics) or `"soc_occupation"`.
+- `hierarchy_level`: Optional integer vector of hierarchy levels to keep, from 0, the most detailed: 0 to 3 for `"onet"`, 0 to 2 for `"request"`, 0 and 1 for `"soc_occupation"`.
 - `metric_id`: Optional character vector of metrics to keep, for example `"usage_pct"` or `"use_case_work_pct"`.
 - `version`: A version such as `"v1.0"`, or `"latest"` (the default).
 - `release`: A release within the version, as `"2026-10"` or `"release-2026-10"`, or `"latest"` (the default).
@@ -363,21 +374,23 @@ An aei_tbl with the key columns plus `node_name`, `value_a`, `value_b`, `delta`,
 **Example**
 
 ```r
+if (interactive()) withAutoprint({ # examplesIf
 # Work share of conversations by country, May vs October 2026. Prints
 # a message: the sampling of chat and Cowork changed in between.
 d <- aei_compare_months("2026-05", "2026-10", source = "claude_ai",
                         geo_level = "country", category_name = "overall",
                         metric_id = "use_case_work_pct")
 head(d[order(-abs(d$delta)), ])
+}) # examplesIf
 ```
 
 ---
 
 ## `aei_concentration()`
 
-**Usage concentration metrics for an Anthropic Economic Index slice**
+**How concentrated is usage?**
 
-Computes Herfindahl-Hirschman Index (HHI), top-N concentration ratios (CR4 by default), and Shannon entropy on a vector of usage shares. Useful for asking "how concentrated is Claude usage across tasks / occupations / countries?" against the same data the AEI reports for percentage shares.
+Computes the Herfindahl-Hirschman Index (HHI), the share of the largest N (CR4 by default) and Shannon entropy from a column of shares: how concentrated is Claude usage across tasks, occupations or countries?
 
 **Usage**
 
@@ -387,30 +400,42 @@ aei_concentration(
   share_col = NULL,
   group_cols = NULL,
   top_n = 4L,
-  rescale = FALSE
+  rescale = FALSE,
+  exclude = c("not_classified", "none")
 )
 ```
 
 **Arguments**
 
 - `x`: A `data.frame` (or aei_tbl) with a column of shares.
-- `share_col`: Character. Name of the share column. Defaults to `"value"` (the long-format AEI column name) if present, otherwise `"pct"`.
+- `share_col`: Character. Name of the share column. Defaults to `"value"` if present, otherwise `"pct"`.
 - `group_cols`: Optional character vector of grouping columns. If supplied, returns one row of metrics per group.
-- `top_n`: Integer. The N for the CR_n top-share metric. Default 4.
-- `rescale`: Logical. If `TRUE`, normalise the (positive) shares to percentages summing to 100 before computing HHI and CR_n, so the metrics measure concentration within the rows supplied. Default `FALSE` (use shares as supplied).
+- `top_n`: Whole number. The n for the CR_n share. Default 4.
+- `rescale`: Logical. If `TRUE`, rescale the shares to sum to 100 (within each group) before computing the HHI and CR_n. Default `FALSE`.
+- `exclude`: Character vector of labels to leave out, or `NULL` to keep every row.
 
 **Returns**
 
-A `data.frame` with columns `n` (number of non-zero shares), `hhi`, `cr_n` (named after `top_n`, e.g. `cr_4`), `entropy_bits`, `entropy_max_bits` (= `log2(n)`), and `entropy_normalised` (`entropy_bits / entropy_max_bits`, on the unit interval). When `group_cols` is supplied, the grouping columns are prepended.
+A `data.frame` with columns `n` (number of non-zero shares), `hhi`, `cr_n` (named after `top_n`, e.g. `cr_4`), `entropy_bits`, `entropy_max_bits` (`log2(n)`), and `entropy_normalised` (`entropy_bits / entropy_max_bits`, from 0 to 1). When `group_cols` is supplied, the grouping columns come first.
 
 **Example**
 
 ```r
+aei_concentration(data.frame(value = c(40, 30, 20, 10)))
+
 op <- options(aieconindex.cache_dir = tempdir())
-uk <- aei_geography("2025-09-15", country = "GBR")
-uk_tasks <- uk[uk$facet == "onet_task" & uk$variable == "onet_task_pct", ]
-aei_concentration(uk_tasks)
+# Did usage become more spread out between the first two releases?
+first <- aei_index("2025-02-10")
+second <- aei_index("2025-03-27")
+rbind(aei_concentration(first), aei_concentration(second))
 options(op)
+
+if (interactive()) withAutoprint({ # examplesIf
+# Across O*NET tasks in the UK, August 2025 (downloads 26 MB)
+uk <- aei_geography("2025-09-15", country = "GBR")
+uk_tasks <- uk[uk$variable == "onet_task_pct", ]
+aei_concentration(uk_tasks, rescale = TRUE)
+}) # examplesIf
 ```
 
 ---
@@ -419,7 +444,7 @@ options(op)
 
 **Download an arbitrary file from an Anthropic Economic Index release**
 
-Lower-level fetcher than `aei_index()`. Pass any path returned by `aei_files()` and get the file back as a parsed data frame (CSV) or list (JSON), or as a local path if the file extension is unrecognised.
+Lower-level fetcher than `aei_index()`. Pass any path returned by `aei_files()` and get the file back as a data frame (CSV) or list (JSON), or as a local path for any other type of file.
 
 **Usage**
 
@@ -430,7 +455,7 @@ aei_download(release, path, use_cache = TRUE)
 **Arguments**
 
 - `release`: A release identifier. See `aei_files()`.
-- `path`: Character. A relative path within the release directory, for example `"data/aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv"`.
+- `path`: Character. A path within the release directory, for example `"data/aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv"`. A path as `aei_files()` returns it, with the release at the front, also works.
 - `use_cache`: Logical. If `TRUE` (the default), use the local cache when present.
 
 **Returns**
@@ -441,7 +466,7 @@ For CSV files, an aei_tbl. For JSON files, the parsed list. For other extensions
 
 ```r
 op <- options(aieconindex.cache_dir = tempdir())
-aei_download("2025-03-27", "task_pct_v2.csv")
+aei_download("2025-03-27", "automation_vs_augmentation_v2.csv")
 options(op)
 ```
 
@@ -451,7 +476,7 @@ options(op)
 
 **List files in an Anthropic Economic Index release**
 
-Returns the file tree for a single release directory on Hugging Face, descending into subdirectories. Useful for inspecting what raw files are available before calling `aei_download()` or `aei_index()`.
+Returns the file tree for a single release directory on Hugging Face, descending into subdirectories. Pass any `path` it returns to `aei_download()` to read that file.
 
 **Usage**
 
@@ -466,7 +491,7 @@ aei_files(release = "latest", recursive = TRUE)
 
 **Returns**
 
-An aei_tbl with columns `path`, `type`, and `size_bytes`.
+An aei_tbl with columns `path` (starting with the release's own directory), `type` (`"file"` or `"directory"`), and `size_bytes`.
 
 **Example**
 
@@ -480,9 +505,9 @@ options(op)
 
 ## `aei_geography()`
 
-**Filter the usage table to country or subregion rows**
+**Filter a dated release to country or subregion rows**
 
-From the 2025-09-15 release onward the Anthropic Economic Index ships geographic breakdowns as rows of its main usage table. This function fetches that table via `aei_index()` and filters it to the requested geographic level, optionally to a single country.
+Reads the usage table of a dated release, from 2025-09-15 on, and keeps the countries, US states or subregions, for all countries or the ones named. For the monthly series published since December 2026, use the `geo_id` and `geo_level` arguments of `aei_panel()`.
 
 **Usage**
 
@@ -498,32 +523,38 @@ aei_geography(
 
 **Arguments**
 
-- `release`: A release identifier. See `aei_files()`. Defaults to `"latest"`.
-- `source`: Character. Either `"claude_ai"` or `"1p_api"`. The 1P API data ships only `"global"` rows, so country filtering will typically return nothing for that source.
-- `geography`: Character. One of `"country"`, `"state_us"`, or `"subregion"`.
-- `country`: Optional ISO 3166-1 alpha-3 country code (for example `"GBR"`, `"AUS"`, `"USA"`). If `NULL` (the default), all rows at the requested level are returned.
+- `release`: A release identifier. See `aei_files()`. Defaults to `"latest"`, the newest dated release.
+- `source`: Character. Only `"claude_ai"` has geographic data; `"1p_api"` gives an error that says so.
+- `geography`: Character. One of `"country"`, `"state_us"` (US states) or `"subregion"` (the subregions of every country, from 2026-01-15).
+- `country`: Optional ISO 3166-1 country codes, two or three letters, in either case (`"GBR"` or `"gb"`). With `geography = "subregion"`, the subregions of those countries are returned. `NULL` (the default) returns every row at the requested level.
 - `use_cache`: Logical. If `TRUE` (the default), use the local cache when present.
 
 **Returns**
 
-An aei_tbl containing the geographic rows of the usage table.
+An aei_tbl containing the geographic rows of the usage table. See `aei_index()` for the columns.
 
 **Example**
 
 ```r
-op <- options(aieconindex.cache_dir = tempdir())
+if (interactive()) withAutoprint({ # examplesIf
+# Downloads 26 MB
 uk <- aei_geography("2025-09-15", country = "GBR")
-head(uk)
-options(op)
+uk[uk$variable == "usage_per_capita_index", c("geo_id", "value")]
+
+# The four nations of the UK, February 2026 (downloads 99 MB)
+nations <- aei_geography("2026-03-24", geography = "subregion",
+                         country = "GBR")
+nations[nations$variable == "usage_pct", c("geo_id", "value")]
+}) # examplesIf
 ```
 
 ---
 
 ## `aei_index()`
 
-**Fetch the main usage table for an Anthropic Economic Index release**
+**Fetch the main usage table of a dated release**
 
-Convenience wrapper that locates the canonical usage CSV for a release and returns it as a tidy data frame. The shape and exact filename of the canonical table varies across releases (the AEI refactored its directory layout in late 2025); this function papers over that variation by matching against well-known filename patterns.
+Finds the main usage table of a dated release and returns it as a data frame. The table's layout changed twice between February 2025 and June 2026, and the columns are returned as Anthropic published them: this function finds the right file, it does not put releases into one layout. For the monthly series published since December 2026 use `aei_panel()`.
 
 **Usage**
 
@@ -539,8 +570,8 @@ aei_index(
 **Arguments**
 
 - `release`: A release identifier. See `aei_files()` for the list of valid forms.
-- `source`: Character. Either `"claude_ai"` (Claude.ai consumer product traffic) or `"1p_api"` (first-party API traffic). Not all releases include both.
-- `variant`: Character. Either `"raw"` (counts and percentages straight from Anthropic's pipeline) or `"enriched"` (joined to O*NET / SOC metadata, with derived per-capita and tier metrics). Older releases may only ship one variant. Ignored for releases from 2026-06-26 onwards, which ship a single file per source.
+- `source`: Character. Either `"claude_ai"` (Claude.ai consumer product traffic) or `"1p_api"` (first-party API traffic, from 2025-09-15).
+- `variant`: Character. Either `"raw"` (counts and percentages straight from Anthropic's pipeline) or `"enriched"` (2025-09-15, `"claude_ai"` only). Ignored for releases that ship one table per source.
 - `use_cache`: Logical. If `TRUE` (the default), use the local cache when present. If `FALSE`, force a fresh download.
 
 **Returns**
@@ -551,8 +582,15 @@ An aei_tbl containing the usage table.
 
 ```r
 op <- options(aieconindex.cache_dir = tempdir())
-aei_index("2025-09-15", variant = "enriched")
+tasks <- aei_index("2025-03-27")
+head(tasks[order(-tasks$pct), ], 3)
 options(op)
+
+if (interactive()) withAutoprint({ # examplesIf
+# Larger files: 8 to 220 MB
+sept <- aei_index("2025-09-15", variant = "enriched")
+june <- aei_index("2026-06-26", source = "1p_api")
+}) # examplesIf
 ```
 
 ---
@@ -600,7 +638,7 @@ options(op)
 
 **Join an Anthropic Economic Index table to your own data**
 
-Generic merge helper that preserves the aei_tbl class and provenance metadata. Use it to splice the AEI to any external data frame on a shared key column, for example joining country-level AEI shares to working-age employment counts from a national labour-force survey, or joining O*NET task identifiers to a user-supplied occupational crosswalk (SOC to ANZSCO, SOC to ISCO, SOC to SOC2020 UK, etc.).
+Adds the columns of another table to an aei_tbl, matching on one or more shared columns: for example countries to employment counts from a labour force survey, or occupations to a crosswalk between classifications. The result keeps the record of where the index data came from.
 
 **Usage**
 
@@ -618,26 +656,26 @@ aei_link(
 
 - `x`: An aei_tbl returned by any data-fetching function.
 - `y`: A `data.frame` (or `aei_tbl`) to join.
-- `by`: Character vector of column names present in both `x` and `y`. Pass a named vector (e.g. `c(cluster_name = "onet_id")`) to join columns with different names.
+- `by`: Character vector of column names present in both `x` and `y`. Pass a named vector (e.g. `c(node_external_id = "soc")`) to join columns with different names, the one in `x` first.
 - `type`: One of `"left"` (the default; keep all rows of `x`), `"inner"` (keep only matched rows), or `"full"` (keep all rows of both, fill with `NA`).
 - `suffixes`: Character vector of length two giving suffixes to append to overlapping column names.
 
 **Returns**
 
-An aei_tbl with the joined columns. Provenance metadata from `x` is preserved.
+An aei_tbl with the joined columns: the key columns first, then the rest of `x` and the rest of `y`.
 
 **Example**
 
 ```r
 op <- options(aieconindex.cache_dir = tempdir())
-# Join AEI country shares to a small external table of GDP per capita
-country <- aei_geography("2025-09-15")
-overlay <- data.frame(
-  geo_id = c("GBR", "AUS", "USA"),
-  gdp_pc = c(48000, 65000, 80000)
-)
-joined <- aei_link(country, overlay, by = "geo_id")
-head(joined)
+# Occupation codes for the exposure scores, and the robot index
+exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
+robots <- aei_robot_exposure("occupations")
+robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
+# Several O*NET occupations can share a SOC code, so average them first
+robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)
+joined <- aei_link(exposure, robots, by = "occ_code")
+head(joined, 3)
 options(op)
 ```
 
@@ -671,10 +709,10 @@ aei_panel(
 
 - `source`: Character. One of `"claude_ai"` (the default), `"claude_code"`, or `"1p_api"`.
 - `geo_id, geo_level`: Optional character vectors of geography ids (`"GLOBAL"`, ISO 3166-1 alpha-3 such as `"GBR"`, or ISO 3166-2 such as `"US-CA"`) and levels (`"global"`, `"country"`, `"subregion"`) to keep.
-- `category_name`: Optional character vector of categories to keep: `"overall"`, `"onet"`, `"request"`, `"soc_occupation"`.
-- `hierarchy_level`: Optional integer vector of hierarchy levels to keep (0 is the most granular).
+- `category_name`: Optional character vector of categories to keep: `"overall"` (all conversations together), `"onet"` (O*NET tasks and work activities), `"request"` (request topics) or `"soc_occupation"`.
+- `hierarchy_level`: Optional integer vector of hierarchy levels to keep, from 0, the most detailed: 0 to 3 for `"onet"`, 0 to 2 for `"request"`, 0 and 1 for `"soc_occupation"`.
 - `metric_id`: Optional character vector of metrics to keep, for example `"usage_pct"` or `"use_case_work_pct"`.
-- `month`: Optional months to keep, as `"YYYY-MM"`, `"YYYY-MM-DD"` or `Date` values; any day within a month selects that month. Pass a sequence of dates for a range.
+- `month`: Optional months to keep, as `"YYYY-MM"`, `"YYYY-MM-DD"` or `Date` values; any day within a month selects that month. Pass a sequence of dates for a range. Filters match exactly, capitals included. A value that matches nothing gives a warning of class `aei_warning_no_rows`.
 - `version`: A version such as `"v1.0"`, or `"latest"` (the default).
 - `release`: A release within the version, as `"2026-10"` or `"release-2026-10"`, or `"latest"` (the default).
 - `format`: One of `"auto"` (the default), `"parquet"` (requires the 'arrow' package and the newest release), or `"csv"`.
@@ -687,14 +725,12 @@ An aei_tbl with columns `date_start` and `date_end` (`Date`; `date_end` is exclu
 **Example**
 
 ```r
-op <- options(aieconindex.cache_dir = tempdir())
+if (interactive()) withAutoprint({ # examplesIf
 # Share of Claude Code sessions that are for work, by month
 # (downloads about 7 MB with 'arrow' installed, 90 MB without)
 code <- aei_panel("claude_code", category_name = "overall",
                   metric_id = "use_case_work_pct")
 code[, c("date_start", "value")]
-options(op)
-
 
 # The monthly share of UK Claude.ai conversations that are for work
 # (downloads about 400 MB with 'arrow' installed, 1.9 GB without)
@@ -705,6 +741,7 @@ uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
 uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
                 metric_id = "use_case_work_pct",
                 version = "v1.0", release = "2026-10")
+}) # examplesIf
 ```
 
 ---
@@ -727,7 +764,7 @@ aei_releases(live = TRUE)
 
 **Returns**
 
-An aei_tbl with columns `release_id`, `release_date`, `model`, `report_url`, `notes`, and the comparability fields `claude_ai_plans`, `claude_ai_products`, `sample_window`, `min_obs_rule`, `api_scope`, and `classifier_model` (`NA` where the release documentation does not state them). See `aei_comparability()`.
+An aei_tbl with columns `release_id`, `release_date`, `model`, `report_url`, `notes`, and the comparability fields `claude_ai_plans`, `claude_ai_products`, `sample_window`, `min_obs_rule`, `api_scope`, `classifier_model`, `onet_version`, and `task_method` (`NA` where neither the release's documentation nor its report states them). See `aei_comparability()`.
 
 **Example**
 
@@ -808,7 +845,7 @@ options(op)
 
 **Fetch the O*NET task statements bundled with a release**
 
-Returns the table of O*NET task statements that the Anthropic Economic Index uses as its task taxonomy.
+Returns the O*NET task statements that the first three releases ship: one row per occupation and task, with occupation codes, titles and the full task text.
 
 **Usage**
 
@@ -818,7 +855,7 @@ aei_tasks(release = "2025-03-27", use_cache = TRUE)
 
 **Arguments**
 
-- `release`: A release identifier. See `aei_files()`.
+- `release`: A release identifier: `"2025-02-10"`, `"2025-03-27"` (the default) or `"2025-09-15"`.
 - `use_cache`: Logical. If `TRUE` (the default), use the local cache when present.
 
 **Returns**
@@ -829,7 +866,11 @@ An aei_tbl containing the task statements.
 
 ```r
 op <- options(aieconindex.cache_dir = tempdir())
-aei_tasks("2025-03-27")
+statements <- aei_tasks()
+usage <- aei_index("2025-03-27")
+# Occupations whose O*NET tasks include the most common one
+top <- usage$task_name[which.max(usage$pct)]
+statements[tolower(statements$Task) == top, c("O*NET-SOC Code", "Title")]
 options(op)
 ```
 

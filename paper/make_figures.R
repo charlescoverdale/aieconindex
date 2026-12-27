@@ -1,181 +1,214 @@
-# Figure generator for the aieconindex R Journal paper.
+# Figures and numbers for the draft paper.
 #
-# Produces three figures from real Anthropic Economic Index data
-# fetched via the package itself:
+# Run from the package root:
+#   Rscript paper/make_figures.R
 #
-#   fig1.pdf : Augmentation vs automation by interaction type
-#              (release_2025_03_27, automation_vs_augmentation_v2.csv)
-#   fig2.pdf : Top-15 O*NET tasks in the United Kingdom by share of
-#              Claude.ai usage (release_2025_09_15, GBR slice)
-#   fig3.pdf : Cross-country usage per-capita index for selected
-#              countries (release_2025_09_15, country facet)
+# Reads the pinned release v1.0 / release-2026-10 and the September 2025
+# release through the package itself, draws three figures into
+# paper/rj/figures and writes every number the text quotes to
+# paper/rj/numbers.csv and paper/rj/releases.csv, which paper.Rmd reads.
+# The stopifnot() calls are the statements made in words: if one fails,
+# the text needs changing. The files are kept in the package's cache, or in
+# AEI_PRECOMPUTE_CACHE if that is set.
 
 suppressPackageStartupMessages({
   devtools::load_all(".", quiet = TRUE)
   library(ggplot2)
-  library(showtext)
 })
 
-font_add("HelveticaNeue",
-         regular = "/System/Library/Fonts/Helvetica.ttc",
-         bold = "/System/Library/Fonts/Helvetica.ttc",
-         italic = "/System/Library/Fonts/Helvetica.ttc")
-showtext_auto()
-showtext_opts(dpi = 300)
+cache <- Sys.getenv("AEI_PRECOMPUTE_CACHE")
+if (nzchar(cache)) options(aieconindex.cache_dir = cache)
 
-fig_dir <- "paper/figures"
+fig_dir <- "paper/rj/figures"
 if (!dir.exists(fig_dir)) dir.create(fig_dir, recursive = TRUE)
 
-ok_blue   <- "#0072B2"
-ok_orange <- "#E69F00"
-ok_green  <- "#009E73"
-ok_red    <- "#D55E00"
-ok_purple <- "#CC79A7"
-ok_yellow <- "#F0E442"
-ok_sky    <- "#56B4E9"
+blue <- "#0072B2"
+red <- "#D55E00"
+grey <- "grey45"
+fam <- "Helvetica"
 
-fam <- "HelveticaNeue"
-
-theme_wp <- function(base_size = 10) {
-  theme_bw(base_size = base_size, base_family = fam) +
+theme_paper <- function() {
+  theme_minimal(base_size = 9, base_family = fam) +
     theme(
-      plot.title = element_blank(),
-      plot.subtitle = element_blank(),
-      plot.caption = element_blank(),
-      panel.border = element_blank(),
       panel.grid.minor = element_blank(),
-      panel.grid.major.x = element_blank(),
-      panel.grid.major.y = element_line(linewidth = 0.25, colour = "grey85"),
-      axis.line = element_line(linewidth = 0.35, colour = "grey25"),
-      axis.ticks = element_line(linewidth = 0.35, colour = "grey25"),
-      axis.ticks.length = unit(2.5, "pt"),
-      axis.text = element_text(size = base_size, colour = "grey20"),
-      axis.title = element_text(size = base_size, colour = "grey20"),
-      legend.position = "bottom",
-      legend.title = element_blank(),
-      legend.text = element_text(size = base_size - 1, family = fam),
-      legend.key.height = unit(10, "pt"),
-      legend.key.width = unit(22, "pt"),
-      legend.spacing.x = unit(10, "pt"),
-      legend.margin = margin(4, 0, 0, 0),
-      plot.margin = margin(6, 10, 6, 6)
+      panel.grid.major = element_line(linewidth = 0.25, colour = "grey88"),
+      axis.text = element_text(colour = "grey20"),
+      axis.title = element_text(colour = "grey20"),
+      plot.margin = margin(6, 6, 6, 6)
     )
 }
-
-# Use a stable cache directory inside the paper build so that
-# regeneration is deterministic.
-options(aieconindex.cache_dir = file.path(getwd(), "paper", ".aei_cache"))
-
-# -----------------------------------------------------------------------------
-# Figure 1: Augmentation vs automation by interaction type
-# -----------------------------------------------------------------------------
-
-f1 <- aei_download("2025-03-27", "automation_vs_augmentation_v2.csv")
-# Six interaction types collapse to two families per Handa et al. (2025):
-# automation = directive + feedback loop; augmentation = task iteration +
-# learning + validation. The "none" row reflects unclassifiable.
-f1$family <- ifelse(
-  f1$interaction_type %in% c("directive", "feedback loop"), "Automation",
-  ifelse(f1$interaction_type %in% c("task iteration", "learning", "validation"),
-         "Augmentation", "Other")
-)
-# Order interaction types for readability.
-f1$interaction_type <- factor(
-  f1$interaction_type,
-  levels = c("directive", "feedback loop",
-             "task iteration", "learning", "validation",
-             "none")
-)
-
-p1 <- ggplot(f1, aes(x = interaction_type, y = pct, fill = family)) +
-  geom_col(width = 0.7) +
-  geom_text(aes(label = sprintf("%.1f", pct)),
-            family = fam, size = 3.0, vjust = -0.5, colour = "grey20") +
-  scale_fill_manual(values = c("Automation" = ok_red,
-                               "Augmentation" = ok_blue,
-                               "Other" = "grey70")) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
-  labs(x = NULL, y = "Share of conversations (per cent)") +
-  theme_wp(base_size = 10) +
-  theme(axis.text.x = element_text(angle = 0))
-
-ggsave(file.path(fig_dir, "fig1.pdf"),
-       p1, width = 5.5, height = 3.2, device = cairo_pdf)
-
-cat("fig1.pdf written\n")
-
-# -----------------------------------------------------------------------------
-# Figure 2: Top 15 O*NET tasks in the UK by share of Claude.ai usage
-# -----------------------------------------------------------------------------
-
-uk <- aei_geography("2025-09-15", country = "GBR")
-uk_tasks <- uk[uk$facet == "onet_task" &
-                 uk$variable == "onet_task_pct" &
-                 !is.na(uk$value) &
-                 !uk$cluster_name %in% c("not_classified", "none"), ]
-uk_tasks <- uk_tasks[order(-uk_tasks$value), ][seq_len(min(15L, nrow(uk_tasks))), ]
-# Trim long task labels to keep the chart readable.
-trim_label <- function(x, n = 60) {
-  ifelse(nchar(x) > n, paste0(substr(x, 1, n - 1), "..."), x)
+save_fig <- function(plot, name, height) {
+  ggsave(file.path(fig_dir, name), plot, width = 5.5, height = height,
+         device = cairo_pdf)
+  cat(name, "written\n")
 }
-uk_tasks$cluster_short <- trim_label(uk_tasks$cluster_name, 65)
-uk_tasks$cluster_short <- factor(uk_tasks$cluster_short,
-                                 levels = rev(uk_tasks$cluster_short))
 
-p2 <- ggplot(uk_tasks, aes(x = value, y = cluster_short)) +
-  geom_col(fill = ok_blue, width = 0.7) +
-  geom_text(aes(label = sprintf("%.2f%%", value)),
-            family = fam, size = 2.7, hjust = -0.15, colour = "grey20") +
-  scale_x_continuous(expand = expansion(mult = c(0, 0.18))) +
-  labs(x = "Share of UK Claude.ai usage (per cent)", y = NULL) +
-  theme_wp(base_size = 9) +
-  theme(panel.grid.major.y = element_blank(),
-        panel.grid.major.x = element_line(linewidth = 0.25, colour = "grey85"))
+numbers <- c()
+keep <- function(...) numbers <<- c(numbers, c(...))
+one <- function(x, d = 1) formatC(x, format = "f", digits = d, big.mark = ",")
 
-ggsave(file.path(fig_dir, "fig2.pdf"),
-       p2, width = 5.5, height = 3.4, device = cairo_pdf)
-
-cat("fig2.pdf written\n")
-
-# -----------------------------------------------------------------------------
-# Figure 3: Cross-country usage per-capita index, selected economies
-# -----------------------------------------------------------------------------
-
-enriched <- aei_index("2025-09-15", source = "claude_ai", variant = "enriched")
-country_idx <- enriched[enriched$geography == "country" &
-                          enriched$variable == "usage_per_capita_index" &
-                          enriched$cluster_name == "not_classified", ]
-# `usage_per_capita_index` rows of the not_classified cluster carry the
-# country-level overall figure (1.0 = proportional to working-age
-# population share, >1 = over-representation). Pick a tractable set of
-# OECD economies to plot.
-sel <- c("ISR", "SGP", "AUS", "CAN", "GBR", "USA",
-         "NZL", "IRL", "NLD", "DEU", "FRA",
-         "ESP", "ITA", "JPN", "KOR")
-country_idx <- country_idx[country_idx$geo_id %in% sel, ]
-# Some countries appear with multiple `level` rows (overall vs sub-facets);
-# the country-level overall is level == 0.
-if ("level" %in% names(country_idx)) {
-  country_idx <- country_idx[country_idx$level == 0, ]
+panel <- function(...) {
+  suppressMessages(aei_panel("claude_ai", ..., version = "v1.0",
+                             release = "2026-10"))
 }
-country_idx <- country_idx[order(-country_idx$value), ]
-country_idx$geo_id <- factor(country_idx$geo_id, levels = rev(country_idx$geo_id))
 
-p3 <- ggplot(country_idx, aes(x = value, y = geo_id)) +
-  geom_vline(xintercept = 1, linewidth = 0.4, colour = "grey60", linetype = "dashed") +
-  geom_col(fill = ok_blue, width = 0.7) +
-  geom_text(aes(label = sprintf("%.2f", value)),
-            family = fam, size = 2.7, hjust = -0.2, colour = "grey20") +
-  scale_x_continuous(expand = expansion(mult = c(0, 0.15))) +
-  labs(x = "Usage per working-age capita, index (1 = proportional)",
-       y = NULL) +
-  theme_wp(base_size = 10) +
-  theme(panel.grid.major.y = element_blank(),
-        panel.grid.major.x = element_line(linewidth = 0.25, colour = "grey85"))
+# Figure 1: conversations that hand the task over, by month --------------
 
-ggsave(file.path(fig_dir, "fig3.pdf"),
-       p3, width = 5.5, height = 3.0, device = cairo_pdf)
+auto <- panel(geo_id = c("GLOBAL", "GBR", "USA"), category_name = "overall",
+              metric_id = "collaboration_bucket_automation_pct")
+place <- c(GLOBAL = "World", GBR = "UK", USA = "US")
+auto$place <- factor(place[auto$geo_id], levels = place)
+bands <- aei_breaks("v1.0", source = "claude_ai")
+bands <- bands[bands$type == "break", ]
+last <- auto[auto$date_start == max(auto$date_start), ]
+nudge <- c(World = 0, UK = -0.7, US = 0.7)
 
-cat("fig3.pdf written\n")
+fig1 <- ggplot(auto, aes(date_start, value, colour = place)) +
+  geom_rect(data = bands, inherit.aes = FALSE, fill = "grey92",
+            aes(xmin = date_start - 15, xmax = date_start + 15,
+                ymin = -Inf, ymax = Inf)) +
+  geom_line(linewidth = 0.6) +
+  geom_text(data = last, aes(label = paste0(place, " ", one(value)),
+                             y = value + nudge[as.character(place)]),
+            hjust = 0, nudge_x = 22, size = 2.8, family = fam) +
+  scale_colour_manual(values = c(World = grey, UK = blue, US = red),
+                      guide = "none") +
+  scale_x_date(breaks = as.Date(c("2024-07-01", "2025-01-01", "2025-07-01",
+                                  "2026-01-01", "2026-07-01")),
+               labels = c("Jul 2024", "Jan 2025", "Jul 2025", "Jan 2026", "Jul 2026"),
+               expand = expansion(mult = c(0.02, 0.14))) +
+  labs(x = NULL, y = "Per cent of conversations") +
+  theme_paper()
+save_fig(fig1, "fig1.pdf", 2.9)
 
-cat("\n--- done ---\n")
+at <- function(geo, month) {
+  auto$value[auto$geo_id == geo & format(auto$date_start, "%Y-%m") == month]
+}
+stopifnot(all(last$value > 50), at("GBR", "2024-04") < 45, at("USA", "2024-04") < 45)
+keep(uk_first = one(at("GBR", "2024-04")), uk_last = one(at("GBR", "2026-10")),
+     us_first = one(at("USA", "2024-04")), us_last = one(at("USA", "2026-10")),
+     us_mar = one(at("USA", "2026-03")), us_apr = one(at("USA", "2026-04")))
+
+# Figure 2: usage index in the members of the OECD, October 2026 ---------
+
+oecd <- c(AUS = "Australia", AUT = "Austria", BEL = "Belgium", CAN = "Canada",
+          CHL = "Chile", COL = "Colombia", CRI = "Costa Rica", CZE = "Czechia",
+          DNK = "Denmark", EST = "Estonia", FIN = "Finland", FRA = "France",
+          DEU = "Germany", GRC = "Greece", HUN = "Hungary", ISL = "Iceland",
+          IRL = "Ireland", ISR = "Israel", ITA = "Italy", JPN = "Japan",
+          KOR = "Korea", LVA = "Latvia", LTU = "Lithuania", LUX = "Luxembourg",
+          MEX = "Mexico", NLD = "Netherlands", NZL = "New Zealand",
+          NOR = "Norway", POL = "Poland", PRT = "Portugal", SVK = "Slovakia",
+          SVN = "Slovenia", ESP = "Spain", SWE = "Sweden", CHE = "Switzerland",
+          TUR = "Türkiye", GBR = "United Kingdom", USA = "United States")
+index <- panel(geo_level = "country", category_name = "overall",
+               metric_id = "usage_per_capita_index",
+               month = c("2025-08", "2026-10"))
+now <- index[format(index$date_start, "%Y-%m") == "2026-10", ]
+members <- now[now$geo_id %in% names(oecd), ]
+stopifnot(length(oecd) == 38, nrow(members) == 38)
+members <- members[order(members$value), ]
+members$name <- factor(oecd[members$geo_id], levels = oecd[members$geo_id])
+
+fig2 <- ggplot(members, aes(value, name)) +
+  geom_vline(xintercept = 1, linewidth = 0.4, colour = grey, linetype = "dashed") +
+  geom_segment(aes(x = 0, xend = value, yend = name), linewidth = 0.35,
+               colour = "grey75") +
+  geom_point(aes(colour = geo_id == "GBR"), size = 1.6) +
+  geom_label(aes(label = one(value, 2)), hjust = 0, nudge_x = 0.06, size = 2.3,
+             family = fam, colour = "grey20", fill = "white", border.colour = NA,
+             label.padding = unit(1, "pt")) +
+  scale_colour_manual(values = c(`FALSE` = blue, `TRUE` = red), guide = "none") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.1))) +
+  labs(x = "Usage index (1 = in proportion to working-age population)", y = NULL) +
+  theme_paper() +
+  theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(size = 7))
+save_fig(fig2, "fig2.pdf", 5.2)
+
+rank_of <- function(geo) sum(members$value > members$value[members$geo_id == geo]) + 1L
+top3 <- rev(as.character(members$name))[1:3]
+keep(n_countries = nrow(now), top1 = top3[1], top2 = top3[2], top3 = top3[3],
+     top1_value = one(max(members$value), 2),
+     bottom = as.character(members$name)[1],
+     bottom_value = one(min(members$value), 2),
+     uk_rank = rank_of("GBR"),
+     uk_index = one(members$value[members$geo_id == "GBR"], 2),
+     n_below = sum(members$value < 1))
+
+# Figure 3: the same month in two series ---------------------------------
+
+sept <- suppressMessages(aei_geography("2025-09-15"))
+old <- sept[sept$variable == "usage_per_capita_index" &
+              sept$geography == "country", c("geo_id", "value")]
+new <- index[format(index$date_start, "%Y-%m") == "2025-08", c("geo_id", "value")]
+both <- merge(as.data.frame(old), as.data.frame(new), by = "geo_id",
+              suffixes = c("_old", "_new"))
+stopifnot(!anyDuplicated(both$geo_id))
+shown <- c(ISR = "Israel", SGP = "Singapore", AUS = "Australia",
+           USA = "United States", GBR = "United Kingdom", KOR = "Korea",
+           FRA = "France")
+marked <- both[both$geo_id %in% names(shown), ]
+marked$name <- shown[marked$geo_id]
+marked$below <- marked$geo_id == "SGP"  # its label would hit Australia's
+high <- both[both$value_old >= 1, ]
+ratio <- high$value_new / high$value_old
+
+fig3 <- ggplot(both, aes(value_old, value_new)) +
+  geom_abline(slope = 1, intercept = 0, linewidth = 0.4, colour = grey,
+              linetype = "dashed") +
+  geom_point(colour = blue, alpha = 0.45, size = 1.3) +
+  geom_point(data = marked, colour = red, size = 1.6) +
+  geom_text(data = marked[!marked$below, ], aes(label = name), hjust = 1,
+            nudge_x = -0.12, size = 2.6, family = fam, colour = "grey20") +
+  geom_text(data = marked[marked$below, ], aes(label = name), hjust = 0,
+            nudge_x = 0.12, size = 2.6, family = fam, colour = "grey20") +
+  labs(x = "Dated release 2025-09-15 (one week from 4 August 2025)",
+       y = "Monthly series v1.0 (August 2025)") +
+  theme_paper()
+save_fig(fig3, "fig3.pdf", 3.4)
+
+val <- function(geo, col) both[both$geo_id == geo, col]
+stopifnot(mean(ratio > 1) > 0.5)
+keep(n_both = nrow(both),
+     r_both = one(cor(both$value_old, both$value_new), 2),
+     uk_old = one(val("GBR", "value_old"), 2), uk_new = one(val("GBR", "value_new"), 2),
+     n_high = nrow(high), n_high_up = sum(ratio > 1),
+     ratio_median = one(100 * (stats::median(ratio) - 1), 0))
+
+# Other numbers in the text -----------------------------------------------
+
+uk <- suppressMessages(aei_geography("2025-09-15", country = "GBR"))
+tasks <- uk[uk$variable == "onet_task_pct", ]
+hhi <- suppressMessages(aei_concentration(tasks))
+all_rows <- aei_concentration(tasks, exclude = NULL)
+named <- tasks[!tasks$cluster_name %in% c("not_classified", "none"), ]
+keep(uk_rows = one(nrow(uk), 0), uk_tasks = nrow(named),
+     uk_unclassified = one(sum(tasks$value[tasks$cluster_name %in%
+                                             c("not_classified", "none")])),
+     hhi = one(hhi$hhi, 0), hhi_all = one(all_rows$hhi, 0))
+
+exposure <- suppressMessages(aei_labor_market("job_exposure", vintage = "2026_12"))
+keep(n_occ = nrow(exposure),
+     zero_pct = one(100 * mean(exposure$observed_exposure == 0), 0))
+
+changes <- aei_comparability(c("2025-02-10", "2025-03-27", "2025-09-15",
+                               "2026-01-15", "2026-03-24", "2026-06-26"))
+pairs <- unique(paste(changes$release_a, changes$release_b))
+stopifnot(length(pairs) == 5)
+
+write.csv(data.frame(name = names(numbers), value = unname(numbers)),
+          "paper/rj/numbers.csv", row.names = FALSE)
+
+rel <- as.data.frame(aei_releases(live = FALSE))
+rel <- rel[order(rel$release_date), ]
+undoc <- function(x) ifelse(is.na(x), "not stated", x)
+write.csv(data.frame(
+  Release = gsub("_", "-", sub("^release_", "", rel$release_id)),
+  Window = rel$sample_window,
+  Classifier = undoc(rel$classifier_model),
+  ONET = undoc(rel$onet_version)
+), "paper/rj/releases.csv", row.names = FALSE)
+
+cat("numbers.csv and releases.csv written\n")
+print(utils::read.csv("paper/rj/numbers.csv"))
+print(utils::read.csv("paper/rj/releases.csv"))

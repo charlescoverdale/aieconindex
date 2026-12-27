@@ -1,18 +1,17 @@
 cff-version: 1.2.0
 message: "If you use this package, please cite both it and the underlying Anthropic Economic Index dataset."
-title: "aieconindex: Access the Anthropic Economic Index Dataset"
+title: "aieconindex: Access the 'Anthropic Economic Index' Dataset"
 abstract: >
-  An R package providing tidy access to the Anthropic Economic Index
-  (AEI) dataset hosted on Hugging Face. The AEI maps usage of the
-  Claude family of large language models to occupations and tasks
-  using the O*NET taxonomy and the Standard Occupational Classification
-  system.
+  An R package that reads the Anthropic Economic Index from Hugging Face.
+  The index classifies conversations with Claude by task, occupation,
+  country and month.
 authors:
   - family-names: "Coverdale"
     given-names: "Charles"
     email: "charlesfcoverdale@gmail.com"
-version: "0.2.0"
-date-released: "2026-08-02"
+    orcid: "https://orcid.org/0009-0005-0405-6153"
+version: "0.2.2"
+date-released: "2026-12-18"
 license: MIT
 repository-code: "https://github.com/charlescoverdale/aieconindex"
 references:
@@ -22,4 +21,4 @@ references:
       - name: "Anthropic"
     year: 2025
     url: "https://huggingface.co/datasets/Anthropic/EconomicIndex"
-    notes: "Dataset released under CC-BY-4.0."
+    notes: "Released under CC BY 4.0."

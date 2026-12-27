@@ -13,7 +13,7 @@ vignette_setup("start", fig.height = 4.2, dpi = 150)
 library(ggplot2)
 ```
 
-The [Anthropic Economic Index](https://www.anthropic.com/economic-index) measures what people use Claude for: which tasks and occupations, for work or not, in which countries, and how much of the work they hand over. Anthropic publishes the data on [Hugging Face](https://huggingface.co/datasets/Anthropic/EconomicIndex). aieconindex reads it into R as tidy data frames, caches every download, verifies each file against the checksums Anthropic publishes, and keeps track of where the data's measurement changes.
+The [Anthropic Economic Index](https://www.anthropic.com/economic-index) measures what people use Claude for: which tasks and occupations, for work or not, in which countries, and how much of the work they hand over. Anthropic publishes the data on [Hugging Face](https://huggingface.co/datasets/Anthropic/EconomicIndex). aieconindex reads it into R as data frames, keeps every download, checks the files of the monthly series against their published checksums, and keeps track of where the measurement changes.
 
 This vignette covers the first steps. The [showcase](https://charlescoverdale.github.io/aieconindex/articles/five-charts.html) shows what the data can say, and [What observed exposure measures](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html) explains what the numbers are and are not.
 
@@ -23,8 +23,8 @@ This vignette covers the first steps. The [showcase](https://charlescoverdale.gi
 install.packages("aieconindex")
 
 # Or the development version from GitHub
-# install.packages("remotes")
-remotes::install_github("charlescoverdale/aieconindex")
+# install.packages("pak")
+pak::pak("charlescoverdale/aieconindex")
 ```
 
 ```{r library}
@@ -59,10 +59,16 @@ uk_last <- last$value[last$geo_id == "GBR"]
 us_last <- last$value[last$geo_id == "USA"]
 peak <- work[which.max(work$value), ]
 low <- work[which.min(work$value), ]
-yr24 <- work[format(work$date_start, "%Y") == "2024", ]
+late24 <- work[work$date_start >= as.Date("2024-09-01") & work$date_start <= as.Date("2024-12-01"), ]
+since <- work[work$date_start >= as.Date("2024-10-01"), ]
+uk_above <- mean(since$value[since$geo_id == "GBR"] > since$value[since$geo_id == "USA"])
+# The title says less than in late 2024, the subtitle that the UK is
+# above the US in most months since
+stopifnot(all(late24$value[late24$geo_id == "GBR"] > uk_last),
+          all(late24$value[late24$geo_id == "USA"] > us_last), uk_above > 0.75)
 ```
 
-```{r panel-chart, echo = FALSE, fig.alt = paste0("Line chart of the share of Claude conversations that are for work, UK and US, April 2024 to October 2026. Both rise to the mid 50s in the second half of 2024, peaking at ", pct1(peak$value), ", and drift down from 2025. The UK ends at ", pct1(uk_last), " and the US at ", pct1(us_last), ". Grey bands mark the three months in 2026 where Anthropic changed how the data are sampled.")}
+```{r panel-chart, echo = FALSE, fig.alt = paste0("Line chart of the share of Claude conversations that are for work, UK and US, April 2024 to October 2026. Both rise from the low 40s in April 2024 to above 50% by June, peaking at ", pct1(peak$value), " that summer, and are lower by the end. The UK ends at ", pct1(uk_last), " and the US at ", pct1(us_last), ". Grey bands mark the three months in 2026 where Anthropic changed how the data are sampled.")}
 lab <- last
 lab$label <- ifelse(lab$geo_id == "GBR", paste("UK", pct1(lab$value)),
                     paste("US", pct1(lab$value)))
@@ -75,16 +81,16 @@ ggplot(work, aes(mid_month(date_start), value, colour = geo_id)) +
   scale_x_date(breaks = as.Date(c("2024-07-01", "2025-01-01", "2025-07-01", "2026-01-01", "2026-07-01")),
                date_labels = "%b %Y", expand = expansion(mult = c(0.01, 0.13))) +
   scale_y_continuous(labels = function(x) paste0(x, "%")) +
-  labs(title = "Less of Claude's use is for work than in 2024",
+  labs(title = "A smaller share of Claude's use is for work than in late 2024",
        subtitle = wrap("Share of sampled Claude chat and Cowork conversations classified as work, by month. The UK has been above the US in most months since late 2024. Grey bands mark months where Anthropic changed the sampling."),
        x = NULL, y = NULL,
        caption = "Source: Anthropic Economic Index v1.0, release-2026-10, via aei_panel() and aei_breaks().") +
   theme_aei()
 ```
 
-The `claude_ai` file is 1.9 GB as CSV. With the `arrow` package installed, `aei_panel()` reads the Parquet copy that Hugging Face makes of the newest release, about 400 MB, without loading it all into memory. Without `arrow` it reads the CSV in chunks. Both give the same table, and both are cached, so the second call takes under a second.
+The `claude_ai` file is 1.9 GB as CSV. With the `arrow` package installed, `aei_panel()` reads the Parquet copy that Hugging Face makes of the newest release, about 400 MB, without loading it all into memory. Without `arrow` it reads the CSV in chunks. Both give the same table, and both are kept, so later calls need no download.
 
-Every file is checked before it is used: a CSV against the SHA-256 in the release's `manifest.json`, and Parquet files against the SHA-256 Hugging Face records and the row count in the manifest.
+Every file of the monthly series is checked before it is used: a CSV against the SHA-256 in the release's `manifest.json`, and Parquet files against the SHA-256 Hugging Face records and the row count in the manifest.
 
 ### Pinning a release
 
@@ -96,7 +102,7 @@ attr(work, "aei_query")[c("version", "data_release", "data_through", "revision")
 
 ### Breaks in measurement
 
-Months within a version are not all measured the same way. Anthropic documents a new `claude_ai` sampling method in April 2026, long sessions added in September 2026, and chat and Cowork sampled together from October 2026. `aei_breaks()` returns these as dates, ready for shading a chart as above:
+Months within a version are not all measured the same way. For `claude_ai`, Anthropic documents a new sampling method in April 2026, long sessions added in September 2026, and chat and Cowork sampled together from October 2026. `aei_breaks()` returns these as dates, ready for shading a chart as above:
 
 ```{r breaks}
 aei_breaks("v1.0", source = "claude_ai")[, c("date_start", "type", "label")]
@@ -126,13 +132,25 @@ names(attr(work, "aei_query"))
 
 ## Dated releases
 
-The dated releases from 2025-02-10 to 2026-06-26 remain available. `aei_index()` reads the main usage table of one, smoothing over the changes in file layout between releases, and `aei_geography()` slices it by country or US state. `aei_files()` lists a release's files and `aei_download()` fetches any one of them:
+The dated releases from 2025-02-10 to 2026-06-26 remain available. `aei_index()` finds and reads the main usage table of one. Its columns depend on the release, as Anthropic changed the layout twice:
 
 ```{r dated}
-aei_files("2025-03-27", recursive = FALSE)[, c("path", "size_bytes")]
+shares <- aei_index("2025-03-27")
+nrow(shares)
+names(shares)
+names(aei_index("2026-03-24"))
 ```
 
-The dated releases and the monthly series are separate series. Anthropic says the dated data are not directly comparable with `v1.0`, and between dated releases the plans sampled, the classifier and the sample window all changed. `aei_comparability()` flags the differences and `aei_compare()` reports them when it compares two releases.
+`aei_geography()` keeps the rows for countries, US states or subregions, and takes two- or three-letter country codes whichever the release uses:
+
+```{r geography}
+mar <- aei_geography("2026-03-24", country = c("GBR", "USA"))
+mar[mar$variable == "usage_pct", c("geo_id", "value")]
+```
+
+Tables up to 2026-03-24 also count conversations under `"not_classified"` and `"none"`. Leave those rows out before ranking or adding up tasks; `aei_concentration()` does so by default. `aei_files()` lists a release's files and `aei_download()` fetches any one of them.
+
+The dated releases and the monthly series are separate series. Anthropic says the dated data are not directly comparable with `v1.0`, and between dated releases the plans sampled, the classifier, the sample window and the edition of O*NET all changed. `aei_comparability()` flags the differences and `aei_compare()` reports them when it compares two releases.
 
 ## Labour market exposure and robots
 
@@ -154,7 +172,7 @@ Downloads are cached under `tools::R_user_dir("aieconindex", "cache")`. Set `opt
 The data are released under CC BY 4.0. Cite the release you used:
 
 ```{r cite}
-aei_cite("v1.0 release-2026-10", format = "bibtex")
+cat(aei_cite("v1.0 release-2026-10", format = "bibtex"))
 ```
 
 aieconindex is not affiliated with or endorsed by Anthropic.
