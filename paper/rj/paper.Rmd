@@ -38,7 +38,7 @@ The motivating problem is friction. Anthropic publishes the AEI as a versioned s
 
 The AEI is the empirical instrument introduced by @handa2025economic to measure AI usage in real economic tasks. Its design choices matter for any user of the package.
 
-**Task taxonomy.** Each Claude conversation is classified against the O*NET task statements [@onet], which are the same task descriptions used in the AI exposure literature [@felten2021occupational; @acemoglu2020robots]. This makes AEI directly comparable to existing exposure measures.
+**Task taxonomy.** Each Claude conversation is classified against the O*NET task statements [@onet], the US Department of Labor's list of the tasks that each occupation involves.
 
 **Privacy-preserving classification.** Classification runs through Clio [@tamkin2024clio], a system that uses Claude itself to summarise conversations under privacy constraints. Cluster summaries that fail Clio's checks (low cell counts, identifying information) are dropped. Users of the AEI see aggregated counts and shares, never raw conversations.
 
