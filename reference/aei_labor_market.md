@@ -86,10 +86,12 @@ Other core data:
 ``` r
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
-head(exposure)
-# The scores behind the March 2026 report
-march <- aei_labor_market("job_exposure", vintage = "2026_03")
+try({
+  exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
+  head(exposure)
+  # The scores behind the March 2026 report
+  march <- aei_labor_market("job_exposure", vintage = "2026_03")
+})
 options(op)
 # }
 ```

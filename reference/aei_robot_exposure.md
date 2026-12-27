@@ -72,8 +72,10 @@ Other core data:
 ``` r
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-robots <- aei_robot_exposure("occupations")
-head(robots[order(-robots$robot_exposure_index), ])
+try({
+  robots <- aei_robot_exposure("occupations")
+  head(robots[order(-robots$robot_exposure_index), ])
+})
 options(op)
 # }
 ```

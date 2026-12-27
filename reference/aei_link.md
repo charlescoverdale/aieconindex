@@ -115,13 +115,15 @@ Other analysis:
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
 # Occupation codes for the exposure scores, and the robot index
-exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
-robots <- aei_robot_exposure("occupations")
-robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
-# Several O*NET occupations can share a SOC code, so average them first
-robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)
-joined <- aei_link(exposure, robots, by = "occ_code")
-head(joined, 3)
+try({
+  exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
+  robots <- aei_robot_exposure("occupations")
+  robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
+  # Several O*NET occupations can share a SOC code, so average them first
+  robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)
+  joined <- aei_link(exposure, robots, by = "occ_code")
+  head(joined, 3)
+})
 options(op)
 # }
 ```

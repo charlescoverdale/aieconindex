@@ -129,17 +129,23 @@ the dated releases, so results change.
 
 ### Messages, errors and downloads
 
+- The examples no longer stop with an error when Hugging Face is down or
+  has changed, as CRAN’s policy on internet resources asks.
+
 - [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
   warns when no key matches, or when a key repeated in `y` repeats your
   rows.
+
 - [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
   warns when a place has no rows, and says when a source or release has
   no countries.
+
 - Files are downloaded under a temporary name, so a failed download
   never damages a file already in the cache. If a file cannot be
   fetched, the message gives the reason, in place of “check your
   internet connection”. A server that asks for a wait of over 20 seconds
   gives an error at once.
+
 - Errors and warnings have classes, such as `aei_error_not_found` and
   `aei_error_connection`, for use with
   [`tryCatch()`](https://rdrr.io/r/base/conditions.html).

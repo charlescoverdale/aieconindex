@@ -98,12 +98,11 @@
 </ul></div>
 <div class="section level3">
 <h3 id="messages-errors-and-downloads-development-version">Messages, errors and downloads<a class="anchor" aria-label="anchor" href="#messages-errors-and-downloads-development-version"></a></h3>
-<ul><li>
-<code><a href="../reference/aei_link.html">aei_link()</a></code> warns when no key matches, or when a key repeated in <code>y</code> repeats your rows.</li>
-<li>
-<code><a href="../reference/aei_geography.html">aei_geography()</a></code> warns when a place has no rows, and says when a source or release has no countries.</li>
-<li>Files are downloaded under a temporary name, so a failed download never damages a file already in the cache. If a file cannot be fetched, the message gives the reason, in place of “check your internet connection”. A server that asks for a wait of over 20 seconds gives an error at once.</li>
-<li>Errors and warnings have classes, such as <code>aei_error_not_found</code> and <code>aei_error_connection</code>, for use with <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code>.</li>
+<ul><li><p>The examples no longer stop with an error when Hugging Face is down or has changed, as CRAN’s policy on internet resources asks.</p></li>
+<li><p><code><a href="../reference/aei_link.html">aei_link()</a></code> warns when no key matches, or when a key repeated in <code>y</code> repeats your rows.</p></li>
+<li><p><code><a href="../reference/aei_geography.html">aei_geography()</a></code> warns when a place has no rows, and says when a source or release has no countries.</p></li>
+<li><p>Files are downloaded under a temporary name, so a failed download never damages a file already in the cache. If a file cannot be fetched, the message gives the reason, in place of “check your internet connection”. A server that asks for a wait of over 20 seconds gives an error at once.</p></li>
+<li><p>Errors and warnings have classes, such as <code>aei_error_not_found</code> and <code>aei_error_connection</code>, for use with <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code>.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>

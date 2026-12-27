@@ -69,8 +69,10 @@ Other core data:
 ``` r
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-matches <- aei_task_matches()
-table(matches$match)
+try({
+  matches <- aei_task_matches()
+  table(matches$match)
+})
 options(op)
 # }
 ```

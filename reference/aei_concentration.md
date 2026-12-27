@@ -113,9 +113,11 @@ aei_concentration(data.frame(value = c(40, 30, 20, 10)))
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
 # Did usage become more spread out between the first two releases?
-first <- aei_index("2025-02-10")
-second <- aei_index("2025-03-27")
-rbind(aei_concentration(first), aei_concentration(second))
+try({
+  first <- aei_index("2025-02-10")
+  second <- aei_index("2025-03-27")
+  rbind(aei_concentration(first), aei_concentration(second))
+})
 options(op)
 # }
 if (FALSE) { # interactive()

@@ -41,7 +41,7 @@ Other release discovery:
 ``` r
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-aei_files("2026-03-24", recursive = FALSE)
+try(aei_files("2026-03-24", recursive = FALSE))
 options(op)
 # }
 ```

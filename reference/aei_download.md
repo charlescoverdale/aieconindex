@@ -69,7 +69,7 @@ Other core data:
 ``` r
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
-aei_download("2025-03-27", "automation_vs_augmentation_v2.csv")
+try(aei_download("2025-03-27", "automation_vs_augmentation_v2.csv"))
 options(op)
 # }
 ```
