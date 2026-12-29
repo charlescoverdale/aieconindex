@@ -21,7 +21,8 @@ identifiers: dated releases (see \code{\link[=aei_files]{aei_files()}}) or versi
 source are checked. \code{"claude_code"} is in the versioned series only.}
 
 \item{months}{Months of the versioned monthly series to check against
-each other, as \code{"YYYY-MM"}, \code{"YYYY-MM-DD"} or \code{Date} values.}
+each other, as \code{"YYYY-MM"}, \code{"YYYY-MM-DD"} or \code{Date} values. The
+series starts in April 2024.}
 
 \item{version}{The version \code{months} refer to: \code{"v1.0"} or \code{"latest"}
 (the default).}
@@ -33,8 +34,9 @@ An \link{aei_tbl} with one row per flagged field and columns
 \code{"conflicting"}, or \code{"undocumented"}. Between months, \code{release_a}
 and \code{release_b} name the version and month (\code{"v1.0 2026-05"}),
 \code{value_a} and \code{value_b} are \code{NA}, and \code{status} is the type of
-change: \code{"break"}, \code{"partial"}, \code{"caveat"}, or \code{"reissued"}. A table
-with zero rows means no documented differences.
+change: \code{"break"} (from that month on), \code{"partial"} (a series, or part
+of one, starts partway through the month) or \code{"caveat"} (that month
+only). A table with zero rows means no documented differences.
 }
 \description{
 Lists the documented differences in sample and method between
@@ -73,7 +75,8 @@ A field is \code{"undocumented"} when neither the release's documentation
 nor its report states it for at least one of the two releases
 (including releases published after this package version was built).
 Undocumented is not the same as unchanged: check the release's
-\code{data_documentation.md} with \code{\link[=aei_files]{aei_files()}} and \code{\link[=aei_download]{aei_download()}}. The
+\code{data_documentation.md}, found with \code{\link[=aei_files]{aei_files()}} and read with
+\code{\link[=aei_download]{aei_download()}}. The
 first two releases have no such file, so theirs come from the reports.
 
 A field is \code{"conflicting"} when Anthropic's own sources disagree for
@@ -106,14 +109,22 @@ differ from the 2026-06-26 release.
 Within a version, pass \code{months} instead of \code{releases} to check months
 of \code{\link[=aei_panel]{aei_panel()}} against each other. Months are sorted and each
 adjacent pair is checked against the changes Anthropic documents for
-the version (see \code{\link[=aei_breaks]{aei_breaks()}}): for \code{v1.0}, the new \code{claude_ai}
-sampling method in April 2026, \verb{1p_api} dropping automated background
-calls in August 2026, long-running Cowork and \code{claude_code} sessions
-added in September 2026, chat and Cowork sampled together from
-October 2026, partial months when sources begin, lower geolocation
-coverage in April and May 2024, and the re-issued April and May 2026.
+the version. For \code{v1.0} these are:
+\itemize{
+\item April and May 2024: fewer conversations could be located, so the
+shares of countries may be too low (\code{claude_ai});
+\item April 2026: a new sampling method and a new format of transcript
+for the classifier (\code{claude_ai}). The Cowork part of \code{claude_ai},
+\code{claude_code} and \verb{1p_api} begin partway through the month;
+\item August 2026: some automated background calls left out (\verb{1p_api});
+\item September 2026: a subset of long sessions added (Cowork and
+\code{claude_code});
+\item October 2026: chat and Cowork sampled together (\code{claude_ai}).
+}
 A lasting change is flagged for the pair of months it falls between;
-a one-off month is flagged for any pair that includes it.
+a one-off month is flagged for any pair that includes it. The list was
+made from the README of the version. There is a warning for months
+published since this version of the package was built.
 }
 \examples{
 # What changed between two releases
@@ -130,11 +141,6 @@ aei_comparability(months = c("2026-05", "2026-10"), version = "v1.0")
 }
 \seealso{
 Other analysis:
-\code{\link[=aei_break_dummies]{aei_break_dummies()}},
-\code{\link[=aei_breaks]{aei_breaks()}},
-\code{\link[=aei_compare]{aei_compare()}},
-\code{\link[=aei_compare_months]{aei_compare_months()}},
-\code{\link[=aei_concentration]{aei_concentration()}},
 \code{\link[=aei_link]{aei_link()}}
 }
 \concept{analysis}

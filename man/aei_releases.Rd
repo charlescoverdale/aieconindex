@@ -2,43 +2,43 @@
 % Please edit documentation in R/releases.R
 \name{aei_releases}
 \alias{aei_releases}
-\title{List available Anthropic Economic Index releases}
+\title{List the releases of the index}
 \usage{
 aei_releases(live = TRUE)
 }
 \arguments{
-\item{live}{Logical. If \code{TRUE} (the default), query Hugging Face for
-the current set of release directories and merge with the bundled
-metadata. If \code{FALSE}, return the bundled list only.}
+\item{live}{If \code{TRUE} (the default), ask Hugging Face which releases there
+are. If that fails there is a warning, and you get the list that comes
+with the package. \code{FALSE} gives that list without asking.}
 }
 \value{
 An \link{aei_tbl} with columns \code{release_id}, \code{release_date},
-\code{model}, \code{report_url}, \code{notes}, and the comparability fields
+\code{model} (the model the report is about), \code{report_url}, \code{notes},
 \code{claude_ai_plans}, \code{claude_ai_products}, \code{sample_window},
 \code{min_obs_rule}, \code{api_scope}, \code{classifier_model}, \code{onet_version}, and
-\code{task_method} (\code{NA} where neither the release's documentation nor its
-report states them). See \code{\link[=aei_comparability]{aei_comparability()}}.
+\code{task_method}. A cell is \code{NA} where Anthropic does not state it. The
+columns from \code{claude_ai_plans} on are what \code{\link[=aei_comparability]{aei_comparability()}}
+compares.
 }
 \description{
-Queries the Hugging Face dataset listing for the Anthropic Economic
-Index and returns one row per release, augmented with the headline
-Claude model and a short note when the release is recognised. When
-the network is unavailable (or \code{live = FALSE}), the function returns
-the bundled list of releases known at package build time.
+Returns one row for each release, newest first, with what is known about
+its sample and method. Start here to see what there is.
 }
 \details{
-The dated releases (\code{release_2025_02_10} to \code{release_2026_06_26})
-are listed alongside the versioned monthly series (\code{v1.0}), which
-Anthropic updates in place each month and which is read with
-\code{\link[=aei_panel]{aei_panel()}}. A version's \code{release_date} is the date its first
-release was published.
+There are two kinds. The dated releases (\code{release_2025_02_10} to
+\code{release_2026_06_26}) are each a snapshot of one sample: read them with
+\code{\link[=aei_index]{aei_index()}} and \code{\link[=aei_geography]{aei_geography()}}. The monthly series (\code{v1.0}) covers
+every month from April 2024 and is updated each month: read it with
+\code{\link[=aei_panel]{aei_panel()}}. The \code{release_date} of \code{v1.0} is the day it first appeared.
+
+The names come from Hugging Face. The other columns were written down
+from Anthropic's documentation when this version of the package was built,
+so they are \code{NA} for a release published since.
 }
 \examples{
+aei_releases(live = FALSE)[, c("release_id", "sample_window")]
 \donttest{
-op <- options(aieconindex.cache_dir = tempdir())
 try(aei_releases())
-aei_releases(live = FALSE)
-options(op)
 }
 }
 \seealso{

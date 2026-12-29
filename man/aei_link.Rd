@@ -59,8 +59,9 @@ the 2026-06-26 release and in \code{\link[=aei_geography]{aei_geography()}} for 
 \strong{Occupations.} In \code{\link[=aei_panel]{aei_panel()}}, rows with
 \code{category_name == "soc_occupation"} have O*NET-SOC codes such as
 \code{"15-1252.00"} in \code{node_external_id} at \code{hierarchy_level} 0, and SOC
-major groups such as \code{"15"} at level 1. \code{\link[=aei_labor_market]{aei_labor_market()}} has SOC
-codes such as \code{"15-1252"} in \code{occ_code}. To go from the first to the
+major groups such as \code{"15"} at level 1. The exposure scores that
+\code{\link[=aei_download]{aei_download()}} reads have SOC codes such as \code{"15-1252"} in \code{occ_code}. To
+go from the first to the
 second take the first seven characters, and add up the shares of the
 O*NET occupations that then share a code. The dated releases up to
 2026-03-24 give no occupation codes. The enriched table of 2025-09-15
@@ -75,8 +76,8 @@ and \code{\link[=aei_tasks]{aei_tasks()}} links the text of a task to its occupa
 op <- options(aieconindex.cache_dir = tempdir())
 # Occupation codes for the exposure scores, and the robot index
 try({
-  exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
-  robots <- aei_robot_exposure("occupations")
+  exposure <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
+  robots <- aei_download("robot_exposure", "robot_exposure_occupations.csv")
   robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
   # Several O*NET occupations can share a SOC code, so average them first
   robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)
@@ -88,11 +89,6 @@ options(op)
 }
 \seealso{
 Other analysis:
-\code{\link[=aei_break_dummies]{aei_break_dummies()}},
-\code{\link[=aei_breaks]{aei_breaks()}},
-\code{\link[=aei_comparability]{aei_comparability()}},
-\code{\link[=aei_compare]{aei_compare()}},
-\code{\link[=aei_compare_months]{aei_compare_months()}},
-\code{\link[=aei_concentration]{aei_concentration()}}
+\code{\link[=aei_comparability]{aei_comparability()}}
 }
 \concept{analysis}

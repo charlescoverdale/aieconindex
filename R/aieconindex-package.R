@@ -1,18 +1,19 @@
-#' aieconindex: Access the Anthropic Economic Index dataset
+#' aieconindex: read the Anthropic Economic Index
 #'
-#' Reads the Anthropic Economic Index (AEI), published on Hugging Face,
-#' into data frames. Start with [aei_panel()] for the monthly series, from
-#' April 2024, and [aei_breaks()] for the months where its measurement
-#' changed. [aei_index()] and [aei_geography()] read the dated releases of
-#' 2025 and 2026, and [aei_comparability()] lists how they differ.
-#' [aei_labor_market()] and [aei_robot_exposure()] read the exposure
-#' scores. Files are kept in a local cache.
+#' The Anthropic Economic Index says what people use Claude for: which tasks
+#' and occupations, in which countries, and how far they hand the work over.
+#' [aei_releases()] lists what has been published. [aei_panel()] reads the
+#' monthly series, from April 2024. [aei_index()] and [aei_geography()] read
+#' the dated releases of 2025 and 2026. [aei_download()] reads any other
+#' file. [aei_comparability()] lists what changed in how the data are
+#' measured. Files are kept on your computer after the first download: see
+#' [aei_cache_clear()].
 #'
 #' The Anthropic Economic Index is released by Anthropic under
 #' Creative Commons Attribution 4.0 International (CC BY 4.0), which
 #' requires attribution to Anthropic when the data are used or passed on.
-#' See [aei_cite()] for citation strings. This package is not affiliated
-#' with or endorsed by Anthropic.
+#' `citation("aieconindex")` gives a reference for the data and for the
+#' package. This package is not affiliated with or endorsed by Anthropic.
 #'
 #' Task and occupation names come from the O&ast;NET Database of the U.S.
 #' Department of Labor, Employment and Training Administration (USDOL/ETA),
@@ -37,3 +38,7 @@
 #'
 #' @keywords internal
 "_PACKAGE"
+
+# cli's cli_abort(), cli_warn() and cli_inform() call rlang, which cli only suggests
+#' @importFrom rlang abort %||%
+NULL

@@ -49,19 +49,19 @@
 #' options(op)
 #' }
 aei_tasks <- function(release = "2025-03-27", use_cache = TRUE) {
+  .aei_flag(use_cache, "use_cache")
   release_id <- .aei_resolve_release(release)
-  files <- aei_files(release_id, recursive = TRUE)
-  candidates <- files$path[files$type == "file" &
-                           grepl("onet_task_statements\\.csv$", files$path)]
-  if (length(candidates) == 0L) {
+  files <- .aei_find_files(release_id, "/onet_task_statements\\.csv$", use_cache)
+  if (nrow(files) != 1L) {
     cli::cli_abort(c(
-      "Release {.val {release_id}} does not ship the O*NET task statements.",
+      "Release {.val {release_id}} does not have the O*NET task statements.",
       "i" = "They are in {.val 2025-02-10}, {.val 2025-03-27} and {.val 2025-09-15}."
-    ), class = "aei_error_not_available")
+    ), class = "aei_error_not_available", call = NULL)
   }
-  relpath <- sub(paste0("^", release_id, "/"), "", candidates[1L])
-  path <- .aei_fetch_file(release_id, relpath, use_cache = use_cache)
-  new_aei_tbl(.aei_read_csv(path), list(
+  relpath <- sub(paste0("^", release_id, "/"), "", files$path)
+  tasks <- .aei_read_csv(.aei_fetch_file(release_id, relpath, use_cache = use_cache))
+  .aei_check_columns(names(tasks), c("O*NET-SOC Code", "Title", "Task"), basename(relpath))
+  new_aei_tbl(tasks, list(
     endpoint   = "tasks",
     release    = release_id,
     source_url = .aei_resolve_url(release_id, relpath),

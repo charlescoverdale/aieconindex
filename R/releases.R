@@ -1,81 +1,78 @@
-#' List available Anthropic Economic Index releases
+#' List the releases of the index
 #'
-#' Queries the Hugging Face dataset listing for the Anthropic Economic
-#' Index and returns one row per release, augmented with the headline
-#' Claude model and a short note when the release is recognised. When
-#' the network is unavailable (or `live = FALSE`), the function returns
-#' the bundled list of releases known at package build time.
+#' Returns one row for each release, newest first, with what is known about
+#' its sample and method. Start here to see what there is.
 #'
-#' The dated releases (`release_2025_02_10` to `release_2026_06_26`)
-#' are listed alongside the versioned monthly series (`v1.0`), which
-#' Anthropic updates in place each month and which is read with
-#' [aei_panel()]. A version's `release_date` is the date its first
-#' release was published.
+#' There are two kinds. The dated releases (`release_2025_02_10` to
+#' `release_2026_06_26`) are each a snapshot of one sample: read them with
+#' [aei_index()] and [aei_geography()]. The monthly series (`v1.0`) covers
+#' every month from April 2024 and is updated each month: read it with
+#' [aei_panel()]. The `release_date` of `v1.0` is the day it first appeared.
 #'
-#' @param live Logical. If `TRUE` (the default), query Hugging Face for
-#'   the current set of release directories and merge with the bundled
-#'   metadata. If `FALSE`, return the bundled list only.
+#' The names come from Hugging Face. The other columns were written down
+#' from Anthropic's documentation when this version of the package was built,
+#' so they are `NA` for a release published since.
+#'
+#' @param live If `TRUE` (the default), ask Hugging Face which releases there
+#'   are. If that fails there is a warning, and you get the list that comes
+#'   with the package. `FALSE` gives that list without asking.
 #'
 #' @return An [aei_tbl] with columns `release_id`, `release_date`,
-#'   `model`, `report_url`, `notes`, and the comparability fields
+#'   `model` (the model the report is about), `report_url`, `notes`,
 #'   `claude_ai_plans`, `claude_ai_products`, `sample_window`,
 #'   `min_obs_rule`, `api_scope`, `classifier_model`, `onet_version`, and
-#'   `task_method` (`NA` where neither the release's documentation nor its
-#'   report states them). See [aei_comparability()].
+#'   `task_method`. A cell is `NA` where Anthropic does not state it. The
+#'   columns from `claude_ai_plans` on are what [aei_comparability()]
+#'   compares.
 #'
 #' @family release discovery
 #' @export
 #' @examples
+#' aei_releases(live = FALSE)[, c("release_id", "sample_window")]
 #' \donttest{
-#' op <- options(aieconindex.cache_dir = tempdir())
 #' try(aei_releases())
-#' aei_releases(live = FALSE)
-#' options(op)
 #' }
 aei_releases <- function(live = TRUE) {
+  .aei_flag(live, "live")
   bundled <- .aei_known_releases
-  out <- bundled
-  source_url <- NA_character_
-  if (isTRUE(live)) {
-    listing <- tryCatch(
-      .aei_hf_list(""),
-      error = function(e) {
+  dated <- versions <- character(0L)
+  if (live) {
+    listing <- tryCatch(.aei_hf_list(""), aei_error_source = function(e) {
+      cli::cli_warn(c(
+        "Hugging Face could not be read, so this is the list that comes with the package. There may be newer releases.",
+        "x" = "{(.aei_first_line(e))}"
+      ), class = "aei_warning_bundled")
+      NULL
+    })
+    if (!is.null(listing)) {
+      .aei_live_cache$root <- listing
+      dated <- .aei_live_release_ids()
+      versions <- .aei_live_versions()
+      if (length(dated) == 0L) {
         cli::cli_warn(c(
-          "Could not reach Hugging Face; returning bundled release list.",
-          "i" = conditionMessage(e)
-        ))
-        NULL
-      }
-    )
-    if (!is.null(listing) && nrow(listing) > 0L) {
-      live_ids <- listing$path[listing$type == "directory" &
-                               grepl("^release_\\d{4}_\\d{2}_\\d{2}$", listing$path)]
-      if (length(live_ids)) {
-        live_dates <- as.Date(sub("release_", "", live_ids), format = "%Y_%m_%d")
-        live_df <- data.frame(release_id = live_ids,
-                              release_date = live_dates,
-                              stringsAsFactors = FALSE)
-        merged <- merge(live_df, bundled, by = c("release_id", "release_date"),
-                        all.x = TRUE, sort = FALSE)
-        merged$model[is.na(merged$model)] <- "(unknown)"
-        merged$notes[is.na(merged$notes)] <- "(metadata not bundled in this aieconindex version)"
-        out <- merged[order(merged$release_date, decreasing = TRUE), , drop = FALSE]
-        rownames(out) <- NULL
-        source_url <- .aei_api_base
+          "No releases were found on Hugging Face, so this is the list that comes with the package.",
+          "i" = "The names of the folders may have changed. See {.url {(.aei_hf_base)}}."
+        ), class = "aei_warning_bundled")
       }
     }
   }
-  live_versions <- if (isTRUE(live) && !is.na(source_url)) .aei_live_versions()
-                   else character(0L)
-  vrows <- .aei_version_rows(out, live_versions)
-  # Newest first when the live listing was read; the bundled list runs
-  # oldest first, so the versions go last there.
-  out <- if (is.na(source_url)) rbind(out, vrows[rev(seq_len(nrow(vrows))), , drop = FALSE])
-         else rbind(vrows, out)
+  from_live <- length(dated) > 0L
+  out <- if (from_live) {
+    rows <- bundled[match(dated, bundled$release_id), , drop = FALSE]
+    rows$release_id <- dated
+    rows$release_date <- .aei_release_id_date(dated)
+    rows$model[is.na(rows$model)] <- "(unknown)"
+    rows$notes[is.na(rows$notes)] <- "(metadata not bundled in this aieconindex version)"
+    rows
+  } else {
+    bundled
+  }
+  out <- rbind(.aei_version_rows(out, versions),
+               out[order(out$release_date, decreasing = TRUE), , drop = FALSE])
   rownames(out) <- NULL
   new_aei_tbl(out, list(
     endpoint   = "releases",
-    source_url = source_url,
+    source_url = if (from_live) .aei_api_base else NA_character_,
     fetched_at = Sys.time()
   ))
 }
@@ -112,47 +109,46 @@ aei_releases <- function(live = TRUE) {
   rows[ord, , drop = FALSE]
 }
 
-#' List files in an Anthropic Economic Index release
+#' List the files of a release
 #'
-#' Returns the file tree for a single release directory on Hugging Face,
-#' descending into subdirectories. Pass any `path` it returns to
-#' [aei_download()] to read that file.
+#' Lists every file that Anthropic published in one release, with its size.
+#' Pass a `path` from the result to [aei_download()] to read that file.
 #'
-#' @param release A release identifier. Either `"latest"` (the latest
-#'   dated release), a release id such as `"release_2026_03_24"`, a date
-#'   string `"2026-03-24"`, or a version of the monthly series such as
-#'   `"v1.0"`.
-#' @param recursive Logical. If `TRUE` (the default), recurse into
-#'   subdirectories. If `FALSE`, list only the top level of the release.
+#' @param release One of:
+#'   \itemize{
+#'     \item `"latest"` (the default), the newest dated release;
+#'     \item a dated release, as `"2026-03-24"`, `"release_2026_03_24"` or a
+#'           `Date`;
+#'     \item a version of the monthly series, such as `"v1.0"`;
+#'     \item `"labor_market_impacts"` or `"robot_exposure"`, the two folders of
+#'           exposure scores.
+#'   }
+#' @param recursive If `TRUE` (the default), list the files in every folder of
+#'   the release. If `FALSE`, only the top level.
 #'
-#' @return An [aei_tbl] with columns `path` (starting with the release's
-#'   own directory), `type` (`"file"` or `"directory"`), and `size_bytes`.
+#' @return An [aei_tbl] with columns `path` (starting with the name of the
+#'   release), `type` (`"file"` or `"directory"`) and `size_bytes` (0 for a
+#'   directory), in order of `path`.
 #'
 #' @family release discovery
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(aieconindex.cache_dir = tempdir())
-#' try(aei_files("2026-03-24", recursive = FALSE))
-#' options(op)
+#' try(aei_files("2026-03-24"))
+#' try(aei_files("labor_market_impacts"))
 #' }
 aei_files <- function(release = "latest", recursive = TRUE) {
-  release_id <- .aei_resolve_release(release, allow_versioned = TRUE)
+  .aei_flag(recursive, "recursive")
+  release_id <- .aei_resolve_release(release, any_folder = TRUE)
   files <- .aei_hf_list(release_id)
-  if (recursive && nrow(files) > 0L) {
-    dirs <- files$path[files$type == "directory"]
-    while (length(dirs)) {
-      next_listing <- do.call(rbind, lapply(dirs, .aei_hf_list))
-      files <- rbind(files, next_listing)
-      dirs <- next_listing$path[next_listing$type == "directory"]
-    }
+  dirs <- if (recursive) files$path[files$type == "directory"]
+  while (length(dirs)) {
+    found <- do.call(rbind, lapply(dirs, .aei_hf_list))
+    files <- rbind(files, found)
+    dirs <- found$path[found$type == "directory"]
   }
-  out <- data.frame(
-    path = files$path,
-    type = files$type,
-    size_bytes = files$size,
-    stringsAsFactors = FALSE
-  )
+  out <- data.frame(path = files$path, type = files$type,
+                    size_bytes = files$size, stringsAsFactors = FALSE)
   out <- out[order(out$path), , drop = FALSE]
   rownames(out) <- NULL
   new_aei_tbl(out, list(

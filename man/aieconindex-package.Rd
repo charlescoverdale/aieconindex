@@ -4,22 +4,23 @@
 \name{aieconindex-package}
 \alias{aieconindex}
 \alias{aieconindex-package}
-\title{aieconindex: Access the Anthropic Economic Index dataset}
+\title{aieconindex: read the Anthropic Economic Index}
 \description{
-Reads the Anthropic Economic Index (AEI), published on Hugging Face,
-into data frames. Start with \code{\link[=aei_panel]{aei_panel()}} for the monthly series, from
-April 2024, and \code{\link[=aei_breaks]{aei_breaks()}} for the months where its measurement
-changed. \code{\link[=aei_index]{aei_index()}} and \code{\link[=aei_geography]{aei_geography()}} read the dated releases of
-2025 and 2026, and \code{\link[=aei_comparability]{aei_comparability()}} lists how they differ.
-\code{\link[=aei_labor_market]{aei_labor_market()}} and \code{\link[=aei_robot_exposure]{aei_robot_exposure()}} read the exposure
-scores. Files are kept in a local cache.
+The Anthropic Economic Index says what people use Claude for: which tasks
+and occupations, in which countries, and how far they hand the work over.
+\code{\link[=aei_releases]{aei_releases()}} lists what has been published. \code{\link[=aei_panel]{aei_panel()}} reads the
+monthly series, from April 2024. \code{\link[=aei_index]{aei_index()}} and \code{\link[=aei_geography]{aei_geography()}} read
+the dated releases of 2025 and 2026. \code{\link[=aei_download]{aei_download()}} reads any other
+file. \code{\link[=aei_comparability]{aei_comparability()}} lists what changed in how the data are
+measured. Files are kept on your computer after the first download: see
+\code{\link[=aei_cache_clear]{aei_cache_clear()}}.
 }
 \details{
 The Anthropic Economic Index is released by Anthropic under
 Creative Commons Attribution 4.0 International (CC BY 4.0), which
 requires attribution to Anthropic when the data are used or passed on.
-See \code{\link[=aei_cite]{aei_cite()}} for citation strings. This package is not affiliated
-with or endorsed by Anthropic.
+\code{citation("aieconindex")} gives a reference for the data and for the
+package. This package is not affiliated with or endorsed by Anthropic.
 
 Task and occupation names come from the O*NET Database of the U.S.
 Department of Labor, Employment and Training Administration (USDOL/ETA),

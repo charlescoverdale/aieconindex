@@ -2,33 +2,37 @@
 % Please edit documentation in R/releases.R
 \name{aei_files}
 \alias{aei_files}
-\title{List files in an Anthropic Economic Index release}
+\title{List the files of a release}
 \usage{
 aei_files(release = "latest", recursive = TRUE)
 }
 \arguments{
-\item{release}{A release identifier. Either \code{"latest"} (the latest
-dated release), a release id such as \code{"release_2026_03_24"}, a date
-string \code{"2026-03-24"}, or a version of the monthly series such as
-\code{"v1.0"}.}
+\item{release}{One of:
+\itemize{
+\item \code{"latest"} (the default), the newest dated release;
+\item a dated release, as \code{"2026-03-24"}, \code{"release_2026_03_24"} or a
+\code{Date};
+\item a version of the monthly series, such as \code{"v1.0"};
+\item \code{"labor_market_impacts"} or \code{"robot_exposure"}, the two folders of
+exposure scores.
+}}
 
-\item{recursive}{Logical. If \code{TRUE} (the default), recurse into
-subdirectories. If \code{FALSE}, list only the top level of the release.}
+\item{recursive}{If \code{TRUE} (the default), list the files in every folder of
+the release. If \code{FALSE}, only the top level.}
 }
 \value{
-An \link{aei_tbl} with columns \code{path} (starting with the release's
-own directory), \code{type} (\code{"file"} or \code{"directory"}), and \code{size_bytes}.
+An \link{aei_tbl} with columns \code{path} (starting with the name of the
+release), \code{type} (\code{"file"} or \code{"directory"}) and \code{size_bytes} (0 for a
+directory), in order of \code{path}.
 }
 \description{
-Returns the file tree for a single release directory on Hugging Face,
-descending into subdirectories. Pass any \code{path} it returns to
-\code{\link[=aei_download]{aei_download()}} to read that file.
+Lists every file that Anthropic published in one release, with its size.
+Pass a \code{path} from the result to \code{\link[=aei_download]{aei_download()}} to read that file.
 }
 \examples{
 \donttest{
-op <- options(aieconindex.cache_dir = tempdir())
-try(aei_files("2026-03-24", recursive = FALSE))
-options(op)
+try(aei_files("2026-03-24"))
+try(aei_files("labor_market_impacts"))
 }
 }
 \seealso{

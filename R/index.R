@@ -76,34 +76,32 @@ aei_index <- function(release = "latest",
                       source = c("claude_ai", "1p_api"),
                       variant = c("raw", "enriched"),
                       use_cache = TRUE) {
-  source  <- match.arg(source)
-  variant <- match.arg(variant)
+  source  <- .aei_choice(source, c("claude_ai", "1p_api"), "source")
+  variant <- .aei_choice(variant, c("raw", "enriched"), "variant")
+  .aei_flag(use_cache, "use_cache")
   release_id <- .aei_resolve_release(release)
   schema <- .aei_release_schema(release_id)
   .aei_index_available(release_id, schema, source, variant)
-  files <- aei_files(release_id, recursive = TRUE)
-  pattern <- .aei_index_pattern(schema, variant, source)
-  candidates <- files$path[files$type == "file" & grepl(pattern, files$path)]
-  if (length(candidates) == 0L) {
+  files <- .aei_find_files(release_id, .aei_index_pattern(schema, variant, source),
+                           use_cache)
+  if (nrow(files) != 1L) {
     cli::cli_abort(c(
-      "No {.field {source}} usage table was found in release {.val {release_id}}.",
-      "i" = "List what is there with {.code aei_files(\"{release_id}\")}."
-    ), class = "aei_error_not_found")
+      "Release {.val {release_id}} has {nrow(files)} files that could be the {.field {source}} usage table, where one was expected.",
+      "x" = if (nrow(files)) "{.path {files$path}}",
+      "i" = "List its files with {.code aei_files(\"{release_id}\")} and read one with {.fn aei_download}."
+    ), class = "aei_error_not_found", call = NULL)
   }
-  if (length(candidates) > 1L) {
-    candidates <- candidates[order(candidates, decreasing = TRUE)]
-    cli::cli_inform("Release {.val {release_id}} has several usage tables; reading {.path {candidates[1L]}}.")
-  }
-  relpath <- sub(paste0("^", release_id, "/"), "", candidates[1L])
+  relpath <- sub(paste0("^", release_id, "/"), "", files$path)
   dest <- .aei_cache_path(release_id, relpath)
-  size <- files$size_bytes[match(candidates[1L], files$path)]
+  size <- files$size_bytes
   if (!is.na(size) && size > 50 * 1024^2 &&
       !(use_cache && file.exists(dest) && file.info(dest)$size > 0)) {
     size_human <- .aei_format_bytes(size)
     cli::cli_inform("This file is {size_human}; the download may take a while and will be cached for reuse.")
   }
-  path <- .aei_fetch_file(release_id, relpath, use_cache = use_cache)
-  new_aei_tbl(.aei_read_csv(path), list(
+  usage <- .aei_read_csv(.aei_fetch_file(release_id, relpath, use_cache = use_cache))
+  .aei_check_columns(names(usage), .aei_index_columns[[schema]], basename(relpath))
+  new_aei_tbl(usage, list(
     endpoint   = "index",
     release    = release_id,
     facet      = if (schema == "long") paste(variant, source, sep = "/") else source,
@@ -118,7 +116,7 @@ aei_index <- function(release = "latest",
     cli::cli_abort(c(
       "Release {.val {release_id}} covers Claude.ai only.",
       "i" = "First-party API data start with {.val release_2025_09_15}."
-    ), class = "aei_error_not_available")
+    ), class = "aei_error_not_available", call = NULL)
   }
   if (identical(schema, "long") && identical(variant, "enriched") &&
       !(identical(release_id, .aei_enriched_release) && identical(source, "claude_ai"))) {
@@ -126,43 +124,68 @@ aei_index <- function(release = "latest",
       "There is no enriched {.val {source}} table in release {.val {release_id}}.",
       "i" = "Anthropic published one for {.val claude_ai} in {.val {(.aei_enriched_release)}} only.",
       "i" = "Use {.code variant = \"raw\"}."
-    ), class = "aei_error_not_available")
+    ), class = "aei_error_not_available", call = NULL)
   }
   invisible(NULL)
 }
 
+# The columns that every usage table of a layout has.
+.aei_index_columns <- list(
+  wide = c("task_name", "pct"),
+  long = c("geo_id", "geography", "facet", "level", "variable", "cluster_name",
+           "value"),
+  monthly = c("date_start", "geo_id", "geo_level", "category_name",
+              "hierarchy_level", "metric_id", "node_name", "node_external_id",
+              "value")
+)
+
 # The one release with an enriched table.
 .aei_enriched_release <- "release_2025_09_15"
 
-#' Download an arbitrary file from an Anthropic Economic Index release
+#' Read any file of the index
 #'
-#' Lower-level fetcher than [aei_index()]. Pass any path returned by
-#' [aei_files()] and get the file back as a data frame (CSV) or list
-#' (JSON), or as a local path for any other type of file.
+#' Reads one file by name, from any release, from the monthly series or from
+#' the two folders of exposure scores. Find the name with [aei_files()].
 #'
 #' @details
-#' CSV files are read with their column names as published. Text is kept as
-#' it stands, including `"NA"`, the two-letter code of Namibia. JSON files
-#' are parsed with `jsonlite::fromJSON(simplifyVector = FALSE)`, which
-#' keeps the nested structure of the request hierarchies. For any other
-#' type of file (such as PDF reports, PNG figures and Jupyter notebooks)
-#' the function returns the path of the cached copy.
+#' A CSV file comes back as a data frame with its columns as published, and a
+#' JSON file as a list. For any other file (a README, a figure, a notebook)
+#' you get the path of the copy on your computer.
 #'
-#' A few files with a `.csv` extension are not plain tables, such as the
-#' US Bureau of Economic Analysis file in 2025-09-15, which has title and
-#' note lines. They give an error that names the cached copy, so that it
-#' can be read another way.
+#' Text is kept as it stands. `"NA"` is the two-letter code of Namibia, and
+#' an empty cell in a column of text stays empty. A few files that end in
+#' `.csv` are not plain tables, such as the US Bureau of Economic Analysis file
+#' in 2025-09-15, which starts with a title. They give an error with the
+#' path of the file, so that you can read it another way.
 #'
-#' @param release A release identifier. See [aei_files()].
-#' @param path Character. A path within the release directory, for example
-#'   `"data/aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv"`. A path as
-#'   [aei_files()] returns it, with the release at the front, also works.
-#' @param use_cache Logical. If `TRUE` (the default), use the local
-#'   cache when present.
+#' **Exposure scores.** Anthropic publishes three sets of scores beside the
+#' releases:
+#' \itemize{
+#'   \item `"labor_market_impacts"`, `"2026_12/job_exposure.csv"`: how much
+#'         Claude is seen to be used for the work of each US occupation, from
+#'         0 to 1. `"2026_03/job_exposure.csv"` has the scores of the report of
+#'         March 2026;
+#'   \item `"labor_market_impacts"`, `"2026_12/task_penetration.csv"`: the
+#'         same by task;
+#'   \item `"robot_exposure"`, `"robot_exposure_occupations.csv"`: how far
+#'         robots could do the physical work of each occupation, from 0 to 3.
+#' }
+#' Each folder has a `README.md` that says how the scores were made.
 #'
-#' @return For CSV files, an [aei_tbl]. For JSON files, the parsed
-#'   list. For other extensions, the absolute local path of the cached
-#'   file.
+#' **Files that change.** Dated releases do not change. The files of the
+#' monthly series are replaced each month, so `"v1.0"` reads the newest
+#' release and keeps it apart from older ones. The robot scores have no
+#' version: `use_cache = FALSE` reads the present file.
+#'
+#' @param release A dated release, `"v1.0"`, `"labor_market_impacts"` or
+#'   `"robot_exposure"`. See [aei_files()].
+#' @param path The file, as [aei_files()] gives it, with or without the name of
+#'   the release at the front: `"automation_vs_augmentation_v2.csv"`.
+#' @param use_cache If `TRUE` (the default), a file that was downloaded before
+#'   is read from your computer.
+#'
+#' @return For a CSV file, an [aei_tbl]. For a JSON file, a list. For any other
+#'   file, its path.
 #'
 #' @family core data
 #' @export
@@ -170,23 +193,65 @@ aei_index <- function(release = "latest",
 #' \donttest{
 #' op <- options(aieconindex.cache_dir = tempdir())
 #' try(aei_download("2025-03-27", "automation_vs_augmentation_v2.csv"))
+#'
+#' # The occupations where Claude is used for most of the work
+#' try({
+#'   jobs <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
+#'   head(jobs[order(-jobs$observed_exposure), ], 3)
+#' })
 #' options(op)
 #' }
 aei_download <- function(release, path, use_cache = TRUE) {
-  release_id <- .aei_resolve_release(release, allow_versioned = TRUE)
-  if (is.character(path)) path <- sub(paste0("^", release_id, "/"), "", path)
-  local <- .aei_fetch_file(release_id, path, use_cache = use_cache)
+  if (missing(release) || missing(path)) {
+    cli::cli_abort(c(
+      "Both {.arg release} and {.arg path} are needed.",
+      "i" = "For example {.code aei_download(\"2025-03-27\", \"task_pct_v2.csv\")}."
+    ), call = NULL)
+  }
+  .aei_string(path, "path", "task_pct_v2.csv")
+  .aei_flag(use_cache, "use_cache")
+  release_id <- .aei_resolve_release(release, any_folder = TRUE)
+  if (startsWith(path, paste0(release_id, "/"))) {
+    path <- substring(path, nchar(release_id) + 2L)
+  }
+  if (grepl("^/|(^|/)\\.\\.(/|$)", path)) {
+    cli::cli_abort("{.arg path} must be a file inside {.val {release_id}}, as {.fn aei_files} gives it.",
+                   call = NULL)
+  }
+  if (.aei_is_versioned(release_id)) {
+    target <- .aei_panel_target(release_id)
+    revision <- target$revision
+    is_table <- grepl("\\.csv$", path) && path %in% names(target$manifest$files)
+    # The large tables are checked against their published hash, as in aei_panel()
+    local <- if (is_table) {
+      .aei_panel_csv(target, sub("\\.csv$", "", path), target$manifest$files[[path]],
+                     use_cache = use_cache)
+    } else {
+      .aei_fetch_file(release_id, path, use_cache = use_cache, revision = revision,
+                      cache_id = file.path(release_id, target$release))
+    }
+  } else {
+    revision <- "main"
+    local <- .aei_fetch_file(release_id, path, use_cache = use_cache)
+  }
   ext <- tolower(tools::file_ext(path))
   if (ext == "csv") {
     return(new_aei_tbl(.aei_read_csv(local), list(
       endpoint   = "download",
       release    = release_id,
-      source_url = .aei_resolve_url(release_id, path),
+      source_url = .aei_resolve_url(release_id, path, revision),
       fetched_at = Sys.time()
     )))
   }
   if (ext == "json") {
-    return(jsonlite::fromJSON(local, simplifyVector = FALSE))
+    return(tryCatch(
+      jsonlite::fromJSON(local, simplifyVector = FALSE),
+      error = function(e) {
+        cli::cli_abort(c("{.file {basename(path)}} could not be read as JSON.",
+                         "i" = "The file is at {.path {local}}."),
+                       class = "aei_error_parse", call = NULL)
+      }
+    ))
   }
   local
 }

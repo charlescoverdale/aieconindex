@@ -1,15 +1,10 @@
-# HTTP layer for fetching files from the Hugging Face mirror of the
-# Anthropic Economic Index. No API key is required; everything is public.
+# Everything that is fetched from Hugging Face goes through this file. No key
+# is needed. Errors about the source have the class "aei_error_source".
 
-# Build a request with the package's shared settings. HTTP error
-# statuses do not raise inside req_perform(): callers inspect the status
-# and report it with the URL, so a 4xx or 5xx is never mistaken for a
-# connection failure. Only genuine transport errors (offline, DNS, TLS)
-# reach the callers' error handlers. The curl options abort a connection
-# that takes over 20 seconds to open, or a transfer that stalls below
-# 1 byte/s for 60 seconds, without capping slow but progressing
-# downloads of large release files. A busy server that asks for a wait of
-# more than 20 seconds is reported rather than waited for in silence.
+# A request with the package's settings. It gives up on a connection that
+# takes over 20 seconds to open, or a download that stalls for 60, and does not
+# limit how long a large file may take. A busy server is asked three times. One
+# that asks for a wait of over 20 seconds is reported, not waited for.
 .aei_request <- function(url) {
   req <- httr2::request(url)
   req <- httr2::req_user_agent(req, .aei_user_agent())
@@ -25,11 +20,16 @@
   req <- httr2::req_options(
     req, connecttimeout = 20L, low_speed_limit = 1L, low_speed_time = 60L
   )
+  # The status is read in .aei_check_status(), so that a page that is missing
+  # is not taken for a connection that failed.
   httr2::req_error(req, is_error = function(resp) FALSE)
 }
 
-# Perform a request, turning a transport error into an error that says
-# what was being read and why it failed.
+.aei_user_agent <- function() {
+  paste0("aieconindex/", utils::packageVersion("aieconindex"),
+         " (https://github.com/charlescoverdale/aieconindex)")
+}
+
 .aei_perform <- function(req, url, path = NULL) {
   tryCatch(
     if (is.null(path)) httr2::req_perform(req)
@@ -37,96 +37,110 @@
     error = function(e) {
       cli::cli_abort(c(
         "Could not read {.url {url}}.",
-        "x" = "{conditionMessage(e)}"
-      ), class = "aei_error_connection", call = NULL)
+        "x" = "{conditionMessage(e)}",
+        "i" = "Check that you are online, or try again later."
+      ), class = c("aei_error_connection", "aei_error_source"), call = NULL)
     }
   )
 }
 
-# Raise a classed error for an HTTP error status.
 .aei_check_status <- function(resp, url) {
   status <- httr2::resp_status(resp)
   if (status < 400L) return(invisible(resp))
-  hint <- if (status == 429L) {
-    wait <- httr2::resp_retry_after(resp)
-    c("i" = if (is.na(wait)) "Hugging Face limits how often it can be asked. Try again in a few minutes."
-            else paste("Hugging Face limits how often it can be asked. Try again in",
-                       ceiling(wait), "seconds."))
+  wait <- httr2::resp_retry_after(resp)
+  hint <- if (status == 429L && !is.na(wait)) {
+    "Hugging Face limits how often it can be asked. Try again in {ceiling(wait)} seconds."
+  } else if (status == 429L) {
+    "Hugging Face limits how often it can be asked. Try again in a few minutes."
+  } else if (status >= 500L) {
+    "The fault is at Hugging Face. Try again later."
   }
-  cli::cli_abort(c("Hugging Face returned HTTP {status} for {.url {url}}.", hint),
-                 class = c(if (status == 404L) "aei_error_not_found", "aei_error_http"),
+  cli::cli_abort(c("Hugging Face returned HTTP {status} for {.url {url}}.", "i" = hint),
+                 class = c(if (status == 404L) "aei_error_not_found",
+                           "aei_error_http", "aei_error_source"),
                  call = NULL)
 }
 
-# Fetch a Hugging Face directory listing. Returns a data frame with
-# columns `type` ("file" or "directory"), `path`, and `size`. Long
-# listings come in pages.
+# An answer of the wrong kind, such as a web page in place of a table.
+.aei_abort_changed <- function(url, what) {
+  cli::cli_abort(c(
+    "{.url {url}} did not return {what}.",
+    "i" = "Hugging Face may be having trouble, or may have changed. Try again later."
+  ), class = c("aei_error_changed", "aei_error_source"), call = NULL)
+}
+
+.aei_get_json <- function(req, url, what) {
+  resp <- .aei_check_status(.aei_perform(req, url), url)
+  body <- tryCatch(httr2::resp_body_json(resp, check_type = FALSE),
+                   error = function(e) NULL)
+  if (!is.list(body)) .aei_abort_changed(url, what)
+  list(body = body, resp = resp)
+}
+
+# What is in a folder: a data frame with `type` ("file" or "directory"), `path`
+# and `size`. Long lists come in pages.
 .aei_hf_list <- function(subpath = "") {
-  url <- if (nzchar(subpath)) paste0(.aei_api_base, "/", subpath) else .aei_api_base
+  first <- url <- if (nzchar(subpath)) paste0(.aei_api_base, "/", subpath) else .aei_api_base
   body <- list()
   while (!is.null(url) && !is.na(url)) {
-    resp <- .aei_perform(.aei_request(url), url)
-    .aei_check_status(resp, url)
-    if (!httr2::resp_has_body(resp)) break
-    body <- c(body, httr2::resp_body_json(resp))
-    url <- httr2::resp_link_url(resp, "next")
+    page <- .aei_get_json(.aei_request(url), url, "a list of files")
+    body <- c(body, page$body)
+    url <- httr2::resp_link_url(page$resp, "next")
   }
-  size <- function(x) if (is.null(x$size)) NA_real_ else as.numeric(x$size)
+  is_entry <- function(x) is.list(x) && is.character(x$type) && is.character(x$path)
+  if (length(body) == 0L || !all(vapply(body, is_entry, NA))) {
+    .aei_abort_changed(first, "a list of files")
+  }
   data.frame(
-    type = vapply(body, function(x) x$type %||% NA_character_, character(1L)),
-    path = vapply(body, function(x) x$path %||% NA_character_, character(1L)),
-    size = vapply(body, size, numeric(1L)),
+    type = vapply(body, function(x) x$type, ""),
+    path = vapply(body, function(x) x$path, ""),
+    size = vapply(body, function(x) as.numeric(x$size %||% NA), 0),
     stringsAsFactors = FALSE
   )
 }
 
-# Fetch a raw file from Hugging Face into the cache and return the local
-# path. If the file is already cached, the cached copy is returned and
-# no network call is made. A download goes to a ".part" file first, so a
-# failed one never replaces a good copy. `cache_id` sets the cache
-# subdirectory when it should differ from the release directory
-# (versioned releases are updated in place, so they are cached under
-# their release month).
+# The path of a file in the cache, after downloading it if it is not there.
+# `cache_id` is the folder to keep it in, where that is not the folder it comes
+# from: a version of the monthly series is updated in place, so its files are
+# kept by release.
 .aei_fetch_file <- function(release_id, relpath, use_cache = TRUE,
-                            quiet = FALSE, cache_id = release_id) {
-  if (!is.character(relpath) || length(relpath) != 1L || is.na(relpath) ||
-      !nzchar(relpath)) {
-    cli::cli_abort("{.arg path} must be a single file path.")
-  }
+                            cache_id = release_id, revision = "main") {
   dest <- .aei_cache_path(cache_id, relpath)
-  if (use_cache && file.exists(dest) && file.info(dest)$size > 0) {
-    return(dest)
-  }
-  url <- .aei_resolve_url(release_id, relpath)
+  if (use_cache && file.exists(dest) && file.info(dest)$size > 0) return(dest)
   part <- tryCatch(
-    .aei_download(url, paste0(dest, ".part"), quiet = quiet),
+    .aei_download(.aei_resolve_url(release_id, relpath, revision), paste0(dest, ".part")),
     aei_error_not_found = function(e) {
       cli::cli_abort(c(
         "File not found on Hugging Face: {.path {relpath}} in {.val {release_id}}.",
         "i" = "List what is there with {.code aei_files(\"{release_id}\")}."
-      ), class = "aei_error_not_found", call = NULL)
+      ), class = c("aei_error_not_found", "aei_error_source"), call = NULL)
     }
   )
   .aei_move(part, dest)
 }
 
-# Download `url` to `dest`, removing the file on any failure.
-.aei_download <- function(url, dest, quiet = FALSE) {
+# Download `url` to `dest`, and leave nothing behind if it fails. The caller
+# moves the file into place, so a failure never damages a good copy.
+.aei_download <- function(url, dest) {
   dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
   done <- FALSE
   on.exit(if (!done) unlink(dest), add = TRUE)
-  if (!quiet) cli::cli_inform("Downloading {.url {url}}")
+  cli::cli_inform("Downloading {.url {url}}")
   resp <- .aei_perform(.aei_request(url), url, path = dest)
   .aei_check_status(resp, url)
-  if (!file.exists(dest) || file.info(dest)$size == 0) {
-    cli::cli_abort("Hugging Face returned an empty file for {.url {url}}.",
-                   class = "aei_error_http")
-  }
+  if (!file.exists(dest) || file.info(dest)$size == 0) .aei_abort_changed(url, "anything")
+  if (.aei_is_web_page(dest)) .aei_abort_changed(url, "the file, but a web page")
   done <- TRUE
   dest
 }
 
-# Put a finished download in its place.
+# Does the file start as a web page does? None of the files of the index do.
+.aei_is_web_page <- function(path) {
+  start <- readBin(path, "raw", 400L)
+  start <- rawToChar(start[start != 0L & start < 128L])
+  grepl("^\\s*<(!doctype html|html)", start, ignore.case = TRUE)
+}
+
 .aei_move <- function(from, to) {
   if (!file.rename(from, to)) {
     unlink(from)
@@ -135,23 +149,47 @@
   to
 }
 
-# Read a CSV as published. Nothing is a missing-value code: the two-letter
-# country code of Namibia is "NA", and read.csv() turns it into a missing
-# value unless told otherwise. Empty cells in number columns are missing;
-# in text columns they stay empty unless `na = ""`.
-.aei_read_csv <- function(path, na = character(0L), ...) {
+# The files of a release whose path matches `pattern`. If Hugging Face cannot
+# be read, files already in the cache are found there, with a warning.
+.aei_find_files <- function(release_id, pattern, use_cache) {
+  hits <- function(files) {
+    files[files$type == "file" & grepl(pattern, files$path), , drop = FALSE]
+  }
+  tryCatch(hits(aei_files(release_id)), aei_error_source = function(e) {
+    dir <- .aei_cache_dir()
+    saved <- list.files(file.path(dir, release_id), recursive = TRUE)
+    saved <- data.frame(path = file.path(rep(release_id, length(saved)), saved),
+                        type = rep("file", length(saved)))
+    saved <- if (use_cache) hits(saved) else saved[0L, ]
+    if (nrow(saved) == 0L) stop(e)
+    day <- format(file.mtime(file.path(dir, saved$path[1L])), "%e %B %Y")
+    cli::cli_warn(c(
+      "Hugging Face could not be read, so this is the copy saved on {trimws(day)}.",
+      "x" = "{(.aei_first_line(e))}"
+    ), class = "aei_warning_saved_copy")
+    saved$size_bytes <- rep(NA_real_, nrow(saved))
+    saved
+  })
+}
+
+# The first line of an error, without its formatting.
+.aei_first_line <- function(e) {
+  strsplit(cli::ansi_strip(conditionMessage(e)), "\n")[[1L]][1L]
+}
+
+# Read a CSV as published. Nothing stands for a missing value: the two-letter
+# code of Namibia is "NA", which read.csv() would lose. Empty cells in columns
+# of numbers are missing. In columns of text they stay empty.
+.aei_read_csv <- function(path) {
   tryCatch(
     utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE,
-                    na.strings = na, encoding = "UTF-8", ...),
+                    na.strings = character(0L), encoding = "UTF-8"),
     error = function(e) {
       cli::cli_abort(c(
-        "{.file {basename(path)}} could not be read as a table.",
+        "{.file {basename(path)}} is not a plain table.",
         "x" = "{conditionMessage(e)}",
-        "i" = "The file is at {.path {path}}."
-      ), class = "aei_error_parse")
+        "i" = "The file is at {.path {path}}, to be read another way."
+      ), class = "aei_error_parse", call = NULL)
     }
   )
 }
-
-# Null-coalescing operator (avoids depending on rlang).
-`%||%` <- function(a, b) if (is.null(a)) b else a

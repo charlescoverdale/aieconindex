@@ -75,27 +75,28 @@ aei_geography <- function(release = "latest",
                           geography = c("country", "state_us", "subregion"),
                           country = NULL,
                           use_cache = TRUE) {
-  source    <- match.arg(source)
-  geography <- match.arg(geography)
+  source    <- .aei_choice(source, c("claude_ai", "1p_api"), "source")
+  geography <- .aei_choice(geography, c("country", "state_us", "subregion"), "geography")
+  .aei_flag(use_cache, "use_cache")
   if (!is.null(country)) .aei_country_codes(country)
   release_id <- .aei_resolve_release(release)
   if (identical(source, "1p_api")) {
     cli::cli_abort(c(
       "The first-party API data have no geography: every release gives global figures only.",
       "i" = "Read them with {.fn aei_index} or {.fn aei_panel}."
-    ), class = "aei_error_not_available")
+    ), class = "aei_error_not_available", call = NULL)
   }
   if (identical(.aei_release_schema(release_id), "wide")) {
     cli::cli_abort(c(
       "Release {.val {release_id}} does not contain geographic data.",
       "i" = "Countries were introduced in {.val release_2025_09_15}."
-    ), class = "aei_error_not_available")
+    ), class = "aei_error_not_available", call = NULL)
   }
   if (identical(geography, "subregion") && identical(release_id, .aei_enriched_release)) {
     cli::cli_abort(c(
       "Release {.val {release_id}} has US states and no other subregions.",
       "i" = "Use {.code geography = \"state_us\"}, or a release from {.val 2026-01-15} on."
-    ), class = "aei_error_not_available")
+    ), class = "aei_error_not_available", call = NULL)
   }
   variant <- if (identical(release_id, .aei_enriched_release)) "enriched" else "raw"
   usage <- aei_index(release_id, source = source, variant = variant,
@@ -126,7 +127,7 @@ aei_geography <- function(release = "latest",
       state_us  = df$geo_level == "subregion" & us,
       subregion = df$geo_level == "subregion"
     )
-  } else if ("geography" %in% names(df)) {
+  } else {
     # 2025-09-15 has "state_us" rows ("CA"); 2026-01-15 and 2026-03-24
     # have "country-state" rows with ISO 3166-2 codes ("US-CA").
     keep <- switch(geography,
@@ -134,11 +135,6 @@ aei_geography <- function(release = "latest",
       state_us  = df$geography == "state_us" | (df$geography == "country-state" & us),
       subregion = df$geography == "country-state"
     )
-  } else {
-    cli::cli_abort(c(
-      "The table for release {.val {release_id}} has no {.field geography} or {.field geo_level} column.",
-      "i" = "The layout may have changed; list the files with {.code aei_files(\"{release_id}\")}."
-    ))
   }
   if (!is.null(country)) {
     codes <- .aei_country_codes(country)

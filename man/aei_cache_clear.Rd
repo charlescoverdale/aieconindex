@@ -2,30 +2,27 @@
 % Please edit documentation in R/cache.R
 \name{aei_cache_clear}
 \alias{aei_cache_clear}
-\title{Clear the aieconindex cache}
+\title{Delete the downloaded files}
 \usage{
 aei_cache_clear()
 }
 \value{
-Invisible \code{NULL}.
+\code{NULL}, invisibly.
 }
 \description{
-Deletes all locally cached AEI files. The next call to any data
-function will re-download from Hugging Face.
+Deletes every file that aieconindex has downloaded. The next call that
+needs one downloads it again.
 }
 \details{
-In a folder set with \code{options(aieconindex.cache_dir = )}, only files that
-aieconindex downloaded are deleted. Anything else there is left alone.
+Files are kept in \code{tools::R_user_dir("aieconindex", "cache")}. To keep
+them somewhere else, run
+\code{options(aieconindex.cache_dir = "/your/folder")} first. Only files that
+aieconindex downloaded are deleted from a folder set that way. Anything
+else in it is left alone.
 }
 \examples{
-\donttest{
 op <- options(aieconindex.cache_dir = file.path(tempdir(), "aieconindex"))
 aei_cache_clear()
 options(op)
-}
-}
-\seealso{
-Other configuration:
-\code{\link[=aei_cache_info]{aei_cache_info()}}
 }
 \concept{configuration}

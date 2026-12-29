@@ -25,9 +25,11 @@
 #' built. Parquet files are checked against the SHA-256 Hugging Face
 #' records for them, and their row count and columns against the
 #' manifest, so a conversion that lags behind the release is never read.
-#' A file that fails is discarded. Hashes use `tools::sha256sum()` (R
-#' 4.5.0 or later) or, on older R, the 'digest' package; with neither,
-#' files are read unverified and a warning says so.
+#' A file that fails is discarded.
+#'
+#' **Without the internet.** A pinned release that is already in the cache is
+#' read from there. For `"latest"`, the newest release in the cache is used,
+#' and a message says which one it is and why.
 #'
 #' **Formats.** The `claude_ai` CSV of `v1.0` is about 1.9 GB (15
 #' million rows). Hugging Face also publishes a Parquet conversion of the
@@ -53,7 +55,8 @@
 #' month is on the same footing). When the months read include one, a
 #' message of class
 #' `aei_comparability_message` says so and the changes are stored in
-#' `attr(x, "aei_query")$breaks`; see [aei_breaks()]. Values are shares
+#' `attr(x, "aei_query")$breaks`, a data frame with the dates each change
+#' starts and ends. [aei_comparability()] lists them too. Values are shares
 #' or averages of sampled usage within a source, geography and month.
 #' They do not measure total usage or its growth. For categories other
 #' than `"overall"`, also filter to one `hierarchy_level`.
@@ -116,8 +119,9 @@ aei_panel <- function(source = c("claude_ai", "claude_code", "1p_api"),
                       version = "latest", release = "latest",
                       format = c("auto", "parquet", "csv"),
                       use_cache = TRUE) {
-  source <- match.arg(source)
-  format <- match.arg(format)
+  source <- .aei_choice(source, c("claude_ai", "claude_code", "1p_api"), "source")
+  format <- .aei_choice(format, c("auto", "parquet", "csv"), "format")
+  .aei_flag(use_cache, "use_cache")
   filters <- .aei_panel_filters(geo_id = geo_id, geo_level = geo_level,
                                 category_name = category_name,
                                 hierarchy_level = hierarchy_level,
@@ -127,114 +131,6 @@ aei_panel <- function(source = c("claude_ai", "claude_code", "1p_api"),
                   use_cache = use_cache)
 }
 
-#' Compare two months of the versioned monthly panel
-#'
-#' Month-on-month difference of every metric in one source of a
-#' versioned release, with the documented changes in measurement between
-#' the two months flagged. Because each versioned release carries the
-#' full history, this is the natural comparison for the monthly panel;
-#' [aei_compare()] compares the dated releases.
-#'
-#' @details
-#' Rows are matched on the release's primary key without the month:
-#' `geo_level`, `geo_id`, `category_name`, `hierarchy_level`,
-#' `node_external_id`, and `metric_id`. Cells published in only one of
-#' the two months are dropped. Filters are applied while reading, as in
-#' [aei_panel()].
-#'
-#' Lasting breaks and partial months are flagged when they fall after
-#' `month_a` and on or before `month_b`; caveats and partial months are
-#' also flagged when they fall on either month. Re-issued months are not
-#' flagged: every month of a version is on the same footing. Flags are reported in a
-#' message of class `aei_comparability_message` and stored in
-#' `attr(x, "aei_query")$breaks`.
-#'
-#' `pct_change` is `(value_b - value_a) / value_a * 100` and is `NA`
-#' where `value_a` is zero.
-#'
-#' @inheritParams aei_panel
-#' @param month_a,month_b The baseline and comparison months, as
-#'   `"YYYY-MM"`, `"YYYY-MM-DD"`, or a `Date`.
-#'
-#' @return An [aei_tbl] with the key columns plus `node_name`,
-#'   `value_a`, `value_b`, `delta`, and `pct_change`.
-#'
-#' @family analysis
-#' @export
-#' @examplesIf interactive()
-#' # Work share of conversations by country, May vs October 2026. Prints
-#' # a message: the sampling of chat and Cowork changed in between.
-#' d <- aei_compare_months("2026-05", "2026-10", source = "claude_ai",
-#'                         geo_level = "country", category_name = "overall",
-#'                         metric_id = "use_case_work_pct")
-#' head(d[order(-abs(d$delta)), ])
-aei_compare_months <- function(month_a, month_b,
-                               source = c("claude_ai", "claude_code", "1p_api"),
-                               geo_id = NULL, geo_level = NULL,
-                               category_name = NULL, hierarchy_level = NULL,
-                               metric_id = NULL, version = "latest",
-                               release = "latest",
-                               format = c("auto", "parquet", "csv"),
-                               use_cache = TRUE) {
-  source <- match.arg(source)
-  format <- match.arg(format)
-  if (missing(month_a) || missing(month_b) ||
-      length(month_a) != 1L || length(month_b) != 1L) {
-    cli::cli_abort("{.arg month_a} and {.arg month_b} must each be a single month.")
-  }
-  ma <- .aei_months(month_a)
-  mb <- .aei_months(month_b)
-  if (identical(ma, mb)) {
-    cli::cli_abort("Cannot compare a month with itself ({.val {substr(ma, 1L, 7L)}}).")
-  }
-  filters <- .aei_panel_filters(geo_id = geo_id, geo_level = geo_level,
-                                category_name = category_name,
-                                hierarchy_level = hierarchy_level,
-                                metric_id = metric_id, month = c(ma, mb))
-  target <- .aei_panel_target(version, release)
-  df <- .aei_panel_read(target, source, filters, format = format,
-                        use_cache = use_cache, endpoint = "compare_months",
-                        inform = FALSE)
-  key <- c("geo_level", "geo_id", "category_name", "hierarchy_level",
-           "node_external_id", "metric_id")
-  months <- format(df$date_start, "%Y-%m-01")
-  a <- as.data.frame(df)[months == ma, c(key, "node_name", "value"), drop = FALSE]
-  b <- as.data.frame(df)[months == mb, c(key, "value"), drop = FALSE]
-  if (nrow(a) == 0L || nrow(b) == 0L) {
-    missing_month <- substr(if (nrow(a) == 0L) ma else mb, 1L, 7L)
-    cli::cli_abort(c(
-      "No rows for {.val {missing_month}} in {.val {target$version}} / {.val {source}} with these filters.",
-      "i" = "Release {.val {target$release}} covers data through {.val {target$manifest$data_through}}."
-    ))
-  }
-  names(a)[names(a) == "value"] <- "value_a"
-  names(b)[names(b) == "value"] <- "value_b"
-  out <- merge(a, b, by = key, all = FALSE, sort = FALSE)
-  out$delta <- out$value_b - out$value_a
-  out$pct_change <- ifelse(out$value_a == 0, NA_real_,
-                           (out$value_b - out$value_a) / out$value_a * 100)
-  out <- out[order(out$geo_level, out$geo_id, out$category_name,
-                   out$hierarchy_level, out$node_external_id, out$metric_id,
-                   method = "radix"), , drop = FALSE]
-  rownames(out) <- NULL
-  flags <- .aei_breaks_between(target$version, source, ma, mb)
-  .aei_breaks_inform(flags, target$version, source)
-  q <- attr(df, "aei_query")
-  new_aei_tbl(out, list(
-    endpoint     = "compare_months",
-    release      = q$release,
-    version      = target$version,
-    data_release = target$release,
-    revision     = target$revision,
-    facet        = paste(source, paste(substr(ma, 1L, 7L), substr(mb, 1L, 7L),
-                                       sep = " vs "), sep = "/"),
-    format       = q$format,
-    breaks       = .aei_breaks_as_dates(flags),
-    source_url   = q$source_url,
-    fetched_at   = Sys.time()
-  ))
-}
-
 # ---------------------------------------------------------------------
 # Resolving versions and releases
 # ---------------------------------------------------------------------
@@ -242,9 +138,7 @@ aei_compare_months <- function(month_a, month_b,
 # Resolve a version argument. "latest" is the highest version on Hugging
 # Face, or the highest bundled one when offline.
 .aei_resolve_version <- function(version, live = NULL) {
-  if (length(version) != 1L || !is.character(version) || is.na(version)) {
-    cli::cli_abort("{.arg version} must be a single character value.")
-  }
+  .aei_string(version, "version", "v1.0")
   bundled <- .aei_known_versions$version
   if (identical(version, "latest")) {
     if (is.null(live)) live <- .aei_live_versions()
@@ -254,35 +148,34 @@ aei_compare_months <- function(month_a, month_b,
   v <- if (grepl("^\\d+\\.\\d+$", version)) paste0("v", version) else version
   if (!.aei_is_versioned(v)) {
     cli::cli_abort(c(
-      "Could not parse version {.val {version}}.",
-      "i" = "Use {.val latest} or a version such as {.val v1.0}."
-    ))
+      "{.arg version} must be {.val latest} or a version such as {.val v1.0}.",
+      "x" = "You supplied {.val {version}}."
+    ), call = NULL)
   }
   if (v %in% bundled) return(v)
   if (is.null(live)) live <- .aei_live_versions()
   known <- union(bundled, live)
   if (!v %in% known) {
     cli::cli_abort(c(
-      "Unknown version {.val {version}}.",
+      "There is no version {.val {version}} of the monthly series.",
+      if (length(live) == 0L) .aei_reason(),
       "i" = "Known versions: {.val {sort(known)}}"
-    ))
+    ), call = NULL)
   }
   v
 }
 
 # Normalise a release argument to the manifest form "YYYY-MM".
 .aei_normalise_release <- function(release) {
-  if (length(release) != 1L || !is.character(release) || is.na(release)) {
-    cli::cli_abort("{.arg release} must be a single character value.")
-  }
+  .aei_string(release, "release", "2026-10")
   if (identical(release, "latest")) return(release)
   r <- sub("^release[-_]", "", release)
   r <- gsub("_", "-", r)
-  if (!grepl("^\\d{4}-\\d{2}$", r)) {
+  if (!grepl("^\\d{4}-(0[1-9]|1[0-2])$", r)) {
     cli::cli_abort(c(
-      "Could not parse release {.val {release}}.",
-      "i" = "Use {.val latest} or a release month such as {.val 2026-10}."
-    ))
+      "{.arg release} must be {.val latest} or a month such as {.val 2026-10}.",
+      "x" = "You supplied {.val {release}}."
+    ), call = NULL)
   }
   r
 }
@@ -312,7 +205,7 @@ aei_compare_months <- function(month_a, month_b,
       "Could not read Hugging Face to find release {.val {release}} of {.val {version}}.",
       .aei_reason(),
       "i" = "This package knows how to find: {.val {(.aei_known_versions$release[.aei_known_versions$version == version])}}."
-    ), class = "aei_error_connection")
+    ), class = c("aei_error_connection", "aei_error_source"), call = NULL)
   }
   if (!is.null(cached)) {
     cached$is_head <- FALSE
@@ -329,11 +222,11 @@ aei_compare_months <- function(month_a, month_b,
   if (!is.null(.aei_live_cache[[key]])) return(.aei_live_cache[[key]])
   path <- paste0(version, "/manifest.json")
   revision <- tryCatch(.aei_hf_last_commit(path, "main"),
-                       error = .aei_keep_reason)
+                       aei_error_source = .aei_keep_reason)
   # If the commit lookup fails, read from the main branch instead.
   if (is.null(revision)) revision <- "main"
   manifest <- tryCatch(.aei_fetch_manifest(version, revision),
-                       error = .aei_keep_reason)
+                       aei_error_source = .aei_keep_reason)
   if (is.null(manifest)) return(NULL)
   out <- list(version = version, release = manifest$release,
               revision = revision, manifest = manifest, is_head = TRUE)
@@ -345,15 +238,14 @@ aei_compare_months <- function(month_a, month_b,
 # Remember why Hugging Face could not be read, so that the message about
 # falling back can say so.
 .aei_keep_reason <- function(e) {
-  .aei_live_cache$reason <- strsplit(conditionMessage(e), "\n")[[1L]]
+  .aei_live_cache$reason <- .aei_first_line(e)
   NULL
 }
 
 .aei_reason <- function() {
   r <- .aei_live_cache$reason
   if (is.null(r)) return(NULL)
-  r <- gsub("\\}", "}}", gsub("\\{", "{{", cli::ansi_strip(r)))
-  stats::setNames(r[1L], "x")
+  c("x" = gsub("\\}", "}}", gsub("\\{", "{{", r)))
 }
 
 # A bundled release: revision from .aei_known_versions, manifest from
@@ -374,7 +266,7 @@ aei_compare_months <- function(month_a, month_b,
 # A release seen in an earlier session, from the record kept in the
 # cache next to its files.
 .aei_cached_target <- function(version, release) {
-  file <- file.path(aei_cache_dir(), version, release, "release.json")
+  file <- file.path(.aei_cache_dir(), version, release, "release.json")
   if (!file.exists(file)) return(NULL)
   rec <- tryCatch(jsonlite::fromJSON(file, simplifyVector = FALSE),
                   error = function(e) NULL)
@@ -399,7 +291,7 @@ aei_compare_months <- function(month_a, month_b,
 
 # Offline, "latest" is the newest release cached or bundled.
 .aei_offline_target <- function(version) {
-  vdir <- file.path(aei_cache_dir(), version)
+  vdir <- file.path(.aei_cache_dir(), version)
   cached <- if (dir.exists(vdir)) {
     d <- basename(list.dirs(vdir, recursive = FALSE))
     d[file.exists(file.path(vdir, d, "release.json"))]
@@ -410,7 +302,7 @@ aei_compare_months <- function(month_a, month_b,
     cli::cli_abort(c(
       "Could not read Hugging Face to find the latest release of {.val {version}}.",
       .aei_reason()
-    ), class = "aei_error_connection")
+    ), class = c("aei_error_connection", "aei_error_source"), call = NULL)
   }
   release <- max(candidates)
   cli::cli_inform(c(
@@ -458,9 +350,7 @@ aei_compare_months <- function(month_a, month_b,
                 utils::URLencode(revision, reserved = TRUE))
   req <- httr2::req_body_json(.aei_request(url),
                               list(paths = list(path), expand = TRUE))
-  resp <- .aei_check_status(.aei_perform(req, url), url)
-  if (!httr2::resp_has_body(resp)) return(NULL)
-  body <- httr2::resp_body_json(resp)
+  body <- .aei_get_json(req, url, "the history of a file")$body
   if (length(body) == 0L) return(NULL)
   body[[1L]]$lastCommit$id %||% NULL
 }
@@ -471,9 +361,7 @@ aei_compare_months <- function(month_a, month_b,
   ids <- character(0L)
   for (p in seq_len(max_pages) - 1L) {
     url <- paste0(.aei_hf_api, "/commits/main?p=", p)
-    resp <- .aei_perform(.aei_request(url), url)
-    if (httr2::resp_status(resp) >= 400L || !httr2::resp_has_body(resp)) break
-    page <- httr2::resp_body_json(resp)
+    page <- .aei_get_json(.aei_request(url), url, "a list of commits")$body
     if (length(page) == 0L) break
     ids <- c(ids, vapply(page, function(x) x$id %||% NA_character_,
                          character(1L)))
@@ -485,16 +373,9 @@ aei_compare_months <- function(month_a, month_b,
 # Fetch and check a version's manifest as of a revision.
 .aei_fetch_manifest <- function(version, revision) {
   url <- .aei_resolve_url(version, "manifest.json", revision)
-  resp <- .aei_check_status(.aei_perform(.aei_request(url), url), url)
-  m <- if (httr2::resp_has_body(resp)) {
-    jsonlite::fromJSON(httr2::resp_body_string(resp), simplifyVector = FALSE)
-  }
-  .aei_check_manifest(m, url)
-}
-
-.aei_check_manifest <- function(m, where) {
-  if (!is.list(m) || is.null(m$release) || !is.list(m$files)) {
-    cli::cli_abort("The manifest at {.url {where}} is not in the expected format.")
+  m <- .aei_get_json(.aei_request(url), url, "the manifest of a release")$body
+  if (!is.character(m$release) || !is.list(m$files)) {
+    .aei_abort_changed(url, "the manifest of a release")
   }
   m
 }
@@ -516,19 +397,20 @@ aei_compare_months <- function(month_a, month_b,
 .aei_panel_key <- c("date_start", "geo_level", "geo_id", "category_name",
                     "hierarchy_level", "node_external_id", "metric_id")
 
-# Normalise months to "YYYY-MM-01" (the form of date_start).
-.aei_months <- function(x) {
+# Turn months into "YYYY-MM-01", the form of date_start.
+.aei_months <- function(x, arg = "month") {
   if (is.null(x)) return(NULL)
-  if (inherits(x, "Date")) {
-    if (anyNA(x)) cli::cli_abort("Months must not be missing.")
-    return(unique(format(x, "%Y-%m-01")))
+  m <- if (inherits(x, "Date")) format(x, "%Y-%m-%d") else as.character(x)
+  day <- ifelse(grepl("^\\d{4}-\\d{2}$", m), paste0(m, "-01"), m)
+  ok <- grepl("^\\d{4}-\\d{2}-\\d{2}$", day) &
+    !is.na(as.Date(day, format = "%Y-%m-%d"))
+  if (length(m) == 0L || !all(ok)) {
+    cli::cli_abort(c(
+      "{.arg {arg}} must be one or more months, such as {.val 2026-10}, or dates.",
+      if (length(m)) c("x" = "You supplied {.val {m[!ok][1L]}}.")
+    ), call = NULL)
   }
-  x <- as.character(x)
-  ok <- grepl("^\\d{4}-\\d{2}(-\\d{2})?$", x)
-  if (!all(ok)) {
-    cli::cli_abort("Could not parse month {.val {x[!ok][1L]}}; use {.val YYYY-MM}.")
-  }
-  unique(paste0(substr(x, 1L, 7L), "-01"))
+  unique(paste0(substr(day, 1L, 7L), "-01"))
 }
 
 # Collect the non-NULL filters, keyed by the column they apply to.
@@ -540,13 +422,17 @@ aei_compare_months <- function(month_a, month_b,
   for (nm in names(chr)) {
     v <- chr[[nm]]
     if (!is.null(v) && (!is.character(v) || length(v) == 0L || anyNA(v))) {
-      cli::cli_abort("{.arg {nm}} must be a character vector with no missing values.")
+      such_as <- c(geo_id = "GBR", geo_level = "country",
+                   category_name = "overall", metric_id = "usage_pct")[[nm]]
+      cli::cli_abort("{.arg {nm}} must be one or more pieces of text, such as {.val {such_as}}.",
+                     call = NULL)
     }
   }
   if (!is.null(hierarchy_level)) {
-    if (!is.numeric(hierarchy_level) || anyNA(hierarchy_level) ||
-        any(hierarchy_level != round(hierarchy_level))) {
-      cli::cli_abort("{.arg hierarchy_level} must be whole numbers.")
+    if (!is.numeric(hierarchy_level) || length(hierarchy_level) == 0L ||
+        !all(hierarchy_level %in% 0:3)) {
+      cli::cli_abort("{.arg hierarchy_level} must be one or more whole numbers from 0 to 3.",
+                     call = NULL)
     }
     hierarchy_level <- as.integer(hierarchy_level)
   }
@@ -566,8 +452,7 @@ aei_compare_months <- function(month_a, month_b,
 
 # Fetch (or find in the cache), verify and read one source of a release.
 .aei_panel_read <- function(target, source, filters, format = "auto",
-                            use_cache = TRUE, endpoint = "panel",
-                            inform = TRUE) {
+                            use_cache = TRUE) {
   relpath <- paste0(source, ".csv")
   info <- target$manifest$files[[relpath]]
   if (is.null(info)) {
@@ -597,22 +482,27 @@ aei_compare_months <- function(month_a, month_b,
     url <- .aei_resolve_url(target$version, relpath, target$revision)
   }
   df <- .aei_panel_tidy(df)
-  if (inform) .aei_check_matched(df, filters, target, source)
+  .aei_check_matched(df, filters, target, source)
   months <- filters$date_start
   breaks <- .aei_breaks_in(target$version, source,
                            from = if (length(months)) min(months),
                            to = if (length(months)) max(months))
   # Re-issued months are on the same footing as the rest of the version.
   breaks <- breaks[breaks$type != "reissued", , drop = FALSE]
-  if (inform && nrow(breaks) > 0L && nrow(df) > 0L) {
+  unknown <- if (nrow(df)) {
+    substr(.aei_months_unknown(target$version, format(unique(df$date_start))), 1L, 7L)
+  }
+  if (nrow(df) > 0L && (nrow(breaks) > 0L || length(unknown))) {
     cli::cli_inform(
-      c("The months read from {.val {target$version}} / {.val {source}} include {nrow(breaks)} documented change{?s} in measurement.",
-        "i" = "See {.code attr(x, \"aei_query\")$breaks} or {.fn aei_breaks}."),
+      c(if (nrow(breaks)) "The months read from {.val {target$version}} / {.val {source}} include {nrow(breaks)} documented change{?s} in measurement.",
+        if (nrow(breaks)) c("i" = "See {.code attr(x, \"aei_query\")$breaks} or {.fn aei_comparability}."),
+        if (length(unknown)) c("!" = "This version of the package does not know what changed in {.val {unknown}}."),
+        if (length(unknown)) c("i" = "Read the list of changes in {.code aei_download(\"{target$version}\", \"README.md\")}.")),
       class = "aei_comparability_message"
     )
   }
   new_aei_tbl(df, list(
-    endpoint     = endpoint,
+    endpoint     = "panel",
     release      = paste0(target$version, " release-", target$release),
     version      = target$version,
     data_release = target$release,
@@ -753,6 +643,7 @@ aei_compare_months <- function(month_a, month_b,
 .aei_read_panel_csv <- function(path, filters = list(), chunk_rows = 500000L) {
   header <- names(utils::read.csv(path, nrows = 1L, check.names = FALSE,
                                   encoding = "UTF-8"))
+  .aei_check_columns(header, names(.aei_panel_classes), basename(path))
   classes <- unname(.aei_panel_classes[header])
   classes[is.na(classes)] <- "character"
   read_args <- list(colClasses = classes, check.names = FALSE,
@@ -766,16 +657,13 @@ aei_compare_months <- function(month_a, month_b,
   readLines(con, n = 1L)
   pieces <- list()
   repeat {
-    chunk <- tryCatch(
-      do.call(utils::read.csv,
-              c(list(con, header = FALSE, nrows = chunk_rows,
-                     col.names = header), read_args)),
-      error = function(e) {
-        if (grepl("no lines available", conditionMessage(e))) NULL
-        else stop(e)
-      }
-    )
-    if (is.null(chunk) || nrow(chunk) == 0L) break
+    # read.csv() fails at the end of a file, so look for a line first
+    line <- readLines(con, n = 1L)
+    if (length(line) == 0L) break
+    pushBack(line, con)
+    chunk <- do.call(utils::read.csv,
+                     c(list(con, header = FALSE, nrows = chunk_rows,
+                            col.names = header), read_args))
     pieces[[length(pieces) + 1L]] <- chunk[.aei_apply_filters(chunk, filters), ,
                                            drop = FALSE]
     if (nrow(chunk) < chunk_rows) break
@@ -796,7 +684,7 @@ aei_compare_months <- function(month_a, month_b,
 # read instead; with strict = TRUE it errors instead of returning NULL.
 .aei_parquet_shards <- function(target, source, info, use_cache = TRUE,
                                 strict = FALSE) {
-  dir <- file.path(aei_cache_dir(), target$version, target$release,
+  dir <- file.path(.aei_cache_dir(), target$version, target$release,
                    "parquet", source)
   record <- file.path(dir, "verified.json")
   if (use_cache && file.exists(record)) {
@@ -819,7 +707,7 @@ aei_compare_months <- function(month_a, month_b,
     )))
   }
   listing <- tryCatch(.aei_parquet_listing(target$version, source),
-                      error = function(e) NULL)
+                      aei_error_source = function(e) NULL)
   if (is.null(listing) || nrow(listing) == 0L) {
     return(give_up(paste0("No Parquet conversion of ", source, " ",
                           target$version, " was found on Hugging Face.")))
@@ -861,9 +749,7 @@ aei_compare_months <- function(month_a, month_b,
 .aei_parquet_listing <- function(version, source) {
   url <- paste0(.aei_hf_api, "/tree/refs%2Fconvert%2Fparquet/", version,
                 "/", source)
-  resp <- .aei_perform(.aei_request(url), url)
-  if (httr2::resp_status(resp) >= 400L || !httr2::resp_has_body(resp)) return(NULL)
-  body <- httr2::resp_body_json(resp)
+  body <- .aei_get_json(.aei_request(url), url, "a list of files")$body
   files <- Filter(function(x) identical(x$type, "file") &&
                     grepl("\\.parquet$", x$path %||% ""), body)
   if (length(files) == 0L) return(NULL)
@@ -880,6 +766,7 @@ aei_compare_months <- function(month_a, month_b,
 # Read Parquet shards, keeping only the rows that pass the filters.
 .aei_read_parquet <- function(paths, filters = list()) {
   ds <- arrow::open_dataset(paths, format = "parquet")
+  .aei_check_columns(names(ds$schema), names(.aei_panel_classes), basename(paths[1L]))
   expr <- NULL
   for (col in names(filters)) {
     type <- ds$schema[[col]]$type
@@ -902,41 +789,25 @@ aei_compare_months <- function(month_a, month_b,
 # Hashes
 # ---------------------------------------------------------------------
 
-# SHA-256 of a file: tools::sha256sum() on R 4.5.0 or later, otherwise
-# the 'digest' package if installed, otherwise NA.
 .aei_sha256 <- function(path) {
-  tools_ns <- asNamespace("tools")
-  if (exists("sha256sum", envir = tools_ns, inherits = FALSE)) {
-    f <- get("sha256sum", envir = tools_ns)
-    return(unname(f(path)))
-  }
-  if (requireNamespace("digest", quietly = TRUE)) {
-    return(digest::digest(path, algo = "sha256", file = TRUE))
-  }
-  NA_character_
+  con <- file(path, open = "rb")
+  on.exit(close(con))
+  paste(as.character(unclass(openssl::sha256(con))), collapse = "")
 }
 
-# Check a downloaded file against its expected SHA-256; on a mismatch
-# the file is deleted and an error raised.
-.aei_check_sha256 <- function(path, expected, label, hash = .aei_sha256) {
+# Check a downloaded file against its published SHA-256. A file that does not
+# match is deleted.
+.aei_check_sha256 <- function(path, expected, label) {
   if (is.null(expected) || is.na(expected)) {
-    cli::cli_warn("No SHA-256 is published for {.file {label}}; it was not verified.")
+    cli::cli_warn("No SHA-256 is published for {.file {label}}, so it was not checked.")
     return(invisible(NA))
   }
-  actual <- hash(path)
-  if (is.na(actual)) {
-    cli::cli_warn(c(
-      "{.file {label}} was not verified: checking SHA-256 needs R 4.5.0 or later, or the {.pkg digest} package.",
-      "i" = "Install {.pkg digest} to verify downloads."
-    ), .frequency = "once", .frequency_id = "aei_sha256")
-    return(invisible(NA))
-  }
-  if (!identical(tolower(actual), tolower(expected))) {
+  if (!identical(tolower(.aei_sha256(path)), tolower(expected))) {
     unlink(path)
     cli::cli_abort(c(
-      "SHA-256 of {.file {label}} does not match the published value; the download was discarded.",
-      "i" = "The file may have changed on Hugging Face while downloading. Try again."
-    ))
+      "The SHA-256 of {.file {label}} is not the published one, so the download was discarded.",
+      "i" = "The file may have changed on Hugging Face while it was downloading. Try again."
+    ), class = c("aei_error_changed", "aei_error_source"), call = NULL)
   }
   invisible(TRUE)
 }

@@ -8,14 +8,11 @@
 An object of class \code{aei_tbl}, which inherits from \code{data.frame}.
 }
 \description{
-An \code{aei_tbl} is a \code{data.frame} returned by all data-fetching
-functions in this package. It carries provenance metadata as the
-\code{aei_query} attribute, and dispatches a custom \code{\link[=print]{print()}},
-\code{\link[=summary]{summary()}}, and \code{[} method that preserves the metadata when the
-table is subset.
-}
-\details{
-Inspect the metadata directly with \code{attr(x, "aei_query")}.
+Every table this package returns is an \code{aei_tbl}: a \code{data.frame} that also
+records where it came from, in \code{attr(x, "aei_query")}: the release, the
+address of the file and the time it was read. The record is kept when rows
+or columns are picked out, and printing shows it on the first line.
+\code{as.data.frame(x)} gives a plain data frame.
 }
 \examples{
 df <- data.frame(a = 1:3)

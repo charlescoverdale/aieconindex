@@ -6,21 +6,13 @@
 # directory so the package never leaves files in persistent storage
 # while CRAN checks it (CRAN Repository Policy).
 
-#' Locate the aieconindex cache directory
-#'
-#' Returns the directory used to store downloaded AEI files. Defaults to
-#' `tools::R_user_dir("aieconindex", "cache")`. Override by setting
-#' `options(aieconindex.cache_dir = "/your/path")`.
-#'
-#' During an `R CMD check` run (including `--run-donttest`) the cache is
-#' redirected to a session-temporary directory that R removes on exit,
-#' so checks never write to persistent storage.
-#'
-#' @return A character string giving the absolute path.
-#' @export
-aei_cache_dir <- function() {
+# The folder that downloaded files are kept in.
+.aei_cache_dir <- function() {
   override <- getOption("aieconindex.cache_dir")
-  if (!is.null(override) && nzchar(override)) {
+  if (!is.null(override) && !identical(override, "")) {
+    if (!is.character(override) || length(override) != 1L || is.na(override)) {
+      cli::cli_abort("The option {.code aieconindex.cache_dir} must be the path of one folder.")
+    }
     return(normalizePath(override, mustWork = FALSE))
   }
   # Under `R CMD check` never touch the persistent user cache: write to a
@@ -56,25 +48,26 @@ aei_cache_dir <- function() {
   normalizePath(dir, mustWork = FALSE) == normalizePath(own, mustWork = FALSE)
 }
 
-#' Clear the aieconindex cache
+#' Delete the downloaded files
 #'
-#' Deletes all locally cached AEI files. The next call to any data
-#' function will re-download from Hugging Face.
+#' Deletes every file that aieconindex has downloaded. The next call that
+#' needs one downloads it again.
 #'
-#' In a folder set with `options(aieconindex.cache_dir = )`, only files that
-#' aieconindex downloaded are deleted. Anything else there is left alone.
+#' Files are kept in `tools::R_user_dir("aieconindex", "cache")`. To keep
+#' them somewhere else, run
+#' `options(aieconindex.cache_dir = "/your/folder")` first. Only files that
+#' aieconindex downloaded are deleted from a folder set that way. Anything
+#' else in it is left alone.
 #'
-#' @return Invisible `NULL`.
+#' @return `NULL`, invisibly.
 #' @family configuration
 #' @export
 #' @examples
-#' \donttest{
 #' op <- options(aieconindex.cache_dir = file.path(tempdir(), "aieconindex"))
 #' aei_cache_clear()
 #' options(op)
-#' }
 aei_cache_clear <- function() {
-  cdir <- aei_cache_dir()
+  cdir <- .aei_cache_dir()
   if (dir.exists(cdir)) {
     unlink(.aei_cache_files(cdir))
     cli::cli_inform("Cache cleared.")
@@ -84,57 +77,9 @@ aei_cache_clear <- function() {
   invisible(NULL)
 }
 
-#' Inspect the local aieconindex cache
-#'
-#' Returns information about the local cache: where it lives, how many
-#' files it contains, and how much disk space they take.
-#'
-#' @return A list with elements `dir`, `n_files`, `size_bytes`,
-#'   `size_human`, and `files` (a data frame with `name`, `size_bytes`,
-#'   and `modified` columns).
-#' @family configuration
-#' @export
-#' @examples
-#' \donttest{
-#' op <- options(aieconindex.cache_dir = file.path(tempdir(), "aieconindex"))
-#' aei_cache_info()
-#' options(op)
-#' }
-aei_cache_info <- function() {
-  cdir <- aei_cache_dir()
-  empty_files <- data.frame(
-    name = character(0L),
-    size_bytes = numeric(0L),
-    modified = as.POSIXct(character(0L)),
-    stringsAsFactors = FALSE
-  )
-  if (!dir.exists(cdir)) {
-    return(list(dir = cdir, n_files = 0L, size_bytes = 0,
-                size_human = "0 B", files = empty_files))
-  }
-  cdir_real <- normalizePath(cdir, mustWork = TRUE)
-  paths <- .aei_cache_files(cdir_real)
-  if (length(paths) == 0L) {
-    return(list(dir = cdir, n_files = 0L, size_bytes = 0,
-                size_human = "0 B", files = empty_files))
-  }
-  info <- file.info(paths)
-  files <- data.frame(
-    name = substring(paths, nchar(cdir_real) + 2L),
-    size_bytes = info$size,
-    modified = info$mtime,
-    stringsAsFactors = FALSE
-  )
-  files <- files[order(-files$size_bytes), , drop = FALSE]
-  rownames(files) <- NULL
-  total <- sum(files$size_bytes)
-  list(dir = cdir, n_files = nrow(files), size_bytes = total,
-       size_human = .aei_format_bytes(total), files = files)
-}
-
 # Construct the on-disk path where a release/file pair should be cached.
 .aei_cache_path <- function(release_id, relpath) {
-  cdir <- aei_cache_dir()
+  cdir <- .aei_cache_dir()
   out <- file.path(cdir, release_id, relpath)
   dir.create(dirname(out), showWarnings = FALSE, recursive = TRUE)
   out

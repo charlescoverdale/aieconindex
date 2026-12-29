@@ -1,25 +1,21 @@
 Package: aieconindex
-Title: Access the 'Anthropic Economic Index' Dataset
+Title: Read the 'Anthropic Economic Index'
 Version: 0.2.2.9000
 Authors@R: person("Charles", "Coverdale", email = "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
     comment = c(ORCID = "0009-0005-0405-6153"))
-Description: Reads the 'Anthropic Economic Index' (AEI)
-    <https://huggingface.co/datasets/Anthropic/EconomicIndex>, which maps
+Description: Reads the 'Anthropic Economic Index'
+    <https://huggingface.co/datasets/Anthropic/EconomicIndex>, which matches
     conversations with the 'Claude' language models to the tasks and
     occupations of 'O*NET', following Handa et al. (2025)
-    <doi:10.48550/arXiv.2503.04761> and the privacy-preserving system of
-    Tamkin et al. (2024) <doi:10.48550/arXiv.2412.13678>. Covers the
-    monthly series from April 2024, by country, task, occupation and
-    metric, with releases pinned and downloads checked against published
-    hashes; the dated releases of 2025 and 2026; the scores of job
-    exposure and task penetration; and the robot exposure ratings. Lists
-    the documented changes in sample and method between releases and
-    months, compares releases and months with those changes flagged,
-    joins the index to other data, measures how concentrated usage is
-    (Herfindahl-Hirschman index, top-n shares and Shannon entropy) and
-    writes citations. The data are published by 'Anthropic' under the
-    CC BY 4.0 licence. This package is not affiliated with or endorsed by
-    'Anthropic'.
+    <doi:10.48550/arXiv.2503.04761>. Covers the monthly series from April
+    2024 by country, occupation, task and measure, with releases that can be
+    pinned and downloads checked against published hashes, and the dated
+    releases of 2025 and 2026. Reads any other file Anthropic publishes with
+    the index, such as its scores of how exposed jobs are. Lists the documented
+    changes in sample and method between releases and months, so that a change
+    in measurement is not taken for a change in use, and joins the index to
+    other data. The data are published by 'Anthropic' under the CC BY 4.0
+    licence. This package is not affiliated with or endorsed by 'Anthropic'.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
@@ -32,16 +28,14 @@ Imports:
     cli (>= 3.6.0),
     httr2 (>= 1.0.0),
     jsonlite,
+    openssl,
+    rlang (>= 1.1.0),
     stats,
     tools,
     utils
 Suggests:
     arrow,
-    digest,
-    knitr,
-    rmarkdown,
     testthat (>= 3.1.7),
     withr
-VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0

@@ -36,7 +36,8 @@
 #' nor its report states it for at least one of the two releases
 #' (including releases published after this package version was built).
 #' Undocumented is not the same as unchanged: check the release's
-#' `data_documentation.md` with [aei_files()] and [aei_download()]. The
+#' `data_documentation.md`, found with [aei_files()] and read with
+#' [aei_download()]. The
 #' first two releases have no such file, so theirs come from the reports.
 #'
 #' A field is `"conflicting"` when Anthropic's own sources disagree for
@@ -69,14 +70,22 @@
 #' Within a version, pass `months` instead of `releases` to check months
 #' of [aei_panel()] against each other. Months are sorted and each
 #' adjacent pair is checked against the changes Anthropic documents for
-#' the version (see [aei_breaks()]): for `v1.0`, the new `claude_ai`
-#' sampling method in April 2026, `1p_api` dropping automated background
-#' calls in August 2026, long-running Cowork and `claude_code` sessions
-#' added in September 2026, chat and Cowork sampled together from
-#' October 2026, partial months when sources begin, lower geolocation
-#' coverage in April and May 2024, and the re-issued April and May 2026.
+#' the version. For `v1.0` these are:
+#' \itemize{
+#'   \item April and May 2024: fewer conversations could be located, so the
+#'         shares of countries may be too low (`claude_ai`);
+#'   \item April 2026: a new sampling method and a new format of transcript
+#'         for the classifier (`claude_ai`). The Cowork part of `claude_ai`,
+#'         `claude_code` and `1p_api` begin partway through the month;
+#'   \item August 2026: some automated background calls left out (`1p_api`);
+#'   \item September 2026: a subset of long sessions added (Cowork and
+#'         `claude_code`);
+#'   \item October 2026: chat and Cowork sampled together (`claude_ai`).
+#' }
 #' A lasting change is flagged for the pair of months it falls between;
-#' a one-off month is flagged for any pair that includes it.
+#' a one-off month is flagged for any pair that includes it. The list was
+#' made from the README of the version. There is a warning for months
+#' published since this version of the package was built.
 #'
 #' @param releases A character vector of two or more release
 #'   identifiers: dated releases (see [aei_files()]) or versions such as
@@ -85,7 +94,8 @@
 #'   `"1p_api"`, or `"claude_code"`. Only the fields that apply to that
 #'   source are checked. `"claude_code"` is in the versioned series only.
 #' @param months Months of the versioned monthly series to check against
-#'   each other, as `"YYYY-MM"`, `"YYYY-MM-DD"` or `Date` values.
+#'   each other, as `"YYYY-MM"`, `"YYYY-MM-DD"` or `Date` values. The
+#'   series starts in April 2024.
 #' @param version The version `months` refer to: `"v1.0"` or `"latest"`
 #'   (the default).
 #'
@@ -95,8 +105,9 @@
 #'   `"conflicting"`, or `"undocumented"`. Between months, `release_a`
 #'   and `release_b` name the version and month (`"v1.0 2026-05"`),
 #'   `value_a` and `value_b` are `NA`, and `status` is the type of
-#'   change: `"break"`, `"partial"`, `"caveat"`, or `"reissued"`. A table
-#'   with zero rows means no documented differences.
+#'   change: `"break"` (from that month on), `"partial"` (a series, or part
+#'   of one, starts partway through the month) or `"caveat"` (that month
+#'   only). A table with zero rows means no documented differences.
 #'
 #' @family analysis
 #' @export
@@ -115,18 +126,25 @@
 aei_comparability <- function(releases = NULL,
                               source = c("claude_ai", "1p_api", "claude_code"),
                               months = NULL, version = "latest") {
-  source <- match.arg(source)
+  source <- .aei_choice(source, c("claude_ai", "1p_api", "claude_code"), "source")
   if (!is.null(months)) {
     if (!is.null(releases)) {
       cli::cli_abort("Pass {.arg releases} or {.arg months}, not both.")
     }
     return(.aei_comparability_months(months, source, version))
   }
-  if (!is.character(releases) || length(releases) < 2L) {
-    cli::cli_abort("{.arg releases} must be a character vector of at least two releases.")
+  if (!is.character(releases) || length(releases) < 2L || anyNA(releases)) {
+    cli::cli_abort(c(
+      "{.arg releases} must name at least two releases.",
+      "i" = "For example {.code c(\"2026-03-24\", \"2026-06-26\")}. For months, use {.arg months}."
+    ), call = NULL)
+  }
+  folder <- releases[releases %in% .aei_folders]
+  if (length(folder)) {
+    cli::cli_abort("{.val {folder[1L]}} is a folder of other tables, not a release.", call = NULL)
   }
   ids <- unique(vapply(releases, .aei_resolve_release, character(1L),
-                       allow_versioned = TRUE, USE.NAMES = FALSE))
+                       any_folder = TRUE, USE.NAMES = FALSE))
   if (length(ids) < 2L) {
     cli::cli_abort("{.arg releases} must name at least two different releases.")
   }
@@ -188,10 +206,11 @@ aei_comparability <- function(releases = NULL,
 # Check months of a versioned release against each other.
 .aei_comparability_months <- function(months, source, version) {
   version <- .aei_resolve_version(version)
-  m <- sort(.aei_months(months))
+  m <- sort(.aei_months(months, "months"))
   if (length(m) < 2L) {
     cli::cli_abort("{.arg months} must name at least two different months.")
   }
+  .aei_check_known_months(version, m)
   pairs <- lapply(seq_len(length(m) - 1L), function(i) {
     b <- .aei_breaks_between(version, source, m[i], m[i + 1L])
     data.frame(
@@ -269,28 +288,6 @@ aei_comparability <- function(releases = NULL,
   )
 }
 
-# Tell the user, once per aei_compare() call, how two releases differ
-# in sample or method. Signals a message of class
-# "aei_comparability_message" so it can be muffled selectively.
-.aei_comparability_inform <- function(flags, id_a, id_b, source) {
-  if (is.null(flags) || nrow(flags) == 0L) return(invisible(NULL))
-  na_text <- function(x) ifelse(is.na(x), "not documented", x)
-  lines <- sprintf("%s: %s (a) vs %s (b).", flags$label,
-                   na_text(flags$value_a), na_text(flags$value_b))
-  # cli interprets braces in bullet text; release documentation does not
-  # use them, but escape defensively.
-  lines <- gsub("\\}", "}}", gsub("\\{", "{{", lines))
-  cli::cli_inform(
-    c(
-      "Releases {.val {id_a}} and {.val {id_b}} are not fully comparable for {.val {source}}:",
-      stats::setNames(lines, rep("!", length(lines))),
-      "i" = "Changes partly reflect these differences. See {.fn aei_comparability} for details."
-    ),
-    class = "aei_comparability_message"
-  )
-  invisible(NULL)
-}
-
 # The note for a change of series: dated releases against a version
 # name the months the version re-issued; two versions point to the
 # changelog.
@@ -311,5 +308,116 @@ aei_comparability <- function(releases = NULL,
                   paste(unique(re$source), collapse = " and "),
                   ", so values for those months differ from the dated releases.")
   }
+  out
+}
+
+# Documented changes within each versioned release, transcribed from the
+# version README ("Changelog" and "Known Issues and Limitations"),
+# checked 2026-12-19. month is the first day of the affected month.
+.aei_series_breaks_tbl <- data.frame(
+  version = "v1.0",
+  month = c("2024-04-01", "2024-05-01",
+            "2026-04-01", "2026-04-01", "2026-04-01", "2026-04-01",
+            "2026-04-01", "2026-05-01",
+            "2026-08-01", "2026-09-01", "2026-09-01", "2026-10-01"),
+  source = c("claude_ai", "claude_ai",
+             "claude_ai", "claude_ai", "claude_code", "1p_api",
+             "claude_ai", "claude_ai",
+             "1p_api", "claude_ai", "claude_code", "claude_ai"),
+  type = c("caveat", "caveat",
+           "break", "partial", "partial", "partial",
+           "reissued", "reissued",
+           "break", "break", "break", "break"),
+  field = c("geolocation", "geolocation",
+            "sampling_method", "cowork_start", "series_start", "series_start",
+            "reissue", "reissue",
+            "api_scope", "session_scope", "session_scope", "products_sampling"),
+  label = c("Geolocation coverage", "Geolocation coverage",
+            "Sampling method", "Cowork coverage", "Series start", "Series start",
+            "Re-issued month", "Re-issued month",
+            "API traffic scope", "Session scope", "Session scope",
+            "Chat and Cowork sampling"),
+  note = c(
+    "A smaller share of conversations could be located, so country usage_pct may be lower than expected.",
+    "A smaller share of conversations could be located, so country usage_pct may be lower than expected.",
+    "The sampling method and the format of transcripts shown to the classifier changed.",
+    "The Cowork share begins partway through the month.",
+    "The series begins partway through the month.",
+    "The series begins partway through the month.",
+    "Rebuilt and re-issued in v1.0, so values differ from the 2026-06-26 release.",
+    "Rebuilt and re-issued in v1.0, so values differ from the 2026-06-26 release.",
+    "Some automated background calls made by Anthropic's systems are no longer included.",
+    "Cowork adds a subset of long-running sessions that cross midnight UTC, and chats can continue as Cowork sessions.",
+    "Adds a subset of long-running sessions that cross midnight UTC.",
+    "Chat and Cowork are sampled together, reflecting the unified Claude experience."
+  ),
+  stringsAsFactors = FALSE
+)
+
+# The list of changes above runs to the last month of the newest release known
+# when the package was built. A later month may have changes that are not on
+# it, and an empty answer would read as "nothing changed".
+.aei_months_unknown <- function(version, months) {
+  known <- .aei_known_versions[.aei_known_versions$version == version, ]
+  if (nrow(known) == 0L) return(months)
+  months[as.Date(months) > max(known$data_through)]
+}
+
+.aei_check_known_months <- function(version, months) {
+  if (min(months) < "2024-04-01") {
+    cli::cli_abort("The monthly series starts in April 2024, so {.arg months} cannot be earlier.",
+                   call = NULL)
+  }
+  new <- substr(.aei_months_unknown(version, months), 1L, 7L)
+  if (length(new)) {
+    cli::cli_warn(c(
+      "This version of the package does not know what changed in {.val {new}}.",
+      "i" = "Read the list of changes in {.code aei_download(\"{version}\", \"README.md\")}."
+    ), class = "aei_warning_unknown_changes")
+  }
+  invisible(NULL)
+}
+
+# Breaks for one version, optionally one source and a month window
+# ("YYYY-MM-01" bounds, inclusive).
+.aei_breaks_in <- function(version, source = NULL, from = NULL, to = NULL,
+                           tbl = .aei_series_breaks_tbl) {
+  out <- tbl[tbl$version == version, , drop = FALSE]
+  if (!is.null(source)) out <- out[out$source == source, , drop = FALSE]
+  if (!is.null(from))   out <- out[out$month >= from, , drop = FALSE]
+  if (!is.null(to))     out <- out[out$month <= to, , drop = FALSE]
+  rownames(out) <- NULL
+  out
+}
+
+# The bundled table with months as Date columns, as returned to users.
+.aei_breaks_as_dates <- function(b) {
+  start <- as.Date(b$month)
+  y <- as.integer(substr(b$month, 1L, 4L))
+  m <- as.integer(substr(b$month, 6L, 7L))
+  end <- as.Date(sprintf("%04d-%02d-01", ifelse(m == 12L, y + 1L, y),
+                         ifelse(m == 12L, 1L, m + 1L)))
+  data.frame(version = b$version, source = b$source,
+             date_start = start, date_end = end, type = b$type,
+             field = b$field, label = b$label, note = b$note,
+             stringsAsFactors = FALSE)
+}
+
+# Breaks relevant to comparing month a with month b of the same
+# version: lasting breaks and partial months after the earlier month up
+# to the later one, plus caveats and partial months on either month.
+# Re-issued months are left out: every month of a version is on the same
+# footing, and re-issue matters only against a dated release.
+.aei_breaks_between <- function(version, source, month_a, month_b,
+                                tbl = .aei_series_breaks_tbl) {
+  lo <- min(month_a, month_b)
+  hi <- max(month_a, month_b)
+  all <- .aei_breaks_in(version, source, tbl = tbl)
+  lasting <- all$type %in% c("break", "partial") & all$month > lo & all$month <= hi
+  on_month <- all$type %in% c("caveat", "partial") &
+    all$month %in% c(month_a, month_b)
+  out <- all[lasting | on_month, , drop = FALSE]
+  out <- out[!duplicated(out), , drop = FALSE]
+  rownames(out) <- NULL
   out
 }

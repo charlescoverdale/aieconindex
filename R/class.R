@@ -2,13 +2,11 @@
 
 #' The aei_tbl class
 #'
-#' An `aei_tbl` is a `data.frame` returned by all data-fetching
-#' functions in this package. It carries provenance metadata as the
-#' `aei_query` attribute, and dispatches a custom [print()],
-#' [summary()], and `[` method that preserves the metadata when the
-#' table is subset.
-#'
-#' Inspect the metadata directly with `attr(x, "aei_query")`.
+#' Every table this package returns is an `aei_tbl`: a `data.frame` that also
+#' records where it came from, in `attr(x, "aei_query")`: the release, the
+#' address of the file and the time it was read. The record is kept when rows
+#' or columns are picked out, and printing shows it on the first line.
+#' `as.data.frame(x)` gives a plain data frame.
 #'
 #' @name aei_tbl
 #' @aliases aei_tbl-class
@@ -96,10 +94,6 @@ summary.aei_tbl <- function(object, ...) {
   if (!is.null(q$release))  parts <- c(parts, paste0("release=", q$release))
   if (!is.null(q$facet))    parts <- c(parts, paste0("facet=", q$facet))
   if (!is.null(q$country))  parts <- c(parts, paste0("country=", q$country))
-  if (is.data.frame(q$comparability) && nrow(q$comparability) > 0L) {
-    n <- nrow(q$comparability)
-    parts <- c(parts, sprintf("%d comparability flag%s", n, if (n == 1L) "" else "s"))
-  }
   if (is.data.frame(q$breaks) && nrow(q$breaks) > 0L) {
     n <- nrow(q$breaks)
     parts <- c(parts, sprintf("%d documented break%s", n, if (n == 1L) "" else "s"))

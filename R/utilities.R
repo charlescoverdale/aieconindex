@@ -1,4 +1,4 @@
-# Internal helpers shared across aieconindex.
+# What the package knows about each release, and how a release is found.
 
 # Hugging Face base URLs for the Anthropic Economic Index dataset.
 .aei_dataset_id  <- "Anthropic/EconomicIndex"
@@ -52,7 +52,7 @@
 #     .aei_comparability_fields below.
 #
 # Used as a fallback when the live Hugging Face API listing cannot be
-# reached, and as the lookup for citation metadata in `aei_cite()`.
+# reached.
 .aei_known_releases <- data.frame(
   release_id   = c("release_2025_02_10", "release_2025_03_27",
                    "release_2025_09_15", "release_2026_01_15",
@@ -136,8 +136,8 @@
   stringsAsFactors   = FALSE
 )
 
-# Comparability fields checked by aei_comparability() and
-# aei_compare(), with the source each applies to and the note shown
+# Comparability fields checked by aei_comparability(), with the source
+# each applies to and the note shown
 # when two releases differ on it. `schema` and `series` are derived
 # from the release id by .aei_release_schema() and
 # .aei_release_series() rather than stored above.
@@ -215,8 +215,8 @@
 
 .aei_live_root <- function() {
   if (!is.null(.aei_live_cache$root)) return(.aei_live_cache$root)
-  listing <- tryCatch(.aei_hf_list(""), error = function(e) NULL)
-  if (is.null(listing) || nrow(listing) == 0L) return(NULL)
+  listing <- tryCatch(.aei_hf_list(""), aei_error_source = .aei_keep_reason)
+  if (is.null(listing)) return(NULL)
   .aei_live_cache$root <- listing
   listing
 }
@@ -235,76 +235,60 @@
   listing$path[listing$type == "directory" & .aei_is_versioned(listing$path)]
 }
 
-# Resolve a user-supplied release argument to a canonical release_id.
+# Folders that sit beside the releases and hold tables of their own. Only
+# aei_files() and aei_download() read them.
+.aei_folders <- c("labor_market_impacts", "robot_exposure")
+
+# Turn the `release` argument into the name of a folder on Hugging Face.
 # Accepts:
-#   - "latest"  : returns the most recent release_id by date, consulting
-#                 the live Hugging Face listing so that releases published
-#                 after this package version was built still resolve
-#                 (offline use degrades to the bundled list)
-#   - "2026_03_24" or "release_2026_03_24" : exact id (with or without prefix)
-#   - a Date or coercible string ("2026-03-24")
-#   - a versioned release ("v1.0"), only when `allow_versioned = TRUE`;
-#     functions that read the dated-release files refuse it and point to
-#     aei_panel(). "latest" always means the latest dated release.
-.aei_resolve_release <- function(release, releases = NULL,
-                                 allow_versioned = FALSE) {
-  if (is.null(releases)) {
-    releases <- .aei_known_releases
+#   - "latest": the newest dated release, including one published after this
+#     version of the package was built;
+#   - "2026-03-24", "2026_03_24", "release_2026_03_24" or a Date;
+#   - with any_folder = TRUE, a version of the monthly series ("v1.0") or one
+#     of .aei_folders. The functions that read dated releases refuse them.
+.aei_resolve_release <- function(release, any_folder = FALSE) {
+  if (inherits(release, "Date")) release <- as.character(release)
+  .aei_string(release, "release", "2026-03-24")
+  if (release %in% .aei_folders) {
+    if (any_folder) return(release)
+    cli::cli_abort(c(
+      "{.val {release}} is a folder of other tables, not a release.",
+      "i" = "Read them with {.fn aei_download}."
+    ), call = NULL)
   }
-  if (length(release) != 1L) {
-    cli::cli_abort("`release` must be a single value, got length {length(release)}.")
-  }
-  if (is.character(release) && .aei_is_versioned(release)) {
-    if (!allow_versioned) {
+  if (.aei_is_versioned(release)) {
+    if (!any_folder) {
       cli::cli_abort(c(
-        "{.val {release}} is a versioned monthly release, which this function does not read.",
+        "{.val {release}} is a version of the monthly series, which this function does not read.",
         "i" = "Read it with {.fn aei_panel}."
-      ))
+      ), call = NULL)
     }
-    known <- .aei_known_versions$version
-    if (!release %in% known) known <- union(known, .aei_live_versions())
-    if (!release %in% known) {
-      cli::cli_abort(c(
-        "Unknown versioned release {.val {release}}.",
-        "i" = "Known versions: {.val {sort(known)}}"
-      ))
-    }
-    return(release)
+    return(.aei_resolve_version(release))
   }
+  bundled <- .aei_known_releases$release_id
   if (identical(release, "latest")) {
-    ids <- union(releases$release_id, .aei_live_release_ids())
+    ids <- union(bundled, .aei_live_release_ids())
     latest <- ids[which.max(.aei_release_id_date(ids))]
-    if (!latest %in% releases$release_id) {
+    if (!latest %in% bundled) {
       cli::cli_inform(c(
-        "Resolved {.val latest} to {.val {latest}}, published after this aieconindex version was built.",
-        "i" = "Schema support may be partial; inspect with {.code aei_files({.val {latest}})}."
+        "{.val latest} is {.val {latest}}, which is newer than this version of the package.",
+        "i" = "Its layout may be new. List its files with {.code aei_files({.val {latest}})}."
       ))
     }
     return(latest)
   }
-  rel <- as.character(release)
-  if (rel %in% releases$release_id) return(rel)
-  candidate <- if (grepl("^release_", rel)) rel
-               else paste0("release_", gsub("-", "_", rel))
-  if (candidate %in% releases$release_id) return(candidate)
-  d <- tryCatch(suppressWarnings(as.Date(rel)),
-                error = function(e) as.Date(NA_character_))
-  if (length(d) == 1L && !is.na(d) && d %in% releases$release_date) {
-    return(releases$release_id[releases$release_date == d][1L])
-  }
-  # Releases published after this package version was built are not in
-  # the bundled table; fall back to the live Hugging Face listing.
+  id <- paste0("release_", gsub("-", "_", sub("^release_", "", release)))
+  if (id %in% bundled) return(id)
+  # Releases published since are found from the list on Hugging Face.
   live <- .aei_live_release_ids()
-  if (candidate %in% live) return(candidate)
-  if (length(d) == 1L && !is.na(d)) {
-    hit <- live[!is.na(.aei_release_id_date(live)) & .aei_release_id_date(live) == d]
-    if (length(hit)) return(hit[1L])
-  }
+  if (id %in% live) return(id)
+  offline <- length(live) == 0L
   cli::cli_abort(c(
-    "Could not resolve release {.val {release}}.",
-    "i" = "Known releases: {.val {sort(union(releases$release_id, live), decreasing = TRUE)}}",
-    "i" = "Use {.code aei_releases()} to see what is currently available on Hugging Face."
-  ))
+    "There is no release {.val {release}}.",
+    if (offline) .aei_reason(),
+    "i" = "Known releases: {.val {sort(union(bundled, live), decreasing = TRUE)}}",
+    "i" = if (offline) "Hugging Face could not be read, so a newer release would not be found."
+  ), call = NULL)
 }
 
 # Filename pattern for the main usage CSV of a release. The first two
@@ -344,11 +328,4 @@
   }
   if (i == 1L) return(paste0(as.integer(x), " B"))
   sprintf("%.1f %s", x, units[i])
-}
-
-# Compose a short user-agent string for HTTP requests.
-.aei_user_agent <- function() {
-  ver <- tryCatch(as.character(utils::packageVersion("aieconindex")),
-                  error = function(e) "0.0.0")
-  paste0("aieconindex/", ver, " (https://github.com/charlescoverdale/aieconindex)")
 }

@@ -89,9 +89,11 @@ which is bundled with the package for releases known when it was
 built. Parquet files are checked against the SHA-256 Hugging Face
 records for them, and their row count and columns against the
 manifest, so a conversion that lags behind the release is never read.
-A file that fails is discarded. Hashes use \code{tools::sha256sum()} (R
-4.5.0 or later) or, on older R, the 'digest' package; with neither,
-files are read unverified and a warning says so.
+A file that fails is discarded.
+
+\strong{Without the internet.} A pinned release that is already in the cache is
+read from there. For \code{"latest"}, the newest release in the cache is used,
+and a message says which one it is and why.
 
 \strong{Formats.} The \code{claude_ai} CSV of \code{v1.0} is about 1.9 GB (15
 million rows). Hugging Face also publishes a Parquet conversion of the
@@ -117,7 +119,8 @@ and May 2024 (re-issued months are not flagged: within a version every
 month is on the same footing). When the months read include one, a
 message of class
 \code{aei_comparability_message} says so and the changes are stored in
-\code{attr(x, "aei_query")$breaks}; see \code{\link[=aei_breaks]{aei_breaks()}}. Values are shares
+\code{attr(x, "aei_query")$breaks}, a data frame with the dates each change
+starts and ends. \code{\link[=aei_comparability]{aei_comparability()}} lists them too. Values are shares
 or averages of sampled usage within a source, geography and month.
 They do not measure total usage or its growth. For categories other
 than \code{"overall"}, also filter to one \code{hierarchy_level}.
@@ -143,13 +146,9 @@ uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
 }
 \seealso{
 Other core data:
-\code{\link[=aei_clusters]{aei_clusters()}},
 \code{\link[=aei_download]{aei_download()}},
 \code{\link[=aei_geography]{aei_geography()}},
 \code{\link[=aei_index]{aei_index()}},
-\code{\link[=aei_labor_market]{aei_labor_market()}},
-\code{\link[=aei_robot_exposure]{aei_robot_exposure()}},
-\code{\link[=aei_task_matches]{aei_task_matches()}},
 \code{\link[=aei_tasks]{aei_tasks()}}
 }
 \concept{core data}

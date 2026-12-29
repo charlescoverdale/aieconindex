@@ -44,7 +44,7 @@
     cli::cli_abort(c(
       "{.arg country} must be one or more country codes, such as {.val GBR}.",
       "i" = "Namibia is {.code \"NAM\"} or {.code \"NA\"} in quotes."
-    ))
+    ), call = NULL)
   }
   code <- toupper(trimws(country))
   i <- match(code, .aei_iso3)
@@ -56,7 +56,7 @@
     cli::cli_abort(c(
       "Unknown country code{?s}: {.val {bad}}.",
       "i" = "Use ISO 3166-1 codes, such as {.val GBR} or {.val GB}.", uk
-    ))
+    ), call = NULL)
   }
   data.frame(asked = country, iso3 = .aei_iso3[i], iso2 = .aei_iso2[i],
              stringsAsFactors = FALSE)

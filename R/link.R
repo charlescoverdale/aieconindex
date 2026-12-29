@@ -26,8 +26,9 @@
 #' **Occupations.** In [aei_panel()], rows with
 #' `category_name == "soc_occupation"` have O&ast;NET-SOC codes such as
 #' `"15-1252.00"` in `node_external_id` at `hierarchy_level` 0, and SOC
-#' major groups such as `"15"` at level 1. [aei_labor_market()] has SOC
-#' codes such as `"15-1252"` in `occ_code`. To go from the first to the
+#' major groups such as `"15"` at level 1. The exposure scores that
+#' [aei_download()] reads have SOC codes such as `"15-1252"` in `occ_code`. To
+#' go from the first to the
 #' second take the first seven characters, and add up the shares of the
 #' O&ast;NET occupations that then share a code. The dated releases up to
 #' 2026-03-24 give no occupation codes. The enriched table of 2025-09-15
@@ -58,8 +59,8 @@
 #' op <- options(aieconindex.cache_dir = tempdir())
 #' # Occupation codes for the exposure scores, and the robot index
 #' try({
-#'   exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
-#'   robots <- aei_robot_exposure("occupations")
+#'   exposure <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
+#'   robots <- aei_download("robot_exposure", "robot_exposure_occupations.csv")
 #'   robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
 #'   # Several O*NET occupations can share a SOC code, so average them first
 #'   robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)
@@ -71,15 +72,25 @@
 aei_link <- function(x, y, by,
                      type = c("left", "inner", "full"),
                      suffixes = c(".aei", ".y")) {
-  type <- match.arg(type)
-  if (!inherits(x, "aei_tbl")) {
-    cli::cli_abort("`x` must be an aei_tbl. Got {.cls {class(x)[1L]}}.")
+  type <- .aei_choice(type, c("left", "inner", "full"), "type")
+  if (missing(x) || !inherits(x, "aei_tbl")) {
+    cli::cli_abort(c(
+      "{.arg x} must be a table returned by this package.",
+      "i" = "Join in the other order, or use {.fn merge}, if your own table comes first."
+    ), call = NULL)
   }
-  if (!is.data.frame(y)) {
-    cli::cli_abort("`y` must be a data.frame. Got {.cls {class(y)[1L]}}.")
+  if (missing(y) || !is.data.frame(y)) {
+    cli::cli_abort("{.arg y} must be a data frame.", call = NULL)
   }
-  if (missing(by) || length(by) == 0L) {
-    cli::cli_abort("`by` must name at least one join column.")
+  if (missing(by) || !is.character(by) || length(by) == 0L || anyNA(by) || anyDuplicated(by)) {
+    cli::cli_abort(c(
+      "{.arg by} must name one or more columns to match on, each once.",
+      "i" = "For example {.code by = \"geo_id\"}, or {.code by = c(geo_id = \"iso3\")} if {.arg y} uses another name."
+    ), call = NULL)
+  }
+  if (!is.character(suffixes) || length(suffixes) != 2L || anyNA(suffixes)) {
+    cli::cli_abort("{.arg suffixes} must be two pieces of text, such as {.code c(\".aei\", \".y\")}.",
+                   call = NULL)
   }
   # c("geo_id", occ_code = "soc"): an unnamed entry has the same name in both
   by_y <- unname(by)
@@ -87,12 +98,11 @@ aei_link <- function(x, y, by,
   miss_x <- setdiff(by_x, names(x))
   miss_y <- setdiff(by_y, names(y))
   if (length(miss_x) || length(miss_y)) {
-    lines <- c(
-      if (length(miss_x)) sprintf("Missing in x: %s.", paste(miss_x, collapse = ", ")),
-      if (length(miss_y)) sprintf("Missing in y: %s.", paste(miss_y, collapse = ", "))
-    )
-    cli::cli_abort(c("Join columns not found.",
-                     stats::setNames(lines, rep("x", length(lines)))))
+    cli::cli_abort(c(
+      "{.arg by} names columns that are not there.",
+      if (length(miss_x)) c("x" = "{.arg x} has no {.val {miss_x}}. It has {.val {names(x)}}."),
+      if (length(miss_y)) c("x" = "{.arg y} has no {.val {miss_y}}. It has {.val {names(y)}}.")
+    ), call = NULL)
   }
   q <- attr(x, "aei_query")
   left <- as.data.frame(x)
