@@ -63,7 +63,9 @@ uk <- all[all$geo_id == "GBR" & all$category_name == "overall" &
 uk <- aei_panel(geo_id = "GBR", category_name = "overall", metric_id = "use_case_work_pct")
 ```
 
-A search of CRAN finds no other package for this index. [hfhub](https://CRAN.R-project.org/package=hfhub) and [huggingfaceR](https://CRAN.R-project.org/package=huggingfaceR) work with everything on Hugging Face, the site where Anthropic publishes it, but do not know what is in these files. Anthropic's own code, in Python, comes with the releases of February, March and September 2025.
+[hfhub](https://CRAN.R-project.org/package=hfhub) and [huggingfaceR](https://CRAN.R-project.org/package=huggingfaceR) work with everything on Hugging Face, the site where Anthropic publishes the index. Anthropic's own code, in Python, comes with the releases of February, March and September 2025.
+
+We found no package on CRAN for the index itself, so we built `aieconindex`. You ask for a country and a measure, and get those rows. It also tells you which months can't be compared with each other.
 
 ## Installation
 
