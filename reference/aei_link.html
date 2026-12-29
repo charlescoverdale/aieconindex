@@ -23,8 +23,7 @@ came from."></head><body>
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/aieconindex.html">Get started</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/five-charts.html">Showcase</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/five-charts.html">Showcase</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/observed-exposure.html">Concepts</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -119,8 +118,9 @@ the 2026-06-26 release and in <code><a href="aei_geography.html">aei_geography()
 <p><strong>Occupations.</strong> In <code><a href="aei_panel.html">aei_panel()</a></code>, rows with
 <code>category_name == "soc_occupation"</code> have O*NET-SOC codes such as
 <code>"15-1252.00"</code> in <code>node_external_id</code> at <code>hierarchy_level</code> 0, and SOC
-major groups such as <code>"15"</code> at level 1. <code><a href="aei_labor_market.html">aei_labor_market()</a></code> has SOC
-codes such as <code>"15-1252"</code> in <code>occ_code</code>. To go from the first to the
+major groups such as <code>"15"</code> at level 1. The exposure scores that
+<code><a href="aei_download.html">aei_download()</a></code> reads have SOC codes such as <code>"15-1252"</code> in <code>occ_code</code>. To
+go from the first to the
 second take the first seven characters, and add up the shares of the
 O*NET occupations that then share a code. The dated releases up to
 2026-03-24 give no occupation codes. The enriched table of 2025-09-15
@@ -132,12 +132,7 @@ and <code><a href="aei_tasks.html">aei_tasks()</a></code> links the text of a ta
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other analysis:
-<code><a href="aei_break_dummies.html">aei_break_dummies()</a></code>,
-<code><a href="aei_breaks.html">aei_breaks()</a></code>,
-<code><a href="aei_comparability.html">aei_comparability()</a></code>,
-<code><a href="aei_compare.html">aei_compare()</a></code>,
-<code><a href="aei_compare_months.html">aei_compare_months()</a></code>,
-<code><a href="aei_concentration.html">aei_concentration()</a></code></p></div>
+<code><a href="aei_comparability.html">aei_comparability()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -146,8 +141,8 @@ and <code><a href="aei_tasks.html">aei_tasks()</a></code> links the text of a ta
 <span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>aieconindex.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># Occupation codes for the exposure scores, and the robot index</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="op">{</span></span>
-<span>  <span class="va">exposure</span> <span class="op">&lt;-</span> <span class="fu"><a href="aei_labor_market.html">aei_labor_market</a></span><span class="op">(</span><span class="st">"job_exposure"</span>, vintage <span class="op">=</span> <span class="st">"2026_12"</span><span class="op">)</span></span>
-<span>  <span class="va">robots</span> <span class="op">&lt;-</span> <span class="fu"><a href="aei_robot_exposure.html">aei_robot_exposure</a></span><span class="op">(</span><span class="st">"occupations"</span><span class="op">)</span></span>
+<span>  <span class="va">exposure</span> <span class="op">&lt;-</span> <span class="fu"><a href="aei_download.html">aei_download</a></span><span class="op">(</span><span class="st">"labor_market_impacts"</span>, <span class="st">"2026_12/job_exposure.csv"</span><span class="op">)</span></span>
+<span>  <span class="va">robots</span> <span class="op">&lt;-</span> <span class="fu"><a href="aei_download.html">aei_download</a></span><span class="op">(</span><span class="st">"robot_exposure"</span>, <span class="st">"robot_exposure_occupations.csv"</span><span class="op">)</span></span>
 <span>  <span class="va">robots</span><span class="op">$</span><span class="va">occ_code</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">robots</span><span class="op">$</span><span class="va">onetsoc_code</span>, <span class="fl">1</span>, <span class="fl">7</span><span class="op">)</span></span>
 <span>  <span class="co"># Several O*NET occupations can share a SOC code, so average them first</span></span>
 <span>  <span class="va">robots</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">robot_exposure_index</span> <span class="op">~</span> <span class="va">occ_code</span>, <span class="va">robots</span>, <span class="va">mean</span><span class="op">)</span></span>

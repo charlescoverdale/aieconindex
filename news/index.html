@@ -15,8 +15,7 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/aieconindex.html">Get started</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/five-charts.html">Showcase</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/five-charts.html">Showcase</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/observed-exposure.html">Concepts</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -43,79 +42,107 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="aieconindex-development-version">aieconindex (development version)<a class="anchor" aria-label="anchor" href="#aieconindex-development-version"></a></h2>
-<p>Planned as 0.3.0. Adds the monthly series that Anthropic began publishing on 2026-12-15, the robot exposure ratings and the December 2026 labour market scores. It also corrects most of the functions for the dated releases, so results change.</p>
+<p>Planned as 0.3.0. Adds the monthly series that Anthropic began publishing on 15 December 2026, and corrects the functions for the older releases, so results change.</p>
 <div class="section level3">
-<h3 id="results-that-change-development-version">Results that change<a class="anchor" aria-label="anchor" href="#results-that-change-development-version"></a></h3>
-<ul><li>
-<code><a href="../reference/aei_compare.html">aei_compare()</a></code> matches rows on every column that identifies them. It matched on <code>cluster_name</code>, <code>facet</code> and <code>variable</code> alone, and so paired each value with every country’s: comparing 2025-09-15 with 2026-03-24 gave 4,772,560 rows, where 34,266 are true matches. Discard comparisons made with 0.2.2 or earlier between releases from 2025-09-15 on. US states now match although Anthropic renamed them in January 2026, and rows come back in a set order.</li>
-<li>
-<code><a href="../reference/aei_concentration.html">aei_concentration()</a></code> leaves out the rows <code>"not_classified"</code> and <code>"none"</code>, and says so. They were counted as if they were tasks: for UK tasks in September 2025 the index was 669 and is now 56. Pass <code>exclude = NULL</code> for the old behaviour.</li>
-<li>Rows for Namibia are kept. Its two-letter code is <code>"NA"</code>, which was read as a missing value.</li>
-<li>
-<code><a href="../reference/aei_labor_market.html">aei_labor_market()</a></code> reads the December 2026 scores by default. Pass <code>vintage = "2026_03"</code> for the scores 0.2.2 returned.</li>
-<li>
-<code><a href="../reference/aei_link.html">aei_link()</a></code> keeps the order of your rows and no longer matches a missing key to a missing key.</li>
-<li>
-<code><a href="../reference/aei_cite.html">aei_cite()</a></code> gives the authors and title that Anthropic’s dataset page gives for each release. The titles were our own wording.</li>
-<li>
-<code><a href="../reference/aei_cache_clear.html">aei_cache_clear()</a></code> deletes only files that aieconindex downloaded. If <code>options(aieconindex.cache_dir = )</code> pointed at a folder with other work in it, everything there was deleted, subfolders included. The default folder was never affected. <code><a href="../reference/aei_cache_info.html">aei_cache_info()</a></code> counts the same files, and names in the result are relative to the cache folder.</li>
-</ul></div>
+<h3 id="cut-to-ten-functions-development-version">Cut to ten functions<a class="anchor" aria-label="anchor" href="#cut-to-ten-functions-development-version"></a></h3>
+<p>The package had 22 functions. Most of the faults were in the ones that read a single file or wrapped a few lines of R. It now does one job: find what Anthropic has published, read it, and say what can be compared. <code><a href="../reference/aei_download.html">aei_download()</a></code> reads any file, including the exposure scores.</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
+<th>Use instead</th>
+</tr></thead><tbody><tr><td><code>aei_labor_market()</code></td>
+<td>
+<code>aei_download("labor_market_impacts", "2026_12/job_exposure.csv")</code>, and the same with <code>task_penetration.csv</code>. The scores that 0.2.2 returned are in the folder <code>2026_03</code>
+</td>
+</tr><tr><td><code>aei_clusters()</code></td>
+<td><code>aei_download("2025-09-15", "data/output/request_hierarchy_tree_claude_ai.json")</code></td>
+</tr><tr><td><code>aei_compare()</code></td>
+<td>Read both releases, then <code>merge(a, b, by = "task_name")</code> for the first two. For 2025-09-15 to 2026-03-24, <code>merge(a, b, by = c("geo_id", "geography", "facet", "level", "variable", "cluster_name"))</code>: leave out the dates, which differ</td>
+</tr><tr><td><code>aei_concentration()</code></td>
+<td>With <code>p</code> the shares in per cent, <code>sum(p^2)</code>. First leave out the rows called <code>none</code> and <code>not_classified</code>
+</td>
+</tr><tr><td><code>aei_cite()</code></td>
+<td>
+<code>citation("aieconindex")</code>, and for one release the <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex" class="external-link">page of the dataset</a>
+</td>
+</tr><tr><td>
+<code>aei_cache_dir()</code>, <code>aei_cache_info()</code>
+</td>
+<td><code>list.files(tools::R_user_dir("aieconindex", "cache"), recursive = TRUE)</code></td>
+</tr></tbody></table><p>Five more were only ever in the development version:</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
+<th>Use instead</th>
+</tr></thead><tbody><tr><td><code>aei_task_matches()</code></td>
+<td>
+<code>aei_download("labor_market_impacts", "2026_12/task_matches.csv")</code>. A task without a match is empty text, not <code>NA</code>, and task ids are numbers, not text</td>
+</tr><tr><td><code>aei_robot_exposure()</code></td>
+<td>
+<code>aei_download("robot_exposure", "robot_exposure_occupations.csv")</code>, or <code>robot_exposure_tasks.csv</code>, where a cell without a value is empty text and task ids are numbers</td>
+</tr><tr><td><code>aei_breaks()</code></td>
+<td>
+<code>attr(x, "aei_query")$breaks</code>, where <code>x</code> comes from <code><a href="../reference/aei_panel.html">aei_panel()</a></code>, or <code>aei_comparability(months = )</code>
+</td>
+</tr><tr><td><code>aei_break_dummies()</code></td>
+<td>
+<code>as.integer(x$date_start &gt;= as.Date("2026-10-01"))</code>, for each month that <code><a href="../reference/aei_panel.html">aei_panel()</a></code> lists</td>
+</tr><tr><td><code>aei_compare_months()</code></td>
+<td>Give <code><a href="../reference/aei_panel.html">aei_panel()</a></code> both months, then <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code> the two halves by every column but the dates and <code>value</code>
+</td>
+</tr></tbody></table></div>
 <div class="section level3">
-<h3 id="functions-that-did-not-work-development-version">Functions that did not work<a class="anchor" aria-label="anchor" href="#functions-that-did-not-work-development-version"></a></h3>
+<h3 id="results-that-were-wrong-development-version">Results that were wrong<a class="anchor" aria-label="anchor" href="#results-that-were-wrong-development-version"></a></h3>
+<p>These faults are in version 0.2.2.</p>
 <ul><li>
 <code><a href="../reference/aei_index.html">aei_index()</a></code> failed for the first two releases, 2025-02-10 and 2025-03-27. It now returns their task shares.</li>
 <li>
-<code><a href="../reference/aei_geography.html">aei_geography()</a></code> failed for 2026-01-15 and 2026-03-24. It now reads all four dated releases that have countries. <code>country</code> takes two- or three-letter codes for any of them, and an unknown code is an error.</li>
+<code><a href="../reference/aei_geography.html">aei_geography()</a></code> failed for 2026-01-15 and 2026-03-24. It now reads all four releases that have countries. <code>country</code> takes two-letter or three-letter codes for any of them, and an unknown code is an error.</li>
+<li>Rows for Namibia were lost. Its two-letter code is <code>"NA"</code>, which was read as a missing value.</li>
 <li>
-<code><a href="../reference/aei_clusters.html">aei_clusters()</a></code> failed unless a release was named, because only 2025-09-15 has the tree of request topics. That release is now the default.</li>
-<li>
-<code><a href="../reference/aei_download.html">aei_download()</a></code> accepts a path as <code><a href="../reference/aei_files.html">aei_files()</a></code> prints it, with the release folder in front.</li>
+<code><a href="../reference/aei_link.html">aei_link()</a></code> matched a missing key to a missing key, and changed the order of your rows. It now warns when no key matches, or when a key repeated in <code>y</code> repeats your rows.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="the-monthly-series-development-version">The monthly series<a class="anchor" aria-label="anchor" href="#the-monthly-series-development-version"></a></h3>
-<ul><li>New <code><a href="../reference/aei_panel.html">aei_panel()</a></code> reads the monthly series, version <code>v1.0</code> on: Claude chat and Cowork (<code>"claude_ai"</code>) from April 2024, and Claude Code and the first-party API from April 2026. It filters while reading, so one country’s series does not need the whole 1.9 GB file in memory. With ‘arrow’ installed it downloads Hugging Face’s Parquet copy instead, about 400 MB. Both give the same table. A filter that matches nothing gives a warning that lists what there is.</li>
+<ul><li>New <code><a href="../reference/aei_panel.html">aei_panel()</a></code> reads the monthly series, version <code>v1.0</code> on: Claude chat and Cowork (<code>"claude_ai"</code>) from April 2024, and Claude Code and the first-party API from April 2026. It filters while reading, so one country’s series does not need the whole 1.9 GB file in memory. With ‘arrow’ installed it downloads Hugging Face’s Parquet copy, about 400 MB. Both give the same table.</li>
 <li>
-<code>version</code> and <code>release</code> can be pinned. Anthropic updates the files in place each month, so a pinned release is read from the Hugging Face commit that published it. Each file is checked against its published SHA-256 before it is used.</li>
-<li>New <code><a href="../reference/aei_compare_months.html">aei_compare_months()</a></code> puts two months side by side.</li>
-<li>New <code><a href="../reference/aei_breaks.html">aei_breaks()</a></code> lists the months where Anthropic says measurement changed, with dates for shading a chart, and <code><a href="../reference/aei_break_dummies.html">aei_break_dummies()</a></code> adds them to a panel as dummy variables. <code><a href="../reference/aei_panel.html">aei_panel()</a></code> and <code><a href="../reference/aei_compare_months.html">aei_compare_months()</a></code> say when the months read include one.</li>
+<code>version</code> and <code>release</code> can be pinned. Anthropic replaces the files each month, so a pinned release is read from the commit on Hugging Face that published it. Each file is checked against its published SHA-256 before it is used.</li>
+<li>It says when the months you read include one in which Anthropic changed the measurement, and when a month is newer than the changes that the package knows about.</li>
+<li>A filter that matches nothing gives a warning that lists what there is.</li>
 <li>
-<code><a href="../reference/aei_releases.html">aei_releases()</a></code>, <code><a href="../reference/aei_files.html">aei_files()</a></code>, <code><a href="../reference/aei_download.html">aei_download()</a></code> and <code><a href="../reference/aei_cite.html">aei_cite()</a></code> work with <code>"v1.0"</code>.</li>
+<code><a href="../reference/aei_releases.html">aei_releases()</a></code>, <code><a href="../reference/aei_files.html">aei_files()</a></code> and <code><a href="../reference/aei_download.html">aei_download()</a></code> work with <code>"v1.0"</code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="what-differs-between-releases-development-version">What differs between releases<a class="anchor" aria-label="anchor" href="#what-differs-between-releases-development-version"></a></h3>
-<ul><li>New <code><a href="../reference/aei_comparability.html">aei_comparability()</a></code> lists the documented differences between releases, or between months: the plans and products sampled, the sample window, the model that classifies conversations, the edition of O*NET, how tasks are chosen, the rule for leaving out small places, and the layout of the file. Where Anthropic’s documents disagree the status is <code>"conflicting"</code>, and where they are silent it is <code>"undocumented"</code>. Thanks to Utku Kosman, whose work on convergence between countries raised the change in plans sampled and the conflicting sources.</li>
+<ul><li>New <code><a href="../reference/aei_comparability.html">aei_comparability()</a></code> lists the documented differences between releases, or between months: the plans and products sampled, the sample window, the conversations left out, the model that classifies them, the edition of O*NET, how tasks are chosen, the list of request topics, the rule for leaving out small places, and the layout of the file. Where Anthropic’s documents disagree the status is <code>"conflicting"</code>, and where they are silent it is <code>"undocumented"</code>. Thanks to Utku Kosman, whose work on convergence between countries raised the change in plans sampled and the conflicting sources.</li>
 <li>
-<code><a href="../reference/aei_compare.html">aei_compare()</a></code> says when the two releases differ in these ways and stores the list in <code>attr(x, "aei_query")$comparability</code>. It refuses to compare releases whose tables have different layouts, unless <code>by</code> names columns to match on, and tables whose keys repeat.</li>
-<li>
-<code><a href="../reference/aei_releases.html">aei_releases()</a></code> returns the same facts for every release.</li>
+<code><a href="../reference/aei_releases.html">aei_releases()</a></code> gives the same facts for every release, newest first.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="labour-market-and-robots-development-version">Labour market and robots<a class="anchor" aria-label="anchor" href="#labour-market-and-robots-development-version"></a></h3>
+<h3 id="downloads-development-version">Downloads<a class="anchor" aria-label="anchor" href="#downloads-development-version"></a></h3>
 <ul><li>
-<code><a href="../reference/aei_labor_market.html">aei_labor_market()</a></code> gains <code>vintage</code>: <code>"2026_03"</code>, the scores in the March 2026 report, or <code>"2026_12"</code>, rebuilt with a better match between editions of O*NET.</li>
-<li>New <code><a href="../reference/aei_task_matches.html">aei_task_matches()</a></code> returns that match, with how each task was matched.</li>
-<li>New <code><a href="../reference/aei_robot_exposure.html">aei_robot_exposure()</a></code> reads the ratings published with “What work can robots do?”: an index for 923 occupations and ratings for 18,796 tasks.</li>
+<code><a href="../reference/aei_download.html">aei_download()</a></code> and <code><a href="../reference/aei_files.html">aei_files()</a></code> accept the folders <code>"labor_market_impacts"</code> and <code>"robot_exposure"</code>, and a path as <code><a href="../reference/aei_files.html">aei_files()</a></code> prints it.</li>
+<li>While Hugging Face is down, saved files are read. <code><a href="../reference/aei_index.html">aei_index()</a></code>, <code><a href="../reference/aei_geography.html">aei_geography()</a></code> and <code><a href="../reference/aei_tasks.html">aei_tasks()</a></code> used to fail even when the file was already on the computer. They now use it, with a warning that gives its date.</li>
+<li>A web page, an empty reply or a download that was cut short is never saved as data, and never replaces a good copy. If the reply is not what was asked for, or a table has lost a column, you get an error that says so.</li>
+<li>Errors give the reason, in place of “check your internet connection”, and have classes such as <code>aei_error_not_found</code>, for use with <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code>. A server that asks for a wait of over 20 seconds gives an error at once.</li>
+<li>
+<code><a href="../reference/aei_cache_clear.html">aei_cache_clear()</a></code> deletes only files that aieconindex downloaded. If you had pointed <code>options(aieconindex.cache_dir = )</code> at a folder that held your own work, it deleted everything in it, including subfolders. The default folder was never affected.</li>
+<li>Arguments are checked before anything is downloaded.</li>
+<li>The packages ‘openssl’ and ‘rlang’ are now needed. ‘httr2’ already installs both.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="messages-errors-and-downloads-development-version">Messages, errors and downloads<a class="anchor" aria-label="anchor" href="#messages-errors-and-downloads-development-version"></a></h3>
-<ul><li><p>The examples no longer stop with an error when Hugging Face is down or has changed, as CRAN’s policy on internet resources asks.</p></li>
-<li><p><code><a href="../reference/aei_link.html">aei_link()</a></code> warns when no key matches, or when a key repeated in <code>y</code> repeats your rows.</p></li>
-<li><p><code><a href="../reference/aei_geography.html">aei_geography()</a></code> warns when a place has no rows, and says when a source or release has no countries.</p></li>
-<li><p>Files are downloaded under a temporary name, so a failed download never damages a file already in the cache. If a file cannot be fetched, the message gives the reason, in place of “check your internet connection”. A server that asks for a wait of over 20 seconds gives an error at once.</p></li>
-<li><p>Errors and warnings have classes, such as <code>aei_error_not_found</code> and <code>aei_error_connection</code>, for use with <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code>.</p></li>
-</ul></div>
-<div class="section level3">
-<h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
-<ul><li>A website, <a href="https://charlescoverdale.github.io/aieconindex/" class="uri">https://charlescoverdale.github.io/aieconindex/</a>, with two articles: “The Economic Index in five charts” and “What observed exposure measures”.</li>
-<li>The help pages, README and guide have been checked against Anthropic’s documentation for every release. Among the corrections: subregions of every country, not only US states, are published from January 2026, and the task statements ship with the first three releases. The numbers and output shown are now made by running the code.</li>
-<li>The tests now run on rows cut from Anthropic’s own files.</li>
-<li>‘arrow’ and ‘digest’ are suggested, the second to check downloads on R before 4.5.0.</li>
+<h3 id="if-you-used-a-removed-function-development-version">If you used a removed function<a class="anchor" aria-label="anchor" href="#if-you-used-a-removed-function-development-version"></a></h3>
+<p>These faults are in version 0.2.2 too:</p>
+<ul><li>
+<code>aei_compare()</code> matched rows on <code>cluster_name</code>, <code>facet</code> and <code>variable</code> alone, and so paired each value with every country’s. Comparing 2025-09-15 with 2026-03-24 gave 4,772,560 rows, where matching the place and the level as well gives 30,170. Discard comparisons between releases from 2025-09-15 on.</li>
+<li>
+<code>aei_concentration()</code> counted the rows <code>"not_classified"</code> and <code>"none"</code> as if they were tasks. For UK tasks in September 2025 the index was 669, and should have been 56.</li>
+<li>
+<code>aei_clusters()</code> failed unless you named the release 2025-09-15.</li>
+<li>
+<code>aei_cite()</code> gave titles for the releases that were our own wording.</li>
 </ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="aieconindex-022">aieconindex 0.2.2<a class="anchor" aria-label="anchor" href="#aieconindex-022"></a></h2><p class="text-muted">CRAN release: 2026-12-18</p>
 <ul><li>
-<code><a href="../reference/aei_labor_market.html">aei_labor_market()</a></code> works again. On 2026-12-16 Anthropic moved the labour market tables on Hugging Face into dated vintage folders, so every call in 0.2.1 failed with “File not found on Hugging Face”. The function now reads the <code>2026_03/</code> folder, whose files are byte-identical to the ones 0.2.1 read, so results are unchanged.</li>
+<code>aei_labor_market()</code> works again. On 2026-12-16 Anthropic moved the labour market tables on Hugging Face into dated vintage folders, so every call in 0.2.1 failed with “File not found on Hugging Face”. The function now reads the <code>2026_03/</code> folder, whose files are byte-identical to the ones 0.2.1 read, so results are unchanged.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.1" id="aieconindex-021">aieconindex 0.2.1<a class="anchor" aria-label="anchor" href="#aieconindex-021"></a></h2><p class="text-muted">CRAN release: 2026-12-02</p>
@@ -133,7 +160,7 @@
 <li>
 <code><a href="../reference/aei_geography.html">aei_geography()</a></code> understands the monthly schema’s <code>geo_level</code> column and ISO 3166-2 subregion codes, gains a <code>"subregion"</code> level, maps <code>"state_us"</code> onto US subregions (<code>geo_id</code> starting <code>"US-"</code>) for monthly releases, and now defaults to <code>release = "latest"</code>.</li>
 <li>
-<code><a href="../reference/aei_compare.html">aei_compare()</a></code> chooses its default join keys from the schema the two releases share (<code>by = NULL</code> is the new default) and filters monthly releases, which can ship several calendar months in one file, to their most recent <code>date_start</code> window before joining.</li>
+<code>aei_compare()</code> chooses its default join keys from the schema the two releases share (<code>by = NULL</code> is the new default) and filters monthly releases, which can ship several calendar months in one file, to their most recent <code>date_start</code> window before joining.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="live-release-resolution-0-2-0">Live release resolution<a class="anchor" aria-label="anchor" href="#live-release-resolution-0-2-0"></a></h3>
@@ -144,14 +171,14 @@
 <div class="section level3">
 <h3 id="new-functions-0-2-0">New functions<a class="anchor" aria-label="anchor" href="#new-functions-0-2-0"></a></h3>
 <ul><li>
-<code><a href="../reference/aei_labor_market.html">aei_labor_market()</a></code> fetches the standalone <code>labor_market_impacts</code> tables (<code>"job_exposure"</code>, <code>"task_penetration"</code>) that Anthropic publishes alongside the dated releases.</li>
+<code>aei_labor_market()</code> fetches the standalone <code>labor_market_impacts</code> tables (<code>"job_exposure"</code>, <code>"task_penetration"</code>) that Anthropic publishes alongside the dated releases.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="fixes-0-2-0">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-2-0"></a></h3>
 <ul><li>
-<code><a href="../reference/aei_concentration.html">aei_concentration()</a></code> documentation claimed the input scale was detected automatically; it is not, and the docs now describe the actual behaviour. A new <code>rescale</code> argument normalises shares to percentages summing to 100 before computing HHI and CR_n, for use on filtered subsets whose shares no longer total 100.</li>
+<code>aei_concentration()</code> documentation claimed the input scale was detected automatically; it is not, and the docs now describe the actual behaviour. A new <code>rescale</code> argument normalises shares to percentages summing to 100 before computing HHI and CR_n, for use on filtered subsets whose shares no longer total 100.</li>
 <li>
-<code><a href="../reference/aei_cite.html">aei_cite()</a></code> and <code><a href="../reference/aei_releases.html">aei_releases()</a></code> now carry a report URL for the 2026-03-24 release (previously <code>NA</code>).</li>
+<code>aei_cite()</code> and <code><a href="../reference/aei_releases.html">aei_releases()</a></code> now carry a report URL for the 2026-03-24 release (previously <code>NA</code>).</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -159,7 +186,7 @@
 <p>CRAN maintenance release addressing a check-system issue raised by the CRAN team on 2026-05-31.</p>
 <ul><li>The <code>\donttest{}</code> example for <code><a href="../reference/aei_link.html">aei_link()</a></code> fetched a release file into the persistent user cache (<code><a href="https://rdrr.io/r/tools/userdir.html" class="external-link">tools::R_user_dir()</a></code>) rather than a temporary directory, so it left data behind on the CRAN check machines. The example now redirects the cache to <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code>, matching every other example in the package.</li>
 <li>
-<code><a href="../reference/aei_cache_dir.html">aei_cache_dir()</a></code> now redirects to a session-temporary directory when it detects an <code>R CMD check</code> run, so the package cannot write to persistent storage during checks even if an example, test, or vignette omits the redirect.</li>
+<code>aei_cache_dir()</code> now redirects to a session-temporary directory when it detects an <code>R CMD check</code> run, so the package cannot write to persistent storage during checks even if an example, test, or vignette omits the redirect.</li>
 <li>Removed the <code>bls.gov/soc/</code> reference link from the help page and README. The page returns HTTP 403 to automated URL checkers; the Standard Occupational Classification is still cited by name.</li>
 </ul></div>
     <div class="section level2">
@@ -179,7 +206,7 @@
 <div class="section level3">
 <h3 id="structured-access-0-1-0">Structured access<a class="anchor" aria-label="anchor" href="#structured-access-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/aei_clusters.html">aei_clusters()</a></code> returns the request-hierarchy tree (Clio output) as a parsed nested list. Released from 2025-09-15 onwards.</li>
+<code>aei_clusters()</code> returns the request-hierarchy tree (Clio output) as a parsed nested list. Released from 2025-09-15 onwards.</li>
 <li>
 <code><a href="../reference/aei_tasks.html">aei_tasks()</a></code> returns the bundled O*NET task statements (released with the 2025-03-27 snapshot).</li>
 <li>
@@ -188,20 +215,20 @@
 <div class="section level3">
 <h3 id="analysis-0-1-0">Analysis<a class="anchor" aria-label="anchor" href="#analysis-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/aei_compare.html">aei_compare()</a></code> produces a release-on-release diff of the same metric across two AEI snapshots, returning shared keys plus <code>value_a</code>, <code>value_b</code>, <code>delta</code>, and <code>pct_change</code>.</li>
+<code>aei_compare()</code> produces a release-on-release diff of the same metric across two AEI snapshots, returning shared keys plus <code>value_a</code>, <code>value_b</code>, <code>delta</code>, and <code>pct_change</code>.</li>
 <li>
 <code><a href="../reference/aei_link.html">aei_link()</a></code> is a generic merge helper that preserves the <code>aei_tbl</code> class and provenance metadata. Use it to splice the AEI to your own data on a shared key (country code, occupational identifier, cluster name, etc.). Supports left, inner, and full joins.</li>
 <li>
-<code><a href="../reference/aei_concentration.html">aei_concentration()</a></code> computes the Herfindahl-Hirschman Index, top-N concentration ratios (CR4 by default), and Shannon entropy on a vector of usage shares. Auto-detects the share column and supports per-group computation.</li>
+<code>aei_concentration()</code> computes the Herfindahl-Hirschman Index, top-N concentration ratios (CR4 by default), and Shannon entropy on a vector of usage shares. Auto-detects the share column and supports per-group computation.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="reproducibility-0-1-0">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/aei_cite.html">aei_cite()</a></code> returns a citation in plain text, BibTeX, or <code>bibentry</code> form, including the methodological source paper of Handa et al.
+<code>aei_cite()</code> returns a citation in plain text, BibTeX, or <code>bibentry</code> form, including the methodological source paper of Handa et al.
 <ol start="2025" style="list-style-type: decimal"><li>by default.</li>
 </ol></li>
 <li>
-<code><a href="../reference/aei_cache_info.html">aei_cache_info()</a></code>, <code><a href="../reference/aei_cache_clear.html">aei_cache_clear()</a></code>, and <code><a href="../reference/aei_cache_dir.html">aei_cache_dir()</a></code> manage the local data cache.</li>
+<code>aei_cache_info()</code>, <code><a href="../reference/aei_cache_clear.html">aei_cache_clear()</a></code>, and <code>aei_cache_dir()</code> manage the local data cache.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="s3-class-0-1-0">S3 class<a class="anchor" aria-label="anchor" href="#s3-class-0-1-0"></a></h3>

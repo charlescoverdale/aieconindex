@@ -19,8 +19,6 @@ the numbers here do not move when Anthropic adds a month.
 ``` r
 
 library(aieconindex)
-
-breaks <- aei_breaks("v1.0", source = "claude_ai")
 ```
 
 ## 1. Coding’s share of Claude use peaked in 2025
@@ -35,6 +33,7 @@ groups <- aei_panel("claude_ai", geo_id = c("GLOBAL", "GBR"),
                     category_name = "soc_occupation", hierarchy_level = 1,
                     metric_id = "pct", version = "v1.0", release = "2026-10")
 coding <- groups[groups$node_name == "Computer and Mathematical", ]
+breaks <- attr(groups, "aei_query")$breaks    # months in which the measurement changed
 ```
 
 ![Line chart of the share of Claude conversations whose task belongs to
@@ -52,12 +51,13 @@ Sonnet](https://www.anthropic.com/news/claude-3-5-sonnet) in late June
 March 2025, before falling back. The UK followed the same path, peaking
 at 32.7% in March 2025.
 
-The grey bands come straight from
-[`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md):
-the months where Anthropic changed how `claude_ai` is sampled. A series
-that moves across one of them may be moving because the measurement
-changed. Here most of the decline is already in place by March 2026, so
-the breaks are not the story, but they are the first thing to rule out.
+The grey bands are the months where Anthropic changed how `claude_ai` is
+sampled, which come with every table that
+[`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md)
+returns. A series that moves across one of them may be moving because
+the measurement changed. Here most of the decline is already in place by
+March 2026, so the breaks are not the story, but they are the first
+thing to rule out.
 
 ## 2. Ten European countries have overtaken Britain
 
@@ -65,7 +65,7 @@ The Anthropic AI Usage Index divides a country’s share of located
 conversations by its share of the working-age population, among the
 countries published that month. A value of 1 means use in proportion to
 population. Here it is for the UK, the US and every member of the EU and
-EFTA:
+EFTA but Liechtenstein, which has never been published:
 
 ``` r
 
@@ -90,18 +90,18 @@ chart.
 
 ![Dumbbell chart of the Anthropic AI Usage Index in June 2024 and
 October 2026 for the UK, the US and 27 EU and EFTA countries. In June
-2024 the UK, at 3.70, was above every other European country shown. By
+2024 the UK, at 3.70, was above every EU and EFTA country shown. By
 October 2026 the UK had fallen to 2.89 and ten European countries were
 above it, led by Switzerland and
 France.](figures/five-europe-chart-1.png)
 
-In June 2024 the UK’s index was 3.70, ahead of every other European
-country published; France stood at 1.01. By October 2026 France was at
-3.88 and the UK at 2.89, below ten of the 27 other countries shown.
-Luxembourg, Iceland and Malta, published since, are above it too. The
-chart starts in June 2024 because Anthropic warns that fewer
-conversations could be located in April and May 2024, which depresses
-country shares in those months.
+In June 2024 the UK’s index was 3.70, ahead of every EU and EFTA country
+published; France stood at 1.01. By October 2026 France was at 3.88 and
+the UK at 2.89, below ten of the 27 other countries shown. Luxembourg,
+Iceland and Malta, published since, are above it too. The chart starts
+in June 2024 because Anthropic warns that fewer conversations could be
+located in April and May 2024, which depresses country shares in those
+months.
 
 This is relative, not absolute. The index cannot say whether British use
 rose or fell, only that it lost ground to much of Europe. The countries
@@ -167,8 +167,8 @@ sampling changes of April, September and October
 The UK started lowest, at 40.9% in April 2024, and passed half for the
 first time in July 2026. The world had been there before, in May to July
 2025, and slipped back. Part of the latest rise may be measurement: when
-the sampling method changed in April 2026, the US share rose by 1.9
-points in a month and the UK’s by 0.3. The average autonomy Claude is
+the sampling method changed in April 2026, the US share rose by 1.95
+points in a month and the UK’s by 0.33. The average autonomy Claude is
 given, on Anthropic’s 1 to 5 scale, rose in the UK from 2.34 to 2.95
 over the same period.
 
@@ -236,13 +236,14 @@ Across 475 occupations published for both countries the correlation is
 drive, is 0.98. Put another way, about 5 in every 100 conversations
 would have to move to another occupation for the two to match. Of the 23
 countries with at least 300 occupations in common with the UK, only
-Canada is closer. The gaps that remain are small in level: relatively
-more common in the UK are actuaries (1.57x), agents and business
-managers of artists, performers, and athletes (1.40x), compliance
-officers (1.40x), interpreters and translators (1.38x); relatively more
-common in the US are English language and literature teachers
-(postsecondary) (0.65x), mathematicians (0.67x), pharmacists (0.75x),
-nurse practitioners (0.76x).
+Canada is closer. The gaps that remain are small in level. Among
+occupations with at least 0.1% of conversations in both countries,
+relatively more common in the UK are actuaries (1.57x), agents and
+business managers of artists, performers, and athletes (1.40x),
+compliance officers (1.40x), interpreters and translators (1.38x);
+relatively more common in the US are English language and literature
+teachers (postsecondary) (0.65x), mathematicians (0.67x), pharmacists
+(0.75x), nurse practitioners (0.76x).
 
 For research that is a useful negative result. What people in each
 country ask Claude to do differs too little to explain much of a
@@ -252,13 +253,11 @@ questions, and need other data.
 
 ## Where next
 
-- [Get
-  started](https://charlescoverdale.github.io/aieconindex/articles/aieconindex.md)
-  covers the functions used here.
+- [The front
+  page](https://charlescoverdale.github.io/aieconindex/index.md) covers
+  the functions used here.
 - [What observed exposure
   measures](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.md)
   explains what these shares are, and are not.
-- [`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md)
-  and
-  [`aei_break_dummies()`](https://charlescoverdale.github.io/aieconindex/reference/aei_break_dummies.md)
-  handle the measurement changes shaded in charts 1 and 4.
+- [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)
+  describes the measurement changes shaded in charts 1 and 4.

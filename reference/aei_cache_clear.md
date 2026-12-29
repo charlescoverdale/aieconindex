@@ -1,7 +1,7 @@
-# Clear the aieconindex cache
+# Delete the downloaded files
 
-Deletes all locally cached AEI files. The next call to any data function
-will re-download from Hugging Face.
+Deletes every file that aieconindex has downloaded. The next call that
+needs one downloads it again.
 
 ## Usage
 
@@ -11,25 +11,20 @@ aei_cache_clear()
 
 ## Value
 
-Invisible `NULL`.
+`NULL`, invisibly.
 
 ## Details
 
-In a folder set with `options(aieconindex.cache_dir = )`, only files
-that aieconindex downloaded are deleted. Anything else there is left
-alone.
-
-## See also
-
-Other configuration:
-[`aei_cache_info()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_info.md)
+Files are kept in `tools::R_user_dir("aieconindex", "cache")`. To keep
+them somewhere else, run
+`options(aieconindex.cache_dir = "/your/folder")` first. Only files that
+aieconindex downloaded are deleted from a folder set that way. Anything
+else in it is left alone.
 
 ## Examples
 
 ``` r
-# \donttest{
 op <- options(aieconindex.cache_dir = file.path(tempdir(), "aieconindex"))
 aei_cache_clear()
 options(op)
-# }
 ```

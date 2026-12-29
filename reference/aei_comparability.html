@@ -21,8 +21,7 @@ sampled or how."></head><body>
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/aieconindex.html">Get started</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/five-charts.html">Showcase</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/five-charts.html">Showcase</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/observed-exposure.html">Concepts</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -83,7 +82,8 @@ source are checked. <code>"claude_code"</code> is in the versioned series only.<
 
 <dt id="arg-months">months<a class="anchor" aria-label="anchor" href="#arg-months"></a></dt>
 <dd><p>Months of the versioned monthly series to check against
-each other, as <code>"YYYY-MM"</code>, <code>"YYYY-MM-DD"</code> or <code>Date</code> values.</p></dd>
+each other, as <code>"YYYY-MM"</code>, <code>"YYYY-MM-DD"</code> or <code>Date</code> values. The
+series starts in April 2024.</p></dd>
 
 
 <dt id="arg-version">version<a class="anchor" aria-label="anchor" href="#arg-version"></a></dt>
@@ -99,8 +99,9 @@ each other, as <code>"YYYY-MM"</code>, <code>"YYYY-MM-DD"</code> or <code>Date</
 <code>"conflicting"</code>, or <code>"undocumented"</code>. Between months, <code>release_a</code>
 and <code>release_b</code> name the version and month (<code>"v1.0 2026-05"</code>),
 <code>value_a</code> and <code>value_b</code> are <code>NA</code>, and <code>status</code> is the type of
-change: <code>"break"</code>, <code>"partial"</code>, <code>"caveat"</code>, or <code>"reissued"</code>. A table
-with zero rows means no documented differences.</p>
+change: <code>"break"</code> (from that month on), <code>"partial"</code> (a series, or part
+of one, starts partway through the month) or <code>"caveat"</code> (that month
+only). A table with zero rows means no documented differences.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -112,13 +113,19 @@ Anthropic has changed:</p><ul><li><p>the plans sampled: Max-plan conversations a
 <li><p>the products sampled: Cowork from 2026-06-26;</p></li>
 <li><p>the sample window: a week or so up to 2026-03-24, calendar
 months from 2026-06-26;</p></li>
-<li><p>the rule that leaves out small geographies or rare tasks;</p></li>
+<li><p>which conversations are left out: those not relevant to an
+occupation in 2025-02-10, those flagged by safety checks after
+that;</p></li>
+<li><p>the rule that leaves out small geographies or rare tasks, or how
+it is described;</p></li>
 <li><p>the edition of O*NET whose tasks are used: 20.1 up to
 2026-03-24, 30.2 from 2026-06-26;</p></li>
 <li><p>how a conversation is matched to a task: from 2026-06-26 the
 classifier picks one of O*NET's detailed work activities and
 then a task within it, in place of a tree of tasks made for the
-purpose;</p></li>
+purpose, and reads much more of each conversation;</p></li>
+<li><p>the list of topics that requests are sorted into: a new one in
+each release up to 2026-06-26;</p></li>
 <li><p>the layout of the files.</p></li>
 </ul><p>For each pair of releases, the function compares the fields that
 apply to <code>source</code> and returns one row per field that differs or is
@@ -129,7 +136,8 @@ that matter for a panel built from those releases.</p>
 nor its report states it for at least one of the two releases
 (including releases published after this package version was built).
 Undocumented is not the same as unchanged: check the release's
-<code>data_documentation.md</code> with <code><a href="aei_files.html">aei_files()</a></code> and <code><a href="aei_download.html">aei_download()</a></code>. The
+<code>data_documentation.md</code>, found with <code><a href="aei_files.html">aei_files()</a></code> and read with
+<code><a href="aei_download.html">aei_download()</a></code>. The
 first two releases have no such file, so theirs come from the reports.</p>
 <p>A field is <code>"conflicting"</code> when Anthropic's own sources disagree for
 at least one of the releases. The one known case is the 2026-01-15
@@ -157,23 +165,23 @@ differ from the 2026-06-26 release.</p>
 <p>Within a version, pass <code>months</code> instead of <code>releases</code> to check months
 of <code><a href="aei_panel.html">aei_panel()</a></code> against each other. Months are sorted and each
 adjacent pair is checked against the changes Anthropic documents for
-the version (see <code><a href="aei_breaks.html">aei_breaks()</a></code>): for <code>v1.0</code>, the new <code>claude_ai</code>
-sampling method in April 2026, <code>1p_api</code> dropping automated background
-calls in August 2026, long-running Cowork and <code>claude_code</code> sessions
-added in September 2026, chat and Cowork sampled together from
-October 2026, partial months when sources begin, lower geolocation
-coverage in April and May 2024, and the re-issued April and May 2026.
-A lasting change is flagged for the pair of months it falls between;
-a one-off month is flagged for any pair that includes it.</p>
+the version. For <code>v1.0</code> these are:</p><ul><li><p>April and May 2024: fewer conversations could be located, so the
+shares of countries may be too low (<code>claude_ai</code>);</p></li>
+<li><p>April 2026: a new sampling method and a new format of transcript
+for the classifier (<code>claude_ai</code>). The Cowork part of <code>claude_ai</code>,
+<code>claude_code</code> and <code>1p_api</code> begin partway through the month;</p></li>
+<li><p>August 2026: some automated background calls left out (<code>1p_api</code>);</p></li>
+<li><p>September 2026: a subset of long sessions added (Cowork and
+<code>claude_code</code>);</p></li>
+<li><p>October 2026: chat and Cowork sampled together (<code>claude_ai</code>).</p></li>
+</ul><p>A lasting change is flagged for the pair of months it falls between;
+a one-off month is flagged for any pair that includes it. The list was
+made from the README of the version. There is a warning for months
+published since this version of the package was built.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other analysis:
-<code><a href="aei_break_dummies.html">aei_break_dummies()</a></code>,
-<code><a href="aei_breaks.html">aei_breaks()</a></code>,
-<code><a href="aei_compare.html">aei_compare()</a></code>,
-<code><a href="aei_compare_months.html">aei_compare_months()</a></code>,
-<code><a href="aei_concentration.html">aei_concentration()</a></code>,
 <code><a href="aei_link.html">aei_link()</a></code></p></div>
     </div>
 

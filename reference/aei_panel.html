@@ -25,8 +25,7 @@ costs little memory."></head><body>
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/aieconindex.html">Get started</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/five-charts.html">Showcase</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/five-charts.html">Showcase</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/observed-exposure.html">Concepts</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -164,9 +163,10 @@ which is bundled with the package for releases known when it was
 built. Parquet files are checked against the SHA-256 Hugging Face
 records for them, and their row count and columns against the
 manifest, so a conversion that lags behind the release is never read.
-A file that fails is discarded. Hashes use <code><a href="https://rdrr.io/r/tools/sha256sum.html" class="external-link">tools::sha256sum()</a></code> (R
-4.5.0 or later) or, on older R, the 'digest' package; with neither,
-files are read unverified and a warning says so.</p>
+A file that fails is discarded.</p>
+<p><strong>Without the internet.</strong> A pinned release that is already in the cache is
+read from there. For <code>"latest"</code>, the newest release in the cache is used,
+and a message says which one it is and why.</p>
 <p><strong>Formats.</strong> The <code>claude_ai</code> CSV of <code>v1.0</code> is about 1.9 GB (15
 million rows). Hugging Face also publishes a Parquet conversion of the
 newest release, about 400 MB for <code>claude_ai</code>, which is downloaded
@@ -189,7 +189,8 @@ and May 2024 (re-issued months are not flagged: within a version every
 month is on the same footing). When the months read include one, a
 message of class
 <code>aei_comparability_message</code> says so and the changes are stored in
-<code>attr(x, "aei_query")$breaks</code>; see <code><a href="aei_breaks.html">aei_breaks()</a></code>. Values are shares
+<code>attr(x, "aei_query")$breaks</code>, a data frame with the dates each change
+starts and ends. <code><a href="aei_comparability.html">aei_comparability()</a></code> lists them too. Values are shares
 or averages of sampled usage within a source, geography and month.
 They do not measure total usage or its growth. For categories other
 than <code>"overall"</code>, also filter to one <code>hierarchy_level</code>.</p>
@@ -197,13 +198,9 @@ than <code>"overall"</code>, also filter to one <code>hierarchy_level</code>.</p
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other core data:
-<code><a href="aei_clusters.html">aei_clusters()</a></code>,
 <code><a href="aei_download.html">aei_download()</a></code>,
 <code><a href="aei_geography.html">aei_geography()</a></code>,
 <code><a href="aei_index.html">aei_index()</a></code>,
-<code><a href="aei_labor_market.html">aei_labor_market()</a></code>,
-<code><a href="aei_robot_exposure.html">aei_robot_exposure()</a></code>,
-<code><a href="aei_task_matches.html">aei_task_matches()</a></code>,
 <code><a href="aei_tasks.html">aei_tasks()</a></code></p></div>
     </div>
 

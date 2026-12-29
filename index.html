@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Access the Anthropic Economic Index Dataset • aieconindex</title>
+<title>Read the Anthropic Economic Index • aieconindex</title>
 <script src="lightswitch.js"></script><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Lato-0.5.0/font.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Access the Anthropic Economic Index Dataset">
-<meta name="description" content="Reads the Anthropic Economic Index (AEI) &lt;https://huggingface.co/datasets/Anthropic/EconomicIndex&gt;, which maps conversations with the Claude language models to the tasks and occupations of O*NET, following Handa et al. (2025) &lt;doi:10.48550/arXiv.2503.04761&gt; and the privacy-preserving system of Tamkin et al. (2024) &lt;doi:10.48550/arXiv.2412.13678&gt;. Covers the monthly series from April 2024, by country, task, occupation and metric, with releases pinned and downloads checked against published hashes; the dated releases of 2025 and 2026; the scores of job exposure and task penetration; and the robot exposure ratings. Lists the documented changes in sample and method between releases and months, compares releases and months with those changes flagged, joins the index to other data, measures how concentrated usage is (Herfindahl-Hirschman index, top-n shares and Shannon entropy) and writes citations. The data are published by Anthropic under the CC BY 4.0 licence. This package is not affiliated with or endorsed by Anthropic.">
-<meta property="og:description" content="Reads the Anthropic Economic Index (AEI) &lt;https://huggingface.co/datasets/Anthropic/EconomicIndex&gt;, which maps conversations with the Claude language models to the tasks and occupations of O*NET, following Handa et al. (2025) &lt;doi:10.48550/arXiv.2503.04761&gt; and the privacy-preserving system of Tamkin et al. (2024) &lt;doi:10.48550/arXiv.2412.13678&gt;. Covers the monthly series from April 2024, by country, task, occupation and metric, with releases pinned and downloads checked against published hashes; the dated releases of 2025 and 2026; the scores of job exposure and task penetration; and the robot exposure ratings. Lists the documented changes in sample and method between releases and months, compares releases and months with those changes flagged, joins the index to other data, measures how concentrated usage is (Herfindahl-Hirschman index, top-n shares and Shannon entropy) and writes citations. The data are published by Anthropic under the CC BY 4.0 licence. This package is not affiliated with or endorsed by Anthropic.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Read the Anthropic Economic Index">
+<meta name="description" content="Reads the Anthropic Economic Index &lt;https://huggingface.co/datasets/Anthropic/EconomicIndex&gt;, which matches conversations with the Claude language models to the tasks and occupations of O*NET, following Handa et al. (2025) &lt;doi:10.48550/arXiv.2503.04761&gt;. Covers the monthly series from April 2024 by country, occupation, task and measure, with releases that can be pinned and downloads checked against published hashes, and the dated releases of 2025 and 2026. Reads any other file Anthropic publishes with the index, such as its scores of how exposed jobs are. Lists the documented changes in sample and method between releases and months, so that a change in measurement is not taken for a change in use, and joins the index to other data. The data are published by Anthropic under the CC BY 4.0 licence. This package is not affiliated with or endorsed by Anthropic.">
+<meta property="og:description" content="Reads the Anthropic Economic Index &lt;https://huggingface.co/datasets/Anthropic/EconomicIndex&gt;, which matches conversations with the Claude language models to the tasks and occupations of O*NET, following Handa et al. (2025) &lt;doi:10.48550/arXiv.2503.04761&gt;. Covers the monthly series from April 2024 by country, occupation, task and measure, with releases that can be pinned and downloads checked against published hashes, and the dated releases of 2025 and 2026. Reads any other file Anthropic publishes with the index, such as its scores of how exposed jobs are. Lists the documented changes in sample and method between releases and months, so that a change in measurement is not taken for a change in use, and joins the index to other data. The data are published by Anthropic under the CC BY 4.0 licence. This package is not affiliated with or endorsed by Anthropic.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -31,7 +31,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="articles/aieconindex.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/five-charts.html">Showcase</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/observed-exposure.html">Concepts</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
@@ -62,431 +61,276 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>An R package for the <a href="https://www.anthropic.com/economic-index" class="external-link">Anthropic Economic Index</a>: what people use Claude for, by task, occupation, country and month.</p>
+<p>Read the Anthropic Economic Index, which shows what people use Claude for, into R.</p>
 <div class="section level2">
-<h2 id="what-is-the-anthropic-economic-index">What is the Anthropic Economic Index?<a class="anchor" aria-label="anchor" href="#what-is-the-anthropic-economic-index"></a>
+<h2 id="what-do-people-really-ask-an-ai-assistant-to-do">What do people really ask an AI assistant to do?<a class="anchor" aria-label="anchor" href="#what-do-people-really-ask-an-ai-assistant-to-do"></a>
 </h2>
-<p>Anthropic samples conversations with Claude, has a model classify each one against the tasks in the US Department of Labor’s <a href="https://www.onetonline.org/" class="external-link">O*NET</a> database, and publishes the shares on <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex" class="external-link">Hugging Face</a> under a CC BY 4.0 licence. The data also say how people work with Claude (handing a task over, or working through it together), whether the use is for work, and, from the September 2025 release, which country it came from. <a href="https://arxiv.org/abs/2503.04761" class="external-link">Handa et al. (2025)</a> describe the method and <a href="https://arxiv.org/abs/2412.13678" class="external-link">Tamkin et al. (2024)</a> the system that keeps conversations private.</p>
-<p>The index has come in two forms:</p>
+<p>You could ask them. Or you could look at the conversations, which is what Anthropic does for its assistant, Claude. It takes a sample, has a model match each conversation to one of the thousands of work tasks in the US Department of Labor’s <a href="https://www.onetonline.org/" class="external-link">O*NET</a> database, and publishes the shares. Nobody’s conversation is published, only the totals.</p>
+<p>The result is the <a href="https://www.anthropic.com/economic-index" class="external-link">Anthropic Economic Index</a>: which tasks, for which occupations, in which countries, for work or for something else. It comes in two forms:</p>
 <ul>
 <li>
-<strong>The monthly series</strong>, since December 2026. Version <code>v1.0</code> covers every month from April 2024, and a new release adds a month about 45 days after it ends.</li>
+<strong>A monthly series</strong> that starts in April 2024. A new month is added about 45 days after it ends</li>
 <li>
-<strong>Dated releases</strong>, six of them from February 2025 to June 2026, each a snapshot of one sample.</li>
+<strong>Six older releases</strong>, from February 2025 to June 2026, each covering a short period</li>
 </ul>
-<p>Anthropic also publishes scores of how exposed each occupation is to use of Claude, and ratings of how far robots could do its physical tasks.</p>
-</div>
-<div class="section level2">
-<h2 id="why-does-this-package-exist">Why does this package exist?<a class="anchor" aria-label="anchor" href="#why-does-this-package-exist"></a>
-</h2>
-<p>The files can be downloaded by hand. The hard parts come after that:</p>
+<p>The files are free, but they are easy to misread:</p>
 <ul>
 <li>
-<strong>The layout changed twice</strong> across the dated releases. The package finds the right file in each and reads it.</li>
+<strong>The biggest “task” is not a task.</strong> In the release of September 2025, 24 per cent of British conversations are in a row called <code>not_classified</code>
+</li>
 <li>
-<strong>The measurement changed too.</strong> The plans and products sampled, the sample window, the model that classifies conversations and the edition of O*NET have all changed. The package lists the changes from Anthropic’s documentation, as dates and as flags on any comparison.</li>
+<strong>A country goes missing.</strong> The code for Namibia is <code>NA</code>, which R reads as a missing value</li>
 <li>
-<strong>The files are large and are updated in place.</strong> The main monthly file is 1.9 GB. The package reads the rows asked for, checks each monthly file against its published hash, and can pin a release so that results do not move.</li>
+<strong>The same month has two answers.</strong> In May 2026, 39.0 per cent of British conversations were for work according to the release of June 2026, and 40.5 per cent according to the monthly series. The way conversations are sampled and sorted has changed several times</li>
 </ul>
+<p><code>aieconindex</code> finds the right file, reads only the rows you ask for, and tells you when two numbers were not measured in the same way.</p>
 </div>
 <div class="section level2">
-<h2 id="guides">Guides<a class="anchor" aria-label="anchor" href="#guides"></a>
+<h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
 </h2>
-<p>Full documentation: <strong><a href="https://charlescoverdale.github.io/aieconindex/">charlescoverdale.github.io/aieconindex</a></strong></p>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th align="left">Article</th>
-<th align="left">What it covers</th>
-</tr></thead>
-<tbody>
-<tr>
-<td align="left"><a href="https://charlescoverdale.github.io/aieconindex/articles/aieconindex.html">Getting started</a></td>
-<td align="left">Reading the monthly series and its breaks, the dated releases, and the exposure tables</td>
-</tr>
-<tr>
-<td align="left"><a href="https://charlescoverdale.github.io/aieconindex/articles/five-charts.html">The Economic Index in five charts</a></td>
-<td align="left">Five findings from the monthly series, each starting from the calls that fetch its data</td>
-</tr>
-<tr>
-<td align="left"><a href="https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html">What observed exposure measures</a></td>
-<td align="left">What the numbers are and are not: shares not volumes, missing is not zero, and the two sets of exposure scores</td>
-</tr>
-</tbody>
-</table>
+<p>You can download the files yourself. For one line of a chart that looks like this:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Without aieconindex</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span><span class="va">address</span>, <span class="st">"claude_ai.csv"</span><span class="op">)</span>            <span class="co"># 1.9 GB</span></span>
+<span><span class="va">all</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"claude_ai.csv"</span>, na.strings <span class="op">=</span> <span class="st">""</span><span class="op">)</span>  <span class="co"># more memory than many laptops have</span></span>
+<span><span class="va">uk</span> <span class="op">&lt;-</span> <span class="va">all</span><span class="op">[</span><span class="va">all</span><span class="op">$</span><span class="va">geo_id</span> <span class="op">==</span> <span class="st">"GBR"</span> <span class="op">&amp;</span> <span class="va">all</span><span class="op">$</span><span class="va">category_name</span> <span class="op">==</span> <span class="st">"overall"</span> <span class="op">&amp;</span></span>
+<span>            <span class="va">all</span><span class="op">$</span><span class="va">metric_id</span> <span class="op">==</span> <span class="st">"use_case_work_pct"</span>, <span class="op">]</span></span>
+<span><span class="co"># ... read the documentation to find out which months can be compared ...</span></span>
+<span></span>
+<span><span class="co"># With aieconindex</span></span>
+<span><span class="va">uk</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_panel.html">aei_panel</a></span><span class="op">(</span>geo_id <span class="op">=</span> <span class="st">"GBR"</span>, category_name <span class="op">=</span> <span class="st">"overall"</span>, metric_id <span class="op">=</span> <span class="st">"use_case_work_pct"</span><span class="op">)</span></span></code></pre></div>
+<p>A search of CRAN finds no other package for this index. <a href="https://CRAN.R-project.org/package=hfhub" class="external-link">hfhub</a> and <a href="https://CRAN.R-project.org/package=huggingfaceR" class="external-link">huggingfaceR</a> work with everything on Hugging Face, the site where Anthropic publishes it, but do not know what is in these files. Anthropic’s own code, in Python, comes with the releases of February, March and September 2025.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"aieconindex"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># or the development version, which this page describes</span></span>
-<span><span class="co"># install.packages("pak")</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"charlescoverdale/aieconindex"</span><span class="op">)</span></span></code></pre></div>
-<p>The version on CRAN (0.2.2) has none of the monthly functions, and several of its functions for the dated releases do not work or give wrong results: see the <a href="https://charlescoverdale.github.io/aieconindex/news/">change log</a>.</p>
-<p>No API key is needed. Installing <a href="https://arrow.apache.org/docs/r/" class="external-link">arrow</a> as well makes the monthly series quicker to read: about 400 MB to download in place of 1.9 GB.</p>
-</div>
-<div class="section level2">
-<h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
-</h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/charlescoverdale/aieconindex" class="external-link">aieconindex</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># The share of UK conversations that are for work, by month</span></span>
-<span><span class="va">uk</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_panel.html">aei_panel</a></span><span class="op">(</span><span class="st">"claude_ai"</span>, geo_id <span class="op">=</span> <span class="st">"GBR"</span>, category_name <span class="op">=</span> <span class="st">"overall"</span>,</span>
-<span>                metric_id <span class="op">=</span> <span class="st">"use_case_work_pct"</span>,</span>
-<span>                version <span class="op">=</span> <span class="st">"v1.0"</span>, release <span class="op">=</span> <span class="st">"2026-10"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; The months read from "v1.0" / "claude_ai" include 6 documented changes in measurement.</span></span>
-<span><span class="co">#&gt; ℹ See `attr(x, "aei_query")$breaks` or `aei_breaks()`.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">uk</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date_start"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # AEI: panel · release=v1.0 release-2026-10 · facet=claude_ai · 6 documented breaks · 3 rows</span></span>
-<span><span class="co">#&gt;    date_start value</span></span>
-<span><span class="co">#&gt; 29 2026-08-01 41.47</span></span>
-<span><span class="co">#&gt; 30 2026-09-01 42.84</span></span>
-<span><span class="co">#&gt; 31 2026-10-01 45.64</span></span></code></pre></div>
-<p>The message says that Anthropic changed how it samples or locates conversations in some of these months. <code><a href="reference/aei_breaks.html">aei_breaks()</a></code> lists the changes:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/aei_breaks.html">aei_breaks</a></span><span class="op">(</span><span class="st">"v1.0"</span>, source <span class="op">=</span> <span class="st">"claude_ai"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date_start"</span>, <span class="st">"type"</span>, <span class="st">"label"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # AEI: breaks · release=v1.0 · facet=claude_ai · 8 rows</span></span>
-<span><span class="co">#&gt;   date_start     type                    label</span></span>
-<span><span class="co">#&gt; 1 2024-04-01   caveat     Geolocation coverage</span></span>
-<span><span class="co">#&gt; 2 2024-05-01   caveat     Geolocation coverage</span></span>
-<span><span class="co">#&gt; 3 2026-04-01    break          Sampling method</span></span>
-<span><span class="co">#&gt; 4 2026-04-01  partial          Cowork coverage</span></span>
-<span><span class="co">#&gt; 5 2026-04-01 reissued          Re-issued month</span></span>
-<span><span class="co">#&gt; 6 2026-05-01 reissued          Re-issued month</span></span>
-<span><span class="co">#&gt; 7 2026-09-01    break            Session scope</span></span>
-<span><span class="co">#&gt; 8 2026-10-01    break Chat and Cowork sampling</span></span></code></pre></div>
+<span><span class="co"># Or install the development version from GitHub</span></span>
+<span><span class="co"># install.packages("devtools")</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/aieconindex"</span><span class="op">)</span></span></code></pre></div>
+<p>This page describes the development version. <strong>The version on CRAN has no monthly series, and some of its functions fail or give wrong results</strong>: the <a href="https://charlescoverdale.github.io/aieconindex/news/">change log</a> lists them.</p>
+<p>You do not need a key. If you also install <a href="https://CRAN.R-project.org/package=arrow" class="external-link">arrow</a>, the first download of the monthly series is about 400 MB, not 1.9 GB.</p>
 </div>
 <div class="section level2">
 <h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
 </h2>
+<p>Five questions, from what people do with Claude to the jobs it may reach.</p>
 <div class="section level3">
-<h3 id="use-by-country">Use by country<a class="anchor" aria-label="anchor" href="#use-by-country"></a>
+<h3 id="id_1-which-work-is-it-used-for">1. Which work is it used for?<a class="anchor" aria-label="anchor" href="#id_1-which-work-is-it-used-for"></a>
 </h3>
-<p>The usage index divides a country’s share of conversations by its share of the working-age population, among the countries published. Above 1 means more use than its population would suggest.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_panel.html">aei_panel</a></span><span class="op">(</span><span class="st">"claude_ai"</span>, geo_level <span class="op">=</span> <span class="st">"country"</span>, category_name <span class="op">=</span> <span class="st">"overall"</span>,</span>
-<span>                   metric_id <span class="op">=</span> <span class="st">"usage_per_capita_index"</span>, month <span class="op">=</span> <span class="st">"2026-10"</span>,</span>
-<span>                   version <span class="op">=</span> <span class="st">"v1.0"</span>, release <span class="op">=</span> <span class="st">"2026-10"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">index</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">index</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"geo_id"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # AEI: panel · release=v1.0 release-2026-10 · facet=claude_ai · 1 documented break · 5 rows</span></span>
-<span><span class="co">#&gt;    geo_id value</span></span>
-<span><span class="co">#&gt; 98    SGP  5.85</span></span>
-<span><span class="co">#&gt; 6     AUS  5.64</span></span>
-<span><span class="co">#&gt; 65    LUX  5.37</span></span>
-<span><span class="co">#&gt; 19    CHE  5.29</span></span>
-<span><span class="co">#&gt; 50    ISL  4.49</span></span></code></pre></div>
+<p>Each task belongs to an occupation, so the shares can be added up by type of work. Naming the version and the release means that you get the same numbers next year:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/charlescoverdale/aieconindex" class="external-link">aieconindex</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">work</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_panel.html">aei_panel</a></span><span class="op">(</span>geo_id <span class="op">=</span> <span class="st">"GLOBAL"</span>, category_name <span class="op">=</span> <span class="st">"soc_occupation"</span>, hierarchy_level <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                  metric_id <span class="op">=</span> <span class="st">"pct"</span>, version <span class="op">=</span> <span class="st">"v1.0"</span>, release <span class="op">=</span> <span class="st">"2026-10"</span><span class="op">)</span></span>
+<span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="va">work</span><span class="op">[</span><span class="va">work</span><span class="op">$</span><span class="va">date_start</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2026-10-01"</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="va">latest</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">latest</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>type_of_work <span class="op">=</span> <span class="va">latest</span><span class="op">$</span><span class="va">node_name</span>, percent <span class="op">=</span> <span class="va">latest</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                     type_of_work percent</span></span>
+<span><span class="co">#&gt; 1                      Computer and Mathematical   23.92</span></span>
+<span><span class="co">#&gt; 2            Educational Instruction and Library   14.19</span></span>
+<span><span class="co">#&gt; 3 Arts, Design, Entertainment, Sports, and Media   12.53</span></span>
+<span><span class="co">#&gt; 4              Office and Administrative Support   10.29</span></span>
+<span><span class="co">#&gt; 5                              Sales and Related    8.09</span></span></code></pre></div>
+<p>Computing comes first, with 24 per cent of conversations, then education. This is the type of work, not the person’s job: a nurse who asks for help with a broken web page counts under computing.</p>
 </div>
 <div class="section level3">
-<h3 id="use-by-occupation">Use by occupation<a class="anchor" aria-label="anchor" href="#use-by-occupation"></a>
+<h3 id="id_2-has-that-changed">2. Has that changed?<a class="anchor" aria-label="anchor" href="#id_2-has-that-changed"></a>
+</h3>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">types</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Computer and Mathematical"</span> <span class="op">=</span> <span class="st">"Computing"</span>, <span class="st">"Arts, Design, Entertainment, Sports, and Media"</span> <span class="op">=</span> <span class="st">"Arts and media"</span>,</span>
+<span>           <span class="st">"Educational Instruction and Library"</span> <span class="op">=</span> <span class="st">"Education"</span>, <span class="st">"Office and Administrative Support"</span> <span class="op">=</span> <span class="st">"Office support"</span><span class="op">)</span></span>
+<span><span class="va">colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1f4e79"</span>, <span class="st">"#c0562f"</span>, <span class="st">"#3a7d44"</span>, <span class="st">"#8a6fa8"</span><span class="op">)</span></span>
+<span><span class="va">changes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">work</span>, <span class="st">"aei_query"</span><span class="op">)</span><span class="op">$</span><span class="va">breaks</span>       <span class="co"># months in which the measurement changed</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">7</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">work</span><span class="op">$</span><span class="va">date_start</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">40</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"n"</span>, xaxs <span class="op">=</span> <span class="st">"i"</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>, xlab <span class="op">=</span> <span class="st">""</span>,</span>
+<span>     ylab <span class="op">=</span> <span class="st">"Per cent of conversations"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">changes</span><span class="op">$</span><span class="va">date_start</span><span class="op">[</span><span class="va">changes</span><span class="op">$</span><span class="va">date_start</span> <span class="op">&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">work</span><span class="op">$</span><span class="va">date_start</span><span class="op">)</span><span class="op">]</span>, col <span class="op">=</span> <span class="st">"grey75"</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">one</span> <span class="op">&lt;-</span> <span class="va">work</span><span class="op">[</span><span class="va">work</span><span class="op">$</span><span class="va">node_name</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">types</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="op">]</span></span>
+<span>  <span class="va">one</span> <span class="op">&lt;-</span> <span class="va">one</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">one</span><span class="op">$</span><span class="va">date_start</span><span class="op">)</span>, <span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">one</span><span class="op">$</span><span class="va">date_start</span>, <span class="va">one</span><span class="op">$</span><span class="va">value</span>, col <span class="op">=</span> <span class="va">colours</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, lwd <span class="op">=</span> <span class="fl">2.5</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/mtext.html" class="external-link">mtext</a></span><span class="op">(</span><span class="va">types</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, side <span class="op">=</span> <span class="fl">4</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">one</span><span class="op">$</span><span class="va">value</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.6</span>, <span class="op">-</span><span class="fl">0.4</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, line <span class="op">=</span> <span class="fl">0.4</span>, col <span class="op">=</span> <span class="va">colours</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"What Claude is used for"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-work-1.png" alt="Line chart of the share of Claude conversations in four types of work, each month from April 2024 to October 2026. Computing rises to a peak in 2025 and falls back. Arts and media falls. Office support rises."></p>
+<p>Computing rose from 24 per cent to a peak of 37 per cent in March 2025, then fell back to 24 per cent. Arts and media halved, and office work grew. These are shares, so a falling line does not mean that fewer people do it. The dashed lines are months in which Anthropic changed how it measures, which is the next question.</p>
+</div>
+<div class="section level3">
+<h3 id="id_3-can-i-compare-these-two-months">3. Can I compare these two months?<a class="anchor" aria-label="anchor" href="#id_3-can-i-compare-these-two-months"></a>
 </h3>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_panel.html">aei_panel</a></span><span class="op">(</span><span class="st">"claude_ai"</span>, geo_id <span class="op">=</span> <span class="st">"GBR"</span>, category_name <span class="op">=</span> <span class="st">"soc_occupation"</span>,</span>
-<span>                    hierarchy_level <span class="op">=</span> <span class="fl">1</span>, metric_id <span class="op">=</span> <span class="st">"pct"</span>, month <span class="op">=</span> <span class="st">"2026-10"</span>,</span>
-<span>                    version <span class="op">=</span> <span class="st">"v1.0"</span>, release <span class="op">=</span> <span class="st">"2026-10"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">groups</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">groups</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"node_name"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # AEI: panel · release=v1.0 release-2026-10 · facet=claude_ai · 1 documented break · 5 rows</span></span>
-<span><span class="co">#&gt;                                         node_name value</span></span>
-<span><span class="co">#&gt; 3                       Computer and Mathematical 22.47</span></span>
-<span><span class="co">#&gt; 8             Educational Instruction and Library 12.99</span></span>
-<span><span class="co">#&gt; 9  Arts, Design, Entertainment, Sports, and Media 12.36</span></span>
-<span><span class="co">#&gt; 16                              Sales and Related 10.16</span></span>
-<span><span class="co">#&gt; 17              Office and Administrative Support  9.21</span></span></code></pre></div>
-<p>The occupation is that of the task, not of the person asking.</p>
+<code class="sourceCode R"><span><span class="va">changed</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_comparability.html">aei_comparability</a></span><span class="op">(</span>months <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2025-10"</span>, <span class="st">"2026-10"</span><span class="op">)</span>, version <span class="op">=</span> <span class="st">"v1.0"</span><span class="op">)</span></span>
+<span><span class="va">changed</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"label"</span>, <span class="st">"status"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # AEI: comparability · release=v1.0 2025-10, 2026-10 · facet=claude_ai · 4 rows</span></span>
+<span><span class="co">#&gt;                      label  status</span></span>
+<span><span class="co">#&gt; 1          Sampling method   break</span></span>
+<span><span class="co">#&gt; 2          Cowork coverage partial</span></span>
+<span><span class="co">#&gt; 3            Session scope   break</span></span>
+<span><span class="co">#&gt; 4 Chat and Cowork sampling   break</span></span></code></pre></div>
+<p>Not safely. Between October 2025 and October 2026 Anthropic changed how it draws the sample and which products are in it, so part of any change may come from that. <code>changed$note</code> explains each one.</p>
 </div>
 <div class="section level3">
-<h3 id="two-months-compared">Two months compared<a class="anchor" aria-label="anchor" href="#two-months-compared"></a>
+<h3 id="id_4-where-is-it-used-most">4. Where is it used most?<a class="anchor" aria-label="anchor" href="#id_4-where-is-it-used-most"></a>
 </h3>
+<p>The usage index divides a country’s share of conversations by its share of the working-age population, among the countries published. Above 1 means more use than its population would suggest:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_compare_months.html">aei_compare_months</a></span><span class="op">(</span><span class="st">"2026-05"</span>, <span class="st">"2026-10"</span>, geo_id <span class="op">=</span> <span class="st">"GBR"</span>,</span>
-<span>                             category_name <span class="op">=</span> <span class="st">"soc_occupation"</span>, hierarchy_level <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>                             metric_id <span class="op">=</span> <span class="st">"pct"</span>, version <span class="op">=</span> <span class="st">"v1.0"</span>, release <span class="op">=</span> <span class="st">"2026-10"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">change</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">change</span><span class="op">$</span><span class="va">delta</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"node_name"</span>, <span class="st">"value_a"</span>, <span class="st">"value_b"</span>, <span class="st">"delta"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # AEI: compare_months · release=v1.0 release-2026-10 · facet=claude_ai/2026-05 vs 2026-10 · 2 documented breaks · 3 rows</span></span>
-<span><span class="co">#&gt;                              node_name value_a value_b delta</span></span>
-<span><span class="co">#&gt; 8  Educational Instruction and Library   14.83   12.99 -1.84</span></span>
-<span><span class="co">#&gt; 3            Computer and Mathematical   20.66   22.47  1.81</span></span>
-<span><span class="co">#&gt; 17   Office and Administrative Support    7.54    9.21  1.67</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_panel.html">aei_panel</a></span><span class="op">(</span>geo_level <span class="op">=</span> <span class="st">"country"</span>, category_name <span class="op">=</span> <span class="st">"overall"</span>, month <span class="op">=</span> <span class="st">"2026-10"</span>,</span>
+<span>                   metric_id <span class="op">=</span> <span class="st">"usage_per_capita_index"</span>, version <span class="op">=</span> <span class="st">"v1.0"</span>, release <span class="op">=</span> <span class="st">"2026-10"</span><span class="op">)</span></span>
+<span><span class="va">index</span> <span class="op">&lt;-</span> <span class="va">index</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">index</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>country <span class="op">=</span> <span class="va">index</span><span class="op">$</span><span class="va">geo_id</span>, index <span class="op">=</span> <span class="va">index</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   country index</span></span>
+<span><span class="co">#&gt; 1     SGP  5.85</span></span>
+<span><span class="co">#&gt; 2     AUS  5.64</span></span>
+<span><span class="co">#&gt; 3     LUX  5.37</span></span>
+<span><span class="co">#&gt; 4     CHE  5.29</span></span>
+<span><span class="co">#&gt; 5     ISL  4.49</span></span></code></pre></div>
+<p>Singapore and Australia lead, at more than 5 times what their populations would suggest. The lowest of the 118 places published is Tanzania, at 0.07. A country with too few conversations is left out, so a missing row is not a zero.</p>
 </div>
 <div class="section level3">
-<h3 id="a-dated-release">A dated release<a class="anchor" aria-label="anchor" href="#a-dated-release"></a>
+<h3 id="id_5-which-jobs-are-most-exposed">5. Which jobs are most exposed?<a class="anchor" aria-label="anchor" href="#id_5-which-jobs-are-most-exposed"></a>
 </h3>
+<p>Anthropic also scores each occupation from 0 to 1. It takes the tasks that a language model could do faster, and asks how far Claude is already used for them at work, with more weight for tasks handed over in full. It also rates how far robots could do its physical tasks, from 0 to 3. <code><a href="reference/aei_download.html">aei_download()</a></code> reads any file, and <code><a href="reference/aei_link.html">aei_link()</a></code> joins it to another table:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sept</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_geography.html">aei_geography</a></span><span class="op">(</span><span class="st">"2025-09-15"</span>, country <span class="op">=</span> <span class="st">"GBR"</span><span class="op">)</span></span>
-<span><span class="va">tasks</span> <span class="op">&lt;-</span> <span class="va">sept</span><span class="op">[</span><span class="va">sept</span><span class="op">$</span><span class="va">variable</span> <span class="op">==</span> <span class="st">"onet_task_pct"</span>, <span class="op">]</span></span>
-<span><span class="va">tasks</span> <span class="op">&lt;-</span> <span class="va">tasks</span><span class="op">[</span><span class="op">!</span><span class="va">tasks</span><span class="op">$</span><span class="va">cluster_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"not_classified"</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="va">top</span> <span class="op">&lt;-</span> <span class="va">tasks</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">tasks</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cluster_name"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">top</span><span class="op">$</span><span class="va">cluster_name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">top</span><span class="op">$</span><span class="va">cluster_name</span>, <span class="fl">1</span>, <span class="fl">70</span><span class="op">)</span></span>
-<span><span class="va">top</span></span>
-<span><span class="co">#&gt; # AEI: geography · release=release_2025_09_15 · facet=claude_ai/country · country=GBR · 3 rows</span></span>
-<span><span class="co">#&gt;                                                               cluster_name    value</span></span>
-<span><span class="co">#&gt; 977 write new programs or modify existing programs to meet customer requir 3.353679</span></span>
-<span><span class="co">#&gt; 559 modify existing software to correct errors, allow it to adapt to new h 2.582529</span></span>
-<span><span class="co">#&gt; 415 diagnose, troubleshoot, and resolve hardware, software, or other netwo 2.192033</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="what-changed-between-releases">What changed between releases<a class="anchor" aria-label="anchor" href="#what-changed-between-releases"></a>
-</h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/aei_comparability.html">aei_comparability</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2026-03-24"</span>, <span class="st">"2026-06-26"</span><span class="op">)</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"label"</span>, <span class="st">"value_a"</span>, <span class="st">"value_b"</span>, <span class="st">"status"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # AEI: comparability · release=release_2026_03_24, release_2026_06_26 · facet=claude_ai · 7 rows</span></span>
-<span><span class="co">#&gt;                      label                                        value_a</span></span>
-<span><span class="co">#&gt; 1              File layout One row per place, facet, variable and cluster</span></span>
-<span><span class="co">#&gt; 2         Products sampled                                    Claude chat</span></span>
-<span><span class="co">#&gt; 3            Sample window                                       one week</span></span>
-<span><span class="co">#&gt; 4 Minimum-observation rule                                           &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 5         Classifier model                                           &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 6            O*NET version                                           20.1</span></span>
-<span><span class="co">#&gt; 7      Task classification               Walks down a tree of O*NET tasks</span></span>
-<span><span class="co">#&gt;                                                               value_b       status</span></span>
-<span><span class="co">#&gt; 1                 One row per month, place, category, metric and node      differs</span></span>
-<span><span class="co">#&gt; 2                                              Claude chat and Cowork      differs</span></span>
-<span><span class="co">#&gt; 3                                                      calendar month      differs</span></span>
-<span><span class="co">#&gt; 4 Cell-level aggregation thresholds plus a per-geography sample floor undocumented</span></span>
-<span><span class="co">#&gt; 5                                                                &lt;NA&gt; undocumented</span></span>
-<span><span class="co">#&gt; 6                                                                30.2      differs</span></span>
-<span><span class="co">#&gt; 7        Picks an O*NET detailed work activity, then a task within it      differs</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="exposure-of-jobs">Exposure of jobs<a class="anchor" aria-label="anchor" href="#exposure-of-jobs"></a>
-</h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">exposure</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_labor_market.html">aei_labor_market</a></span><span class="op">(</span><span class="st">"job_exposure"</span>, vintage <span class="op">=</span> <span class="st">"2026_12"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">exposure</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">exposure</span><span class="op">$</span><span class="va">observed_exposure</span><span class="op">)</span>, <span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # AEI: labor_market · release=labor_market_impacts/2026_12 · facet=job_exposure · 3 rows</span></span>
-<span><span class="co">#&gt;     occ_code                            title observed_exposure</span></span>
-<span><span class="co">#&gt; 74   15-1251             Computer Programmers            0.7451</span></span>
-<span><span class="co">#&gt; 489  43-9021                Data Entry Keyers            0.7406</span></span>
-<span><span class="co">#&gt; 462  43-4051 Customer Service Representatives            0.7011</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="how-concentrated-use-is">How concentrated use is<a class="anchor" aria-label="anchor" href="#how-concentrated-use-is"></a>
-</h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">feb</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_index.html">aei_index</a></span><span class="op">(</span><span class="st">"2025-02-10"</span><span class="op">)</span></span>
-<span><span class="va">mar</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_index.html">aei_index</a></span><span class="op">(</span><span class="st">"2025-03-27"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="reference/aei_concentration.html">aei_concentration</a></span><span class="op">(</span><span class="va">feb</span><span class="op">)</span>, <span class="fu"><a href="reference/aei_concentration.html">aei_concentration</a></span><span class="op">(</span><span class="va">mar</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Left out 1 row that is not a category ("none"), 0.5 of the total 100.</span></span>
-<span><span class="co">#&gt; ℹ Use `rescale = TRUE` for concentration among the rows that remain, or `exclude = NULL`</span></span>
-<span><span class="co">#&gt;   to keep them.</span></span>
-<span><span class="co">#&gt; Left out 1 row that is not a category ("none"), 1.8 of the total 100.</span></span>
-<span><span class="co">#&gt; ℹ Use `rescale = TRUE` for concentration among the rows that remain, or `exclude = NULL`</span></span>
-<span><span class="co">#&gt;   to keep them.</span></span>
-<span><span class="co">#&gt;      n      hhi     cr_4 entropy_bits entropy_max_bits entropy_normalised</span></span>
-<span><span class="co">#&gt; 1 3513 71.90264 12.31997     9.302617         11.77849          0.7897972</span></span>
-<span><span class="co">#&gt; 2 3364 98.33238 14.60043     8.985787         11.71596          0.7669696</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">jobs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_download.html">aei_download</a></span><span class="op">(</span><span class="st">"labor_market_impacts"</span>, <span class="st">"2026_12/job_exposure.csv"</span><span class="op">)</span></span>
+<span><span class="va">robots</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_download.html">aei_download</a></span><span class="op">(</span><span class="st">"robot_exposure"</span>, <span class="st">"robot_exposure_occupations.csv"</span><span class="op">)</span></span>
+<span><span class="va">robots</span> <span class="op">&lt;-</span> <span class="va">robots</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"\\.00$"</span>, <span class="va">robots</span><span class="op">$</span><span class="va">onetsoc_code</span><span class="op">)</span>, <span class="op">]</span>    <span class="co"># one row for each occupation</span></span>
+<span><span class="va">robots</span><span class="op">$</span><span class="va">occ_code</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">robots</span><span class="op">$</span><span class="va">onetsoc_code</span>, <span class="fl">1</span>, <span class="fl">7</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_link.html">aei_link</a></span><span class="op">(</span><span class="va">jobs</span>, <span class="va">robots</span>, by <span class="op">=</span> <span class="st">"occ_code"</span><span class="op">)</span></span>
+<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="va">both</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">both</span><span class="op">$</span><span class="va">observed_exposure</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"observed_exposure"</span>, <span class="st">"robot_exposure_index"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">both</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                             title observed_exposure robot_exposure_index</span></span>
+<span><span class="co">#&gt;              Computer Programmers            0.7451               0.0000</span></span>
+<span><span class="co">#&gt;                 Data Entry Keyers            0.7406               0.1045</span></span>
+<span><span class="co">#&gt;  Customer Service Representatives            0.7011               0.0000</span></span>
+<span><span class="co">#&gt;               Software Developers            0.6894               0.0000</span></span>
+<span><span class="co">#&gt;               Database Architects            0.6728               0.0000</span></span></code></pre></div>
+<p>Programmers come first, and robots hardly touch any of the five. About half of all occupations (52 per cent) score zero. The exposure scores come from use of Claude in August and November 2025. They do not say that a job will be lost. The <a href="https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html">guide to exposure</a> explains what they can and cannot show.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
 </h2>
-<p><strong>Monthly series</strong></p>
+<div class="section level3">
+<h3 id="find-and-read-files">Find and read files<a class="anchor" aria-label="anchor" href="#find-and-read-files"></a>
+</h3>
 <table class="table">
 <colgroup>
 <col width="50%">
 <col width="50%">
 </colgroup>
 <thead><tr>
-<th align="left">Function</th>
-<th align="left">What it returns</th>
+<th>Function</th>
+<th>What it does</th>
 </tr></thead>
 <tbody>
 <tr>
-<td align="left"><code><a href="reference/aei_panel.html">aei_panel()</a></code></td>
-<td align="left">The monthly series for Claude chat and Cowork (<code>"claude_ai"</code>), Claude Code or the first-party API, for the places, categories, metrics and months asked for</td>
+<td><code><a href="reference/aei_releases.html">aei_releases()</a></code></td>
+<td>Lists everything that Anthropic has published, newest first</td>
 </tr>
 <tr>
-<td align="left"><code><a href="reference/aei_compare_months.html">aei_compare_months()</a></code></td>
-<td align="left">Two months side by side, with any change in measurement between them</td>
+<td><code><a href="reference/aei_files.html">aei_files()</a></code></td>
+<td>Lists the files in a release</td>
 </tr>
 <tr>
-<td align="left"><code><a href="reference/aei_breaks.html">aei_breaks()</a></code></td>
-<td align="left">The months where measurement changed, with dates for shading a chart</td>
-</tr>
-<tr>
-<td align="left"><code><a href="reference/aei_break_dummies.html">aei_break_dummies()</a></code></td>
-<td align="left">A panel with dummy variables for those months added</td>
+<td><code><a href="reference/aei_download.html">aei_download()</a></code></td>
+<td>Reads any file, including the exposure scores</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Dated releases</strong></p>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th align="left">Function</th>
-<th align="left">What it returns</th>
-</tr></thead>
-<tbody>
-<tr>
-<td align="left">
-<code><a href="reference/aei_releases.html">aei_releases()</a></code>, <code><a href="reference/aei_files.html">aei_files()</a></code>
-</td>
-<td align="left">What Anthropic has published, and the files in a release</td>
-</tr>
-<tr>
-<td align="left"><code><a href="reference/aei_index.html">aei_index()</a></code></td>
-<td align="left">The main usage table of a release</td>
-</tr>
-<tr>
-<td align="left"><code><a href="reference/aei_geography.html">aei_geography()</a></code></td>
-<td align="left">Its rows for countries, US states or subregions</td>
-</tr>
-<tr>
-<td align="left"><code><a href="reference/aei_tasks.html">aei_tasks()</a></code></td>
-<td align="left">The O*NET task statements shipped with the first three releases</td>
-</tr>
-<tr>
-<td align="left"><code><a href="reference/aei_clusters.html">aei_clusters()</a></code></td>
-<td align="left">The tree of request topics shipped with September 2025</td>
-</tr>
-<tr>
-<td align="left"><code><a href="reference/aei_compare.html">aei_compare()</a></code></td>
-<td align="left">Two releases side by side</td>
-</tr>
-<tr>
-<td align="left"><code><a href="reference/aei_comparability.html">aei_comparability()</a></code></td>
-<td align="left">The documented differences between releases, or between months</td>
-</tr>
-<tr>
-<td align="left"><code><a href="reference/aei_download.html">aei_download()</a></code></td>
-<td align="left">Any file in a release</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Exposure scores</strong></p>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th align="left">Function</th>
-<th align="left">What it returns</th>
-</tr></thead>
-<tbody>
-<tr>
-<td align="left"><code><a href="reference/aei_labor_market.html">aei_labor_market()</a></code></td>
-<td align="left">Observed exposure by occupation, and penetration by task, in the March or December 2026 version</td>
-</tr>
-<tr>
-<td align="left"><code><a href="reference/aei_task_matches.html">aei_task_matches()</a></code></td>
-<td align="left">The match between O*NET 20.1 and 27.2 tasks behind the December 2026 scores</td>
-</tr>
-<tr>
-<td align="left"><code><a href="reference/aei_robot_exposure.html">aei_robot_exposure()</a></code></td>
-<td align="left">The robot exposure index by occupation, or ratings by task</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Working with the data</strong></p>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th align="left">Function</th>
-<th align="left">What it returns</th>
-</tr></thead>
-<tbody>
-<tr>
-<td align="left"><code><a href="reference/aei_link.html">aei_link()</a></code></td>
-<td align="left">An index table joined to your own data, with a warning when keys do not match</td>
-</tr>
-<tr>
-<td align="left"><code><a href="reference/aei_concentration.html">aei_concentration()</a></code></td>
-<td align="left">Herfindahl-Hirschman index, top-n share and entropy</td>
-</tr>
-<tr>
-<td align="left"><code><a href="reference/aei_cite.html">aei_cite()</a></code></td>
-<td align="left">Citations as text, BibTeX or <code>bibentry</code>
-</td>
-</tr>
-<tr>
-<td align="left">
-<code><a href="reference/aei_cache_dir.html">aei_cache_dir()</a></code>, <code><a href="reference/aei_cache_info.html">aei_cache_info()</a></code>, <code><a href="reference/aei_cache_clear.html">aei_cache_clear()</a></code>
-</td>
-<td align="left">Where files are kept, what is there, and removing them</td>
-</tr>
-</tbody>
-</table>
-<p>Every table is a data frame that also records the release, file and time it was read, in <code>attr(x, "aei_query")</code>.</p>
 </div>
-<div class="section level2">
-<h2 id="releases">Releases<a class="anchor" aria-label="anchor" href="#releases"></a>
-</h2>
+<div class="section level3">
+<h3 id="read-the-index">Read the index<a class="anchor" aria-label="anchor" href="#read-the-index"></a>
+</h3>
 <table class="table">
 <colgroup>
 <col width="50%">
 <col width="50%">
 </colgroup>
 <thead><tr>
-<th align="left">Release</th>
-<th align="left">What it added</th>
+<th>Function</th>
+<th>What it does</th>
 </tr></thead>
 <tbody>
 <tr>
-<td align="left">
-<code>v1.0</code> (December 2026 on)</td>
-<td align="left">Monthly from April 2024: Claude chat by country and subregion, and Claude Code and the API from April 2026. Every month is classified by Claude Sonnet 4.6 against O*NET 30.2</td>
+<td><code><a href="reference/aei_panel.html">aei_panel()</a></code></td>
+<td>The monthly series: choose the places, months, categories and measures you want</td>
 </tr>
 <tr>
-<td align="left"><code>2026-06-26</code></td>
-<td align="left">April and May 2026, the first monthly data</td>
+<td><code><a href="reference/aei_index.html">aei_index()</a></code></td>
+<td>The main table of one of the six older releases</td>
 </tr>
 <tr>
-<td align="left"><code>2026-03-24</code></td>
-<td align="left">February 2026, “Learning curves”</td>
+<td><code><a href="reference/aei_geography.html">aei_geography()</a></code></td>
+<td>The rows of that table for countries, US states or regions</td>
 </tr>
 <tr>
-<td align="left"><code>2026-01-15</code></td>
-<td align="left">November 2025, “Economic primitives”: purpose, autonomy, success, time taken and more. Subregions outside the US</td>
-</tr>
-<tr>
-<td align="left"><code>2025-09-15</code></td>
-<td align="left">August 2025: countries, US states and the first-party API</td>
-</tr>
-<tr>
-<td align="left"><code>2025-03-27</code></td>
-<td align="left">The 11 days after the launch of Claude 3.7 Sonnet</td>
-</tr>
-<tr>
-<td align="left"><code>2025-02-10</code></td>
-<td align="left">The first release, with the paper by Handa et al.</td>
+<td><code><a href="reference/aei_tasks.html">aei_tasks()</a></code></td>
+<td>The wording of each task and the occupations that do it, for the first three releases</td>
 </tr>
 </tbody>
 </table>
-<p>The dated releases are not directly comparable with <code>v1.0</code>, or in several ways with each other. Releases published after this version of the package was built are found from the listing on Hugging Face.</p>
 </div>
-<div class="section level2">
-<h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
-</h2>
+<div class="section level3">
+<h3 id="compare-and-join">Compare and join<a class="anchor" aria-label="anchor" href="#compare-and-join"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>What it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/aei_comparability.html">aei_comparability()</a></code></td>
+<td>Lists what changed in the measurement between two or more releases or months</td>
+</tr>
+<tr>
+<td><code><a href="reference/aei_link.html">aei_link()</a></code></td>
+<td>Joins a table to your own data, and warns you if the keys do not match or rows are repeated</td>
+</tr>
+<tr>
+<td><code><a href="reference/aei_cache_clear.html">aei_cache_clear()</a></code></td>
+<td>Deletes the files that the package has kept on your computer</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="good-to-know">Good to know<a class="anchor" aria-label="anchor" href="#good-to-know"></a>
+</h3>
 <ul>
-<li>The data are shares of sampled conversations. They do not measure how much Claude is used, or whether use is growing.</li>
-<li>A cell with too few conversations is not published, so a missing row is not a zero.</li>
-<li>They cover Claude only, not other AI tools.</li>
+<li>
+<strong>It is one company’s assistant.</strong> The data say nothing about other AI tools, and nothing about how much Claude is used or whether use is growing</li>
+<li>
+<strong>Every table remembers where it came from.</strong> <code>attr(x, "aei_query")</code> holds the release, the file and the time it was read</li>
+<li>
+<strong>Files are kept on your computer</strong> after the first download, and the monthly ones are checked against their published fingerprints. If Hugging Face is down, saved files are used</li>
+<li>
+<strong>Leave out <code>release</code> to get the newest month.</strong> Give it, as above, to get the same numbers each time</li>
+<li>
+<strong>Do not mix the older releases with the monthly series.</strong> Anthropic says that they are not directly comparable</li>
+<li>
+<strong>Two guides go further:</strong> <a href="https://charlescoverdale.github.io/aieconindex/articles/five-charts.html">the index in five charts</a> and <a href="https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html">what observed exposure measures</a>
+</li>
 </ul>
-<p><a href="https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html">What observed exposure measures</a> goes through these in detail.</p>
+</div>
 </div>
 <div class="section level2">
-<h2 id="related-work">Related work<a class="anchor" aria-label="anchor" href="#related-work"></a>
+<h2 id="academic-references">Academic references<a class="anchor" aria-label="anchor" href="#academic-references"></a>
 </h2>
 <ul>
-<li>
-<a href="https://arxiv.org/abs/2503.04761" class="external-link">Handa et al. (2025)</a>, the paper that introduced the index, and <a href="https://arxiv.org/abs/2412.13678" class="external-link">Tamkin et al. (2024)</a> on Clio.</li>
-<li>
-<a href="https://doi.org/10.1002/smj.3286" class="external-link">Felten, Raj and Seamans (2021)</a>, who measure occupations’ exposure from what AI can do.</li>
-<li>
-<a href="https://doi.org/10.1257/aer.20160696" class="external-link">Acemoglu and Restrepo (2018)</a>, a model of automation built on tasks.</li>
-<li>Anthropic’s own replication notebooks, in Python, inside the February, March and September 2025 releases.</li>
+<li>Handa, K. et al. (2025). <a href="https://arxiv.org/abs/2503.04761" class="external-link">Which Economic Tasks are Performed with AI? Evidence from Millions of Claude Conversations</a>. <em>arXiv</em>. The paper that introduced the index: read it for the method</li>
+<li>Tamkin, A. et al. (2024). <a href="https://arxiv.org/abs/2412.13678" class="external-link">Clio: Privacy-Preserving Insights into Real-World AI Use</a>. <em>arXiv</em>. How conversations are summarised without people having to read them</li>
+<li>Felten, E., Raj, M. and Seamans, R. (2021). <a href="https://doi.org/10.1002/smj.3286" class="external-link">Occupational, industry, and geographic exposure to artificial intelligence: A novel dataset and its potential uses</a>. <em>Strategic Management Journal</em>, 42(12), 2195-2217. A measure of exposure that is not based on use, to compare with</li>
 </ul>
 </div>
 <div class="section level2">
@@ -498,58 +342,44 @@
 <col width="50%">
 </colgroup>
 <thead><tr>
-<th align="left">Package</th>
-<th align="left">What it covers</th>
+<th>Package</th>
+<th>What it adds</th>
 </tr></thead>
 <tbody>
 <tr>
-<td align="left"><a href="https://github.com/charlescoverdale/ons" class="external-link"><code>ons</code></a></td>
-<td align="left">UK official statistics, including employment, unemployment and pay</td>
+<td><a href="https://github.com/charlescoverdale/ons" class="external-link">ons</a></td>
+<td>UK jobs and pay, from the Office for National Statistics</td>
 </tr>
 <tr>
-<td align="left"><a href="https://github.com/charlescoverdale/fred" class="external-link"><code>fred</code></a></td>
-<td align="left">US and other series from the Federal Reserve Bank of St. Louis</td>
+<td><a href="https://github.com/charlescoverdale/fred" class="external-link">fred</a></td>
+<td>US employment, output and thousands of other series</td>
 </tr>
 <tr>
-<td align="left"><a href="https://github.com/charlescoverdale/readoecd" class="external-link"><code>readoecd</code></a></td>
-<td align="left">OECD statistics, including productivity, unemployment and education</td>
+<td><a href="https://github.com/charlescoverdale/readoecd" class="external-link">readoecd</a></td>
+<td>Output, inflation, unemployment and tax for the 38 members of the OECD</td>
 </tr>
 <tr>
-<td align="left"><a href="https://github.com/charlescoverdale/inequality" class="external-link"><code>inequality</code></a></td>
-<td align="left">Measures of inequality and poverty</td>
+<td><a href="https://github.com/charlescoverdale/evaluatellm" class="external-link">evaluatellm</a></td>
+<td>Standard errors and sample sizes for tests of language models</td>
 </tr>
 <tr>
-<td align="left"><a href="https://github.com/charlescoverdale/evaluatellm" class="external-link"><code>evaluatellm</code></a></td>
-<td align="left">Statistical inference for evaluations of language models</td>
+<td><a href="https://CRAN.R-project.org/package=hfhub" class="external-link">hfhub</a></td>
+<td>Downloads of any other dataset on Hugging Face</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level2">
-<h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
+<h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
 </h2>
-<p>Cite the release you used, which <code><a href="reference/aei_cite.html">aei_cite()</a></code> writes out:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">aei_cite</span>(<span class="st">"v1.0 release-2026-10"</span>, <span class="at">format =</span> <span class="st">"bibtex"</span>, <span class="at">method =</span> <span class="cn">FALSE</span>))</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="sc">@</span>misc{aei<span class="sc">-</span>release<span class="dv">-2026-10</span><span class="sc">-</span>v1<span class="fl">.0</span>,</span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  author <span class="ot">=</span> {{Anthropic}},</span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  title <span class="ot">=</span> {Anthropic Economic Index <span class="fu">data</span> (release<span class="dv">-2026-10</span>, v1<span class="fl">.0</span>)},</span>
-<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  year <span class="ot">=</span> {<span class="dv">2026</span>},</span>
-<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  note <span class="ot">=</span> {CC BY <span class="dv">4</span>.<span class="fl">0.</span>},</span>
-<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>  url <span class="ot">=</span> {https<span class="sc">:</span><span class="er">//</span>www.anthropic.com<span class="sc">/</span>economic<span class="sc">-</span>index}</span>
-<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>}</span></code></pre></div>
-<p><code>citation("aieconindex")</code> gives the citation for the package.</p>
+<p>The package is under the MIT licence. Anthropic publishes the data under <a href="https://creativecommons.org/licenses/by/4.0/" class="external-link">CC BY 4.0</a>, which asks you to credit the source: the <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex" class="external-link">page of the dataset</a> gives the citation for each release.</p>
+<p>The data include information from the <a href="https://www.onetcenter.org/db_releases.html" class="external-link">O*NET 20.1, 27.2, 29.3 and 30.2 Databases</a> by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the <a href="https://creativecommons.org/licenses/by/4.0/" class="external-link">CC BY 4.0</a> licence. O*NET® is a trademark of USDOL/ETA. Anthropic has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications. This package is not affiliated with or endorsed by Anthropic.</p>
+<p>Please report problems at <a href="https://github.com/charlescoverdale/aieconindex/issues" class="external-link">GitHub Issues</a>.</p>
 </div>
 <div class="section level2">
-<h2 id="issues">Issues<a class="anchor" aria-label="anchor" href="#issues"></a>
+<h2 id="keywords">Keywords<a class="anchor" aria-label="anchor" href="#keywords"></a>
 </h2>
-<p>Please report problems or request features at <a href="https://github.com/charlescoverdale/aieconindex/issues" class="external-link uri">https://github.com/charlescoverdale/aieconindex/issues</a>. If Anthropic changes a file and a function stops working, the output of <code><a href="reference/aei_files.html">aei_files()</a></code> for that release helps.</p>
-</div>
-<div class="section level2">
-<h2 id="licence-and-attribution">Licence and attribution<a class="anchor" aria-label="anchor" href="#licence-and-attribution"></a>
-</h2>
-<p>The package is released under the <a href="LICENSE.html">MIT licence</a>.</p>
-<p>The data are published by Anthropic under <a href="https://creativecommons.org/licenses/by/4.0/" class="external-link">CC BY 4.0</a>, which requires attribution. Task and occupation names come from the O<em>NET Database of the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the CC BY 4.0 licence. O</em>NET® is a trademark of USDOL/ETA. Anthropic has modified some of this information, and USDOL/ETA has not approved, endorsed or tested the modifications.</p>
-<p>This package is not affiliated with or endorsed by Anthropic.</p>
+<p>Anthropic Economic Index, Claude, artificial intelligence, labour market, occupations, tasks, O*NET, automation, augmentation, AI exposure, robot exposure, technology adoption, Hugging Face, economics, R</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
@@ -588,7 +418,6 @@
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://CRAN.R-project.org/package=aieconindex" class="external-link"><img src="https://www.r-pkg.org/badges/version/aieconindex" alt="CRAN status"></a></li>
-<li><a href="https://github.com/charlescoverdale/aieconindex/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/charlescoverdale/aieconindex/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
 <li><a href="https://CRAN.R-project.org/package=aieconindex" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/aieconindex" alt="CRAN downloads"></a></li>
 <li><a href="https://CRAN.R-project.org/package=aieconindex" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/aieconindex" alt="Total Downloads"></a></li>
 <li><a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a></li>

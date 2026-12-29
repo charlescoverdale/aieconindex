@@ -24,6 +24,5 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 The Anthropic Economic Index dataset is released by Anthropic under
 Creative Commons Attribution 4.0 International (CC-BY-4.0). When using
 this package to retrieve or redistribute that data, attribution to
-Anthropic is required. See
-[`aei_cite()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cite.md)
-for citation strings.
+Anthropic is required. The dataset page on Hugging Face gives the
+citation for each release.

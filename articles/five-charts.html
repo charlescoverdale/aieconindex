@@ -31,7 +31,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/aieconindex.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../articles/five-charts.html">Showcase</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/observed-exposure.html">Concepts</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -85,9 +84,7 @@ explains why that matters.</p>
 pinned so that the numbers here do not move when Anthropic adds a
 month.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/charlescoverdale/aieconindex" class="external-link">aieconindex</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">breaks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/aei_breaks.html">aei_breaks</a></span><span class="op">(</span><span class="st">"v1.0"</span>, source <span class="op">=</span> <span class="st">"claude_ai"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/charlescoverdale/aieconindex" class="external-link">aieconindex</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="codings-share-of-claude-use-peaked-in-2025">1. Coding’s share of Claude use peaked in 2025<a class="anchor" aria-label="anchor" href="#codings-share-of-claude-use-peaked-in-2025"></a>
 </h2>
@@ -98,19 +95,20 @@ group. For the world and for each country, one call gets them all:</p>
 <code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/aei_panel.html">aei_panel</a></span><span class="op">(</span><span class="st">"claude_ai"</span>, geo_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GLOBAL"</span>, <span class="st">"GBR"</span><span class="op">)</span>,</span>
 <span>                    category_name <span class="op">=</span> <span class="st">"soc_occupation"</span>, hierarchy_level <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>                    metric_id <span class="op">=</span> <span class="st">"pct"</span>, version <span class="op">=</span> <span class="st">"v1.0"</span>, release <span class="op">=</span> <span class="st">"2026-10"</span><span class="op">)</span></span>
-<span><span class="va">coding</span> <span class="op">&lt;-</span> <span class="va">groups</span><span class="op">[</span><span class="va">groups</span><span class="op">$</span><span class="va">node_name</span> <span class="op">==</span> <span class="st">"Computer and Mathematical"</span>, <span class="op">]</span></span></code></pre></div>
+<span><span class="va">coding</span> <span class="op">&lt;-</span> <span class="va">groups</span><span class="op">[</span><span class="va">groups</span><span class="op">$</span><span class="va">node_name</span> <span class="op">==</span> <span class="st">"Computer and Mathematical"</span>, <span class="op">]</span></span>
+<span><span class="va">breaks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">groups</span>, <span class="st">"aei_query"</span><span class="op">)</span><span class="op">$</span><span class="va">breaks</span>    <span class="co"># months in which the measurement changed</span></span></code></pre></div>
 <p><img src="figures/five-coding-chart-1.png" alt="Line chart of the share of Claude conversations whose task belongs to computer and mathematical occupations, world and UK, April 2024 to October 2026. The world share rises from 23.6% in April 2024 to a peak of 37.1% in March 2025 and falls back to 23.9% in October 2026. The UK line follows the same shape a little lower. Grey bands mark the months in 2026 when Anthropic changed its sampling; most of the fall came before them." width="100%"></p>
 <p>The jump in July 2024, from 22.2% to 31.3%, came in the first full
 month after Anthropic <a href="https://www.anthropic.com/news/claude-3-5-sonnet" class="external-link">released Claude
 3.5 Sonnet</a> in late June 2024. The share then held above 30% for over
 a year, peaking at 37.1% in March 2025, before falling back. The UK
 followed the same path, peaking at 32.7% in March 2025.</p>
-<p>The grey bands come straight from <code><a href="../reference/aei_breaks.html">aei_breaks()</a></code>: the
-months where Anthropic changed how <code>claude_ai</code> is sampled. A
-series that moves across one of them may be moving because the
-measurement changed. Here most of the decline is already in place by
-March 2026, so the breaks are not the story, but they are the first
-thing to rule out.</p>
+<p>The grey bands are the months where Anthropic changed how
+<code>claude_ai</code> is sampled, which come with every table that
+<code><a href="../reference/aei_panel.html">aei_panel()</a></code> returns. A series that moves across one of them
+may be moving because the measurement changed. Here most of the decline
+is already in place by March 2026, so the breaks are not the story, but
+they are the first thing to rule out.</p>
 </div>
 <div class="section level2">
 <h2 id="ten-european-countries-have-overtaken-britain">2. Ten European countries have overtaken Britain<a class="anchor" aria-label="anchor" href="#ten-european-countries-have-overtaken-britain"></a>
@@ -119,7 +117,7 @@ thing to rule out.</p>
 conversations by its share of the working-age population, among the
 countries published that month. A value of 1 means use in proportion to
 population. Here it is for the UK, the US and every member of the EU and
-EFTA:</p>
+EFTA but Liechtenstein, which has never been published:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">countries</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GBR"</span>, <span class="st">"USA"</span>,</span>
 <span>               <span class="st">"AUT"</span>, <span class="st">"BEL"</span>, <span class="st">"BGR"</span>, <span class="st">"CYP"</span>, <span class="st">"CZE"</span>, <span class="st">"DEU"</span>, <span class="st">"DNK"</span>, <span class="st">"ESP"</span>, <span class="st">"EST"</span>,</span>
@@ -137,8 +135,8 @@ EFTA:</p>
 <span><span class="co">#&gt; [1] "ISL" "LUX" "MLT"</span></span></code></pre></div>
 <p>Those three were not published in June 2024, so they are left out of
 the chart.</p>
-<p><img src="figures/five-europe-chart-1.png" alt="Dumbbell chart of the Anthropic AI Usage Index in June 2024 and October 2026 for the UK, the US and 27 EU and EFTA countries. In June 2024 the UK, at 3.70, was above every other European country shown. By October 2026 the UK had fallen to 2.89 and ten European countries were above it, led by Switzerland and France." width="100%"></p>
-<p>In June 2024 the UK’s index was 3.70, ahead of every other European
+<p><img src="figures/five-europe-chart-1.png" alt="Dumbbell chart of the Anthropic AI Usage Index in June 2024 and October 2026 for the UK, the US and 27 EU and EFTA countries. In June 2024 the UK, at 3.70, was above every EU and EFTA country shown. By October 2026 the UK had fallen to 2.89 and ten European countries were above it, led by Switzerland and France." width="100%"></p>
+<p>In June 2024 the UK’s index was 3.70, ahead of every EU and EFTA
 country published; France stood at 1.01. By October 2026 France was at
 3.88 and the UK at 2.89, below ten of the 27 other countries shown.
 Luxembourg, Iceland and Malta, published since, are above it too. The
@@ -190,9 +188,9 @@ leaving out the few conversations with no clear pattern:</p>
 <p>The UK started lowest, at 40.9% in April 2024, and passed half for
 the first time in July 2026. The world had been there before, in May to
 July 2025, and slipped back. Part of the latest rise may be measurement:
-when the sampling method changed in April 2026, the US share rose by 1.9
-points in a month and the UK’s by 0.3. The average autonomy Claude is
-given, on Anthropic’s 1 to 5 scale, rose in the UK from 2.34 to 2.95
+when the sampling method changed in April 2026, the US share rose by
+1.95 points in a month and the UK’s by 0.33. The average autonomy Claude
+is given, on Anthropic’s 1 to 5 scale, rose in the UK from 2.34 to 2.95
 over the same period.</p>
 </div>
 <div class="section level2">
@@ -243,13 +241,14 @@ is 0.996, and the rank correlation, which the largest occupations cannot
 drive, is 0.98. Put another way, about 5 in every 100 conversations
 would have to move to another occupation for the two to match. Of the 23
 countries with at least 300 occupations in common with the UK, only
-Canada is closer. The gaps that remain are small in level: relatively
-more common in the UK are actuaries (1.57x), agents and business
-managers of artists, performers, and athletes (1.40x), compliance
-officers (1.40x), interpreters and translators (1.38x); relatively more
-common in the US are English language and literature teachers
-(postsecondary) (0.65x), mathematicians (0.67x), pharmacists (0.75x),
-nurse practitioners (0.76x).</p>
+Canada is closer. The gaps that remain are small in level. Among
+occupations with at least 0.1% of conversations in both countries,
+relatively more common in the UK are actuaries (1.57x), agents and
+business managers of artists, performers, and athletes (1.40x),
+compliance officers (1.40x), interpreters and translators (1.38x);
+relatively more common in the US are English language and literature
+teachers (postsecondary) (0.65x), mathematicians (0.67x), pharmacists
+(0.75x), nurse practitioners (0.76x).</p>
 <p>For research that is a useful negative result. What people in each
 country ask Claude to do differs too little to explain much of a
 difference between the British and American labour markets. How much
@@ -261,14 +260,14 @@ questions, and need other data.</p>
 </h2>
 <ul>
 <li>
-<a href="aieconindex.html">Get started</a> covers the functions used
+<a href="../index.html">The front page</a> covers the functions used
 here.</li>
 <li>
 <a href="observed-exposure.html">What observed exposure measures</a>
 explains what these shares are, and are not.</li>
 <li>
-<code><a href="../reference/aei_breaks.html">aei_breaks()</a></code> and <code><a href="../reference/aei_break_dummies.html">aei_break_dummies()</a></code>
-handle the measurement changes shaded in charts 1 and 4.</li>
+<code><a href="../reference/aei_comparability.html">aei_comparability()</a></code> describes the measurement changes
+shaded in charts 1 and 4.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

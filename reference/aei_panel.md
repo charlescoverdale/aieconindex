@@ -110,10 +110,11 @@ which is bundled with the package for releases known when it was built.
 Parquet files are checked against the SHA-256 Hugging Face records for
 them, and their row count and columns against the manifest, so a
 conversion that lags behind the release is never read. A file that fails
-is discarded. Hashes use
-[`tools::sha256sum()`](https://rdrr.io/r/tools/sha256sum.html) (R 4.5.0
-or later) or, on older R, the 'digest' package; with neither, files are
-read unverified and a warning says so.
+is discarded.
+
+**Without the internet.** A pinned release that is already in the cache
+is read from there. For `"latest"`, the newest release in the cache is
+used, and a message says which one it is and why.
 
 **Formats.** The `claude_ai` CSV of `v1.0` is about 1.9 GB (15 million
 rows). Hugging Face also publishes a Parquet conversion of the newest
@@ -137,22 +138,20 @@ September and October 2026, and lower geolocation coverage in April and
 May 2024 (re-issued months are not flagged: within a version every month
 is on the same footing). When the months read include one, a message of
 class `aei_comparability_message` says so and the changes are stored in
-`attr(x, "aei_query")$breaks`; see
-[`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md).
-Values are shares or averages of sampled usage within a source,
-geography and month. They do not measure total usage or its growth. For
-categories other than `"overall"`, also filter to one `hierarchy_level`.
+`attr(x, "aei_query")$breaks`, a data frame with the dates each change
+starts and ends.
+[`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)
+lists them too. Values are shares or averages of sampled usage within a
+source, geography and month. They do not measure total usage or its
+growth. For categories other than `"overall"`, also filter to one
+`hierarchy_level`.
 
 ## See also
 
 Other core data:
-[`aei_clusters()`](https://charlescoverdale.github.io/aieconindex/reference/aei_clusters.md),
 [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md),
 [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md),
 [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md),
-[`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md),
-[`aei_robot_exposure()`](https://charlescoverdale.github.io/aieconindex/reference/aei_robot_exposure.md),
-[`aei_task_matches()`](https://charlescoverdale.github.io/aieconindex/reference/aei_task_matches.md),
 [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
 
 ## Examples

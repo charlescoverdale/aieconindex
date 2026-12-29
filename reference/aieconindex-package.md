@@ -1,36 +1,37 @@
-# aieconindex: Access the Anthropic Economic Index dataset
+# aieconindex: read the Anthropic Economic Index
 
-Reads the Anthropic Economic Index (AEI), published on Hugging Face,
-into data frames. Start with
+The Anthropic Economic Index says what people use Claude for: which
+tasks and occupations, in which countries, and how far they hand the
+work over.
+[`aei_releases()`](https://charlescoverdale.github.io/aieconindex/reference/aei_releases.md)
+lists what has been published.
 [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md)
-for the monthly series, from April 2024, and
-[`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md)
-for the months where its measurement changed.
+reads the monthly series, from April 2024.
 [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md)
 and
 [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
-read the dated releases of 2025 and 2026, and
+read the dated releases of 2025 and 2026.
+[`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
+reads any other file.
 [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)
-lists how they differ.
-[`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md)
-and
-[`aei_robot_exposure()`](https://charlescoverdale.github.io/aieconindex/reference/aei_robot_exposure.md)
-read the exposure scores. Files are kept in a local cache.
+lists what changed in how the data are measured. Files are kept on your
+computer after the first download: see
+[`aei_cache_clear()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_clear.md).
 
 ## Details
 
 The Anthropic Economic Index is released by Anthropic under Creative
 Commons Attribution 4.0 International (CC BY 4.0), which requires
-attribution to Anthropic when the data are used or passed on. See
-[`aei_cite()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cite.md)
-for citation strings. This package is not affiliated with or endorsed by
-Anthropic.
+attribution to Anthropic when the data are used or passed on.
+`citation("aieconindex")` gives a reference for the data and for the
+package. This package is not affiliated with or endorsed by Anthropic.
 
-Task and occupation names come from the O\*NET Database of the U.S.
-Department of Labor, Employment and Training Administration (USDOL/ETA),
-used under the CC BY 4.0 licence. O\*NET is a trademark of USDOL/ETA.
-Anthropic has modified some of this information, and USDOL/ETA has not
-approved, endorsed or tested the modifications.
+The data include information from the O\*NET 20.1, 27.2, 29.3 and 30.2
+Databases by the U.S. Department of Labor, Employment and Training
+Administration (USDOL/ETA), used under the CC BY 4.0 licence. O\*NET® is
+a trademark of USDOL/ETA. Anthropic has modified all or some of this
+information. USDOL/ETA has not approved, endorsed, or tested these
+modifications.
 
 ## References
 

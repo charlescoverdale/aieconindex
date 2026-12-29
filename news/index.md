@@ -3,61 +3,54 @@
 ## aieconindex (development version)
 
 Planned as 0.3.0. Adds the monthly series that Anthropic began
-publishing on 2026-12-15, the robot exposure ratings and the December
-2026 labour market scores. It also corrects most of the functions for
-the dated releases, so results change.
+publishing on 15 December 2026, and corrects the functions for the older
+releases, so results change.
 
-### Results that change
+### Cut to ten functions
 
-- [`aei_compare()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare.md)
-  matches rows on every column that identifies them. It matched on
-  `cluster_name`, `facet` and `variable` alone, and so paired each value
-  with every country’s: comparing 2025-09-15 with 2026-03-24 gave
-  4,772,560 rows, where 34,266 are true matches. Discard comparisons
-  made with 0.2.2 or earlier between releases from 2025-09-15 on. US
-  states now match although Anthropic renamed them in January 2026, and
-  rows come back in a set order.
-- [`aei_concentration()`](https://charlescoverdale.github.io/aieconindex/reference/aei_concentration.md)
-  leaves out the rows `"not_classified"` and `"none"`, and says so. They
-  were counted as if they were tasks: for UK tasks in September 2025 the
-  index was 669 and is now 56. Pass `exclude = NULL` for the old
-  behaviour.
-- Rows for Namibia are kept. Its two-letter code is `"NA"`, which was
-  read as a missing value.
-- [`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md)
-  reads the December 2026 scores by default. Pass `vintage = "2026_03"`
-  for the scores 0.2.2 returned.
-- [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
-  keeps the order of your rows and no longer matches a missing key to a
-  missing key.
-- [`aei_cite()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cite.md)
-  gives the authors and title that Anthropic’s dataset page gives for
-  each release. The titles were our own wording.
-- [`aei_cache_clear()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_clear.md)
-  deletes only files that aieconindex downloaded. If
-  `options(aieconindex.cache_dir = )` pointed at a folder with other
-  work in it, everything there was deleted, subfolders included. The
-  default folder was never affected.
-  [`aei_cache_info()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_info.md)
-  counts the same files, and names in the result are relative to the
-  cache folder.
+The package had 22 functions. Most of the faults were in the ones that
+read a single file or wrapped a few lines of R. It now does one job:
+find what Anthropic has published, read it, and say what can be
+compared.
+[`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
+reads any file, including the exposure scores.
 
-### Functions that did not work
+| Removed | Use instead |
+|----|----|
+| `aei_labor_market()` | `aei_download("labor_market_impacts", "2026_12/job_exposure.csv")`, and the same with `task_penetration.csv`. The scores that 0.2.2 returned are in the folder `2026_03` |
+| `aei_clusters()` | `aei_download("2025-09-15", "data/output/request_hierarchy_tree_claude_ai.json")` |
+| `aei_compare()` | Read both releases, then `merge(a, b, by = "task_name")` for the first two. For 2025-09-15 to 2026-03-24, `merge(a, b, by = c("geo_id", "geography", "facet", "level", "variable", "cluster_name"))`: leave out the dates, which differ |
+| `aei_concentration()` | With `p` the shares in per cent, `sum(p^2)`. First leave out the rows called `none` and `not_classified` |
+| `aei_cite()` | `citation("aieconindex")`, and for one release the [page of the dataset](https://huggingface.co/datasets/Anthropic/EconomicIndex) |
+| `aei_cache_dir()`, `aei_cache_info()` | `list.files(tools::R_user_dir("aieconindex", "cache"), recursive = TRUE)` |
+
+Five more were only ever in the development version:
+
+| Removed | Use instead |
+|----|----|
+| `aei_task_matches()` | `aei_download("labor_market_impacts", "2026_12/task_matches.csv")`. A task without a match is empty text, not `NA`, and task ids are numbers, not text |
+| `aei_robot_exposure()` | `aei_download("robot_exposure", "robot_exposure_occupations.csv")`, or `robot_exposure_tasks.csv`, where a cell without a value is empty text and task ids are numbers |
+| `aei_breaks()` | `attr(x, "aei_query")$breaks`, where `x` comes from [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md), or `aei_comparability(months = )` |
+| `aei_break_dummies()` | `as.integer(x$date_start >= as.Date("2026-10-01"))`, for each month that [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md) lists |
+| `aei_compare_months()` | Give [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md) both months, then [`merge()`](https://rdrr.io/r/base/merge.html) the two halves by every column but the dates and `value` |
+
+### Results that were wrong
+
+These faults are in version 0.2.2.
 
 - [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md)
   failed for the first two releases, 2025-02-10 and 2025-03-27. It now
   returns their task shares.
 - [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
-  failed for 2026-01-15 and 2026-03-24. It now reads all four dated
-  releases that have countries. `country` takes two- or three-letter
-  codes for any of them, and an unknown code is an error.
-- [`aei_clusters()`](https://charlescoverdale.github.io/aieconindex/reference/aei_clusters.md)
-  failed unless a release was named, because only 2025-09-15 has the
-  tree of request topics. That release is now the default.
-- [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
-  accepts a path as
-  [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md)
-  prints it, with the release folder in front.
+  failed for 2026-01-15 and 2026-03-24. It now reads all four releases
+  that have countries. `country` takes two-letter or three-letter codes
+  for any of them, and an unknown code is an error.
+- Rows for Namibia were lost. Its two-letter code is `"NA"`, which was
+  read as a missing value.
+- [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
+  matched a missing key to a missing key, and changed the order of your
+  rows. It now warns when no key matches, or when a key repeated in `y`
+  repeats your rows.
 
 ### The monthly series
 
@@ -67,31 +60,21 @@ the dated releases, so results change.
   (`"claude_ai"`) from April 2024, and Claude Code and the first-party
   API from April 2026. It filters while reading, so one country’s series
   does not need the whole 1.9 GB file in memory. With ‘arrow’ installed
-  it downloads Hugging Face’s Parquet copy instead, about 400 MB. Both
-  give the same table. A filter that matches nothing gives a warning
-  that lists what there is.
-- `version` and `release` can be pinned. Anthropic updates the files in
-  place each month, so a pinned release is read from the Hugging Face
-  commit that published it. Each file is checked against its published
+  it downloads Hugging Face’s Parquet copy, about 400 MB. Both give the
+  same table.
+- `version` and `release` can be pinned. Anthropic replaces the files
+  each month, so a pinned release is read from the commit on Hugging
+  Face that published it. Each file is checked against its published
   SHA-256 before it is used.
-- New
-  [`aei_compare_months()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare_months.md)
-  puts two months side by side.
-- New
-  [`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md)
-  lists the months where Anthropic says measurement changed, with dates
-  for shading a chart, and
-  [`aei_break_dummies()`](https://charlescoverdale.github.io/aieconindex/reference/aei_break_dummies.md)
-  adds them to a panel as dummy variables.
-  [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md)
-  and
-  [`aei_compare_months()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare_months.md)
-  say when the months read include one.
+- It says when the months you read include one in which Anthropic
+  changed the measurement, and when a month is newer than the changes
+  that the package knows about.
+- A filter that matches nothing gives a warning that lists what there
+  is.
 - [`aei_releases()`](https://charlescoverdale.github.io/aieconindex/reference/aei_releases.md),
-  [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md),
-  [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
+  [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md)
   and
-  [`aei_cite()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cite.md)
+  [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
   work with `"v1.0"`.
 
 ### What differs between releases
@@ -99,81 +82,74 @@ the dated releases, so results change.
 - New
   [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)
   lists the documented differences between releases, or between months:
-  the plans and products sampled, the sample window, the model that
-  classifies conversations, the edition of O\*NET, how tasks are chosen,
-  the rule for leaving out small places, and the layout of the file.
-  Where Anthropic’s documents disagree the status is `"conflicting"`,
-  and where they are silent it is `"undocumented"`. Thanks to Utku
-  Kosman, whose work on convergence between countries raised the change
-  in plans sampled and the conflicting sources.
-- [`aei_compare()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare.md)
-  says when the two releases differ in these ways and stores the list in
-  `attr(x, "aei_query")$comparability`. It refuses to compare releases
-  whose tables have different layouts, unless `by` names columns to
-  match on, and tables whose keys repeat.
+  the plans and products sampled, the sample window, the conversations
+  left out, the model that classifies them, the edition of O\*NET, how
+  tasks are chosen, the list of request topics, the rule for leaving out
+  small places, and the layout of the file. Where Anthropic’s documents
+  disagree the status is `"conflicting"`, and where they are silent it
+  is `"undocumented"`. Thanks to Utku Kosman, whose work on convergence
+  between countries raised the change in plans sampled and the
+  conflicting sources.
 - [`aei_releases()`](https://charlescoverdale.github.io/aieconindex/reference/aei_releases.md)
-  returns the same facts for every release.
+  gives the same facts for every release, newest first.
 
-### Labour market and robots
+### Downloads
 
-- [`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md)
-  gains `vintage`: `"2026_03"`, the scores in the March 2026 report, or
-  `"2026_12"`, rebuilt with a better match between editions of O\*NET.
-- New
-  [`aei_task_matches()`](https://charlescoverdale.github.io/aieconindex/reference/aei_task_matches.md)
-  returns that match, with how each task was matched.
-- New
-  [`aei_robot_exposure()`](https://charlescoverdale.github.io/aieconindex/reference/aei_robot_exposure.md)
-  reads the ratings published with “What work can robots do?”: an index
-  for 923 occupations and ratings for 18,796 tasks.
+- [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
+  and
+  [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md)
+  accept the folders `"labor_market_impacts"` and `"robot_exposure"`,
+  and a path as
+  [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md)
+  prints it.
+- While Hugging Face is down, saved files are read.
+  [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md),
+  [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
+  and
+  [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
+  used to fail even when the file was already on the computer. They now
+  use it, with a warning that gives its date.
+- A web page, an empty reply or a download that was cut short is never
+  saved as data, and never replaces a good copy. If the reply is not
+  what was asked for, or a table has lost a column, you get an error
+  that says so.
+- Errors give the reason, in place of “check your internet connection”,
+  and have classes such as `aei_error_not_found`, for use with
+  [`tryCatch()`](https://rdrr.io/r/base/conditions.html). A server that
+  asks for a wait of over 20 seconds gives an error at once.
+- [`aei_cache_clear()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_clear.md)
+  deletes only files that aieconindex downloaded. If you had pointed
+  `options(aieconindex.cache_dir = )` at a folder that held your own
+  work, it deleted everything in it, including subfolders. The default
+  folder was never affected.
+- Arguments are checked before anything is downloaded.
+- The packages ‘openssl’ and ‘rlang’ are now needed. ‘httr2’ already
+  installs both.
 
-### Messages, errors and downloads
+### If you used a removed function
 
-- The examples no longer stop with an error when Hugging Face is down or
-  has changed, as CRAN’s policy on internet resources asks.
+These faults are in version 0.2.2 too:
 
-- [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
-  warns when no key matches, or when a key repeated in `y` repeats your
-  rows.
-
-- [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
-  warns when a place has no rows, and says when a source or release has
-  no countries.
-
-- Files are downloaded under a temporary name, so a failed download
-  never damages a file already in the cache. If a file cannot be
-  fetched, the message gives the reason, in place of “check your
-  internet connection”. A server that asks for a wait of over 20 seconds
-  gives an error at once.
-
-- Errors and warnings have classes, such as `aei_error_not_found` and
-  `aei_error_connection`, for use with
-  [`tryCatch()`](https://rdrr.io/r/base/conditions.html).
-
-### Documentation
-
-- A website, <https://charlescoverdale.github.io/aieconindex/>, with two
-  articles: “The Economic Index in five charts” and “What observed
-  exposure measures”.
-- The help pages, README and guide have been checked against Anthropic’s
-  documentation for every release. Among the corrections: subregions of
-  every country, not only US states, are published from January 2026,
-  and the task statements ship with the first three releases. The
-  numbers and output shown are now made by running the code.
-- The tests now run on rows cut from Anthropic’s own files.
-- ‘arrow’ and ‘digest’ are suggested, the second to check downloads on R
-  before 4.5.0.
+- `aei_compare()` matched rows on `cluster_name`, `facet` and `variable`
+  alone, and so paired each value with every country’s. Comparing
+  2025-09-15 with 2026-03-24 gave 4,772,560 rows, where matching the
+  place and the level as well gives 30,170. Discard comparisons between
+  releases from 2025-09-15 on.
+- `aei_concentration()` counted the rows `"not_classified"` and `"none"`
+  as if they were tasks. For UK tasks in September 2025 the index was
+  669, and should have been 56.
+- `aei_clusters()` failed unless you named the release 2025-09-15.
+- `aei_cite()` gave titles for the releases that were our own wording.
 
 ## aieconindex 0.2.2
 
 CRAN release: 2026-12-18
 
-- [`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md)
-  works again. On 2026-12-16 Anthropic moved the labour market tables on
-  Hugging Face into dated vintage folders, so every call in 0.2.1 failed
-  with “File not found on Hugging Face”. The function now reads the
-  `2026_03/` folder, whose files are byte-identical to the ones 0.2.1
-  read, so results are unchanged.
+- `aei_labor_market()` works again. On 2026-12-16 Anthropic moved the
+  labour market tables on Hugging Face into dated vintage folders, so
+  every call in 0.2.1 failed with “File not found on Hugging Face”. The
+  function now reads the `2026_03/` folder, whose files are
+  byte-identical to the ones 0.2.1 read, so results are unchanged.
 
 ## aieconindex 0.2.1
 
@@ -217,11 +193,10 @@ built remain reachable.
   subregion codes, gains a `"subregion"` level, maps `"state_us"` onto
   US subregions (`geo_id` starting `"US-"`) for monthly releases, and
   now defaults to `release = "latest"`.
-- [`aei_compare()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare.md)
-  chooses its default join keys from the schema the two releases share
-  (`by = NULL` is the new default) and filters monthly releases, which
-  can ship several calendar months in one file, to their most recent
-  `date_start` window before joining.
+- `aei_compare()` chooses its default join keys from the schema the two
+  releases share (`by = NULL` is the new default) and filters monthly
+  releases, which can ship several calendar months in one file, to their
+  most recent `date_start` window before joining.
 
 ### Live release resolution
 
@@ -236,21 +211,18 @@ built remain reachable.
 
 ### New functions
 
-- [`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md)
-  fetches the standalone `labor_market_impacts` tables
-  (`"job_exposure"`, `"task_penetration"`) that Anthropic publishes
-  alongside the dated releases.
+- `aei_labor_market()` fetches the standalone `labor_market_impacts`
+  tables (`"job_exposure"`, `"task_penetration"`) that Anthropic
+  publishes alongside the dated releases.
 
 ### Fixes
 
-- [`aei_concentration()`](https://charlescoverdale.github.io/aieconindex/reference/aei_concentration.md)
-  documentation claimed the input scale was detected automatically; it
-  is not, and the docs now describe the actual behaviour. A new
-  `rescale` argument normalises shares to percentages summing to 100
-  before computing HHI and CR_n, for use on filtered subsets whose
-  shares no longer total 100.
-- [`aei_cite()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cite.md)
-  and
+- `aei_concentration()` documentation claimed the input scale was
+  detected automatically; it is not, and the docs now describe the
+  actual behaviour. A new `rescale` argument normalises shares to
+  percentages summing to 100 before computing HHI and CR_n, for use on
+  filtered subsets whose shares no longer total 100.
+- `aei_cite()` and
   [`aei_releases()`](https://charlescoverdale.github.io/aieconindex/reference/aei_releases.md)
   now carry a report URL for the 2026-03-24 release (previously `NA`).
 
@@ -269,11 +241,10 @@ CRAN team on 2026-05-31.
   machines. The example now redirects the cache to
   [`tempdir()`](https://rdrr.io/r/base/tempfile.html), matching every
   other example in the package.
-- [`aei_cache_dir()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_dir.md)
-  now redirects to a session-temporary directory when it detects an
-  `R CMD check` run, so the package cannot write to persistent storage
-  during checks even if an example, test, or vignette omits the
-  redirect.
+- `aei_cache_dir()` now redirects to a session-temporary directory when
+  it detects an `R CMD check` run, so the package cannot write to
+  persistent storage during checks even if an example, test, or vignette
+  omits the redirect.
 - Removed the `bls.gov/soc/` reference link from the help page and
   README. The page returns HTTP 403 to automated URL checkers; the
   Standard Occupational Classification is still cited by name.
@@ -301,9 +272,8 @@ Initial release.
 
 ### Structured access
 
-- [`aei_clusters()`](https://charlescoverdale.github.io/aieconindex/reference/aei_clusters.md)
-  returns the request-hierarchy tree (Clio output) as a parsed nested
-  list. Released from 2025-09-15 onwards.
+- `aei_clusters()` returns the request-hierarchy tree (Clio output) as a
+  parsed nested list. Released from 2025-09-15 onwards.
 - [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
   returns the bundled O\*NET task statements (released with the
   2025-03-27 snapshot).
@@ -313,31 +283,27 @@ Initial release.
 
 ### Analysis
 
-- [`aei_compare()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare.md)
-  produces a release-on-release diff of the same metric across two AEI
-  snapshots, returning shared keys plus `value_a`, `value_b`, `delta`,
-  and `pct_change`.
+- `aei_compare()` produces a release-on-release diff of the same metric
+  across two AEI snapshots, returning shared keys plus `value_a`,
+  `value_b`, `delta`, and `pct_change`.
 - [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
   is a generic merge helper that preserves the `aei_tbl` class and
   provenance metadata. Use it to splice the AEI to your own data on a
   shared key (country code, occupational identifier, cluster name,
   etc.). Supports left, inner, and full joins.
-- [`aei_concentration()`](https://charlescoverdale.github.io/aieconindex/reference/aei_concentration.md)
-  computes the Herfindahl-Hirschman Index, top-N concentration ratios
-  (CR4 by default), and Shannon entropy on a vector of usage shares.
-  Auto-detects the share column and supports per-group computation.
+- `aei_concentration()` computes the Herfindahl-Hirschman Index, top-N
+  concentration ratios (CR4 by default), and Shannon entropy on a vector
+  of usage shares. Auto-detects the share column and supports per-group
+  computation.
 
 ### Reproducibility
 
-- [`aei_cite()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cite.md)
-  returns a citation in plain text, BibTeX, or `bibentry` form,
-  including the methodological source paper of Handa et al.
+- `aei_cite()` returns a citation in plain text, BibTeX, or `bibentry`
+  form, including the methodological source paper of Handa et al.
   2025. by default.
-- [`aei_cache_info()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_info.md),
+- `aei_cache_info()`,
   [`aei_cache_clear()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_clear.md),
-  and
-  [`aei_cache_dir()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_dir.md)
-  manage the local data cache.
+  and `aei_cache_dir()` manage the local data cache.
 
 ### S3 class
 

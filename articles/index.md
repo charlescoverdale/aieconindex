@@ -1,10 +1,5 @@
 # Articles
 
-### Get started
-
-- [Getting started with
-  aieconindex](https://charlescoverdale.github.io/aieconindex/articles/aieconindex.md):
-
 ### Showcase
 
 - [The Economic Index in five

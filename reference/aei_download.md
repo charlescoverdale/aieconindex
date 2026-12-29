@@ -1,11 +1,8 @@
-# Download an arbitrary file from an Anthropic Economic Index release
+# Read any file of the index
 
-Lower-level fetcher than
-[`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md).
-Pass any path returned by
-[`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md)
-and get the file back as a data frame (CSV) or list (JSON), or as a
-local path for any other type of file.
+Reads one file by name, from any release, from the monthly series or
+from the two folders of exposure scores. Find the name with
+[`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md).
 
 ## Usage
 
@@ -17,51 +14,70 @@ aei_download(release, path, use_cache = TRUE)
 
 - release:
 
-  A release identifier. See
+  A dated release, `"v1.0"`, `"labor_market_impacts"` or
+  `"robot_exposure"`. See
   [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md).
 
 - path:
 
-  Character. A path within the release directory, for example
-  `"data/aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv"`. A path as
+  The file, as
   [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md)
-  returns it, with the release at the front, also works.
+  gives it, with or without the name of the release at the front:
+  `"automation_vs_augmentation_v2.csv"`.
 
 - use_cache:
 
-  Logical. If `TRUE` (the default), use the local cache when present.
+  If `TRUE` (the default), a file that was downloaded before is read
+  from your computer.
 
 ## Value
 
-For CSV files, an
+For a CSV file, an
 [aei_tbl](https://charlescoverdale.github.io/aieconindex/reference/aei_tbl.md).
-For JSON files, the parsed list. For other extensions, the absolute
-local path of the cached file.
+For a JSON file, a list. For any other file, its path.
 
 ## Details
 
-CSV files are read with their column names as published. Text is kept as
-it stands, including `"NA"`, the two-letter code of Namibia. JSON files
-are parsed with `jsonlite::fromJSON(simplifyVector = FALSE)`, which
-keeps the nested structure of the request hierarchies. For any other
-type of file (such as PDF reports, PNG figures and Jupyter notebooks)
-the function returns the path of the cached copy.
+A CSV file comes back as a data frame with its columns as published, and
+a JSON file as a list. For any other file (a README, a figure, a
+notebook) you get the path of the copy on your computer.
 
-A few files with a `.csv` extension are not plain tables, such as the US
-Bureau of Economic Analysis file in 2025-09-15, which has title and note
-lines. They give an error that names the cached copy, so that it can be
-read another way.
+Text is kept as it stands. `"NA"` is the two-letter code of Namibia, and
+an empty cell in a column of text stays empty. A few files that end in
+`.csv` are not plain tables, such as the US Bureau of Economic Analysis
+file in 2025-09-15, which starts with a title. They give an error with
+the path of the file, so that you can read it another way.
+
+**Exposure scores.** Anthropic publishes three sets of scores beside the
+releases:
+
+- `"labor_market_impacts"`, `"2026_12/job_exposure.csv"`: how far Claude
+  is already used, at work, for the tasks of each US occupation that a
+  language model could do faster, from 0 to 1.
+  `"2026_03/job_exposure.csv"` has the scores of the report of March
+  2026;
+
+- `"labor_market_impacts"`, `"2026_12/task_penetration.csv"`: the same
+  by task;
+
+- `"robot_exposure"`, `"robot_exposure_occupations.csv"`: how far robots
+  could do the physical work of each occupation, from 0 to 3.
+
+Each folder has a `README.md` that says how the scores were made.
+
+**Files that change.** Dated releases seldom change, but they can: on 21
+May 2026 Anthropic added rows for countries and regions to the Claude.ai
+file of 2026-03-24. `use_cache = FALSE` reads the present file. The
+files of the monthly series are replaced each month, so `"v1.0"` reads
+the newest release and keeps it apart from older ones. The robot scores
+have no version either.
 
 ## See also
 
 Other core data:
-[`aei_clusters()`](https://charlescoverdale.github.io/aieconindex/reference/aei_clusters.md),
 [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md),
 [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md),
-[`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md),
 [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md),
-[`aei_robot_exposure()`](https://charlescoverdale.github.io/aieconindex/reference/aei_robot_exposure.md),
-[`aei_task_matches()`](https://charlescoverdale.github.io/aieconindex/reference/aei_task_matches.md),
 [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
 
 ## Examples
@@ -70,6 +86,12 @@ Other core data:
 # \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
 try(aei_download("2025-03-27", "automation_vs_augmentation_v2.csv"))
+
+# The occupations where Claude is used for most of the work
+try({
+  jobs <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
+  head(jobs[order(-jobs$observed_exposure), ], 3)
+})
 options(op)
 # }
 ```

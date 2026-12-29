@@ -22,10 +22,10 @@ computed from the data when the page is built.
 
 Each month Anthropic samples a fixed number of conversations every hour.
 For `claude_ai` the unit is a chat or Cowork session active in a given
-hour (until September 2026, a day of a session for Cowork). A classifier
-model (Claude Sonnet 4.6, for every month of `v1.0`) reads each
-transcript and assigns it to a task in O\*NET’s hierarchy of work
-activities.
+hour (up to and including September 2026, a day of a session for
+Cowork). A classifier model (Claude Sonnet 4.6, for every month of
+`v1.0`) reads each transcript and assigns it to a task in O\*NET’s
+hierarchy of work activities.
 
 The occupation comes from the task, not from the user. In Anthropic’s
 words, occupations “describe what the person was doing, not who was
@@ -91,9 +91,8 @@ so country shares of usage in those months may be too low.
 ## From conversations to jobs: the exposure score
 
 Anthropic’s labour market research turns the usage into one score per
-occupation, published as `job_exposure` and read by
-[`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md).
-Massenkoff and McCrory (March 2026) build it in four steps:
+occupation, published in the file `job_exposure.csv`. Massenkoff and
+McCrory (March 2026) build it in four steps:
 
 1.  Start from the tasks a language model could theoretically speed up,
     using the Eloundou et al. ratings.
@@ -120,13 +119,13 @@ use to pass the threshold. The most exposed are:
 
 There are two vintages. The March 2026 scores matched the usage,
 classified against O*NET 20.1, to O*NET 27.2 tasks by exact text. The
-December 2026 scores re-match it through a new crosswalk, which
-[`aei_task_matches()`](https://charlescoverdale.github.io/aieconindex/reference/aei_task_matches.md)
-returns: of its 19,530 task rows, 16,687 match on exact text, 866 once
-punctuation is removed, 441 on task ID, 427 by text similarity, and
-1,109 not at all. The two vintages correlate at 0.97 across occupations,
-and 90 occupations score higher in December, one lower and the rest the
-same. Pass `vintage = "2026_03"` to reproduce the March report.
+December 2026 scores re-match it through a new crosswalk, published as
+`task_matches.csv`: of its 19,530 task rows, 16,687 match on exact text,
+866 once punctuation is removed, 441 on task ID, 427 by text similarity,
+and 1,109 not at all. The two vintages correlate at 0.97 across
+occupations, and 90 occupations score higher in December, one lower and
+the rest the same. To reproduce the March report, read the scores in the
+folder `2026_03`.
 
 ## What observed exposure does not measure
 
@@ -141,12 +140,11 @@ employs the person having them, and only on Anthropic’s products. Use of
 other AI tools is invisible.
 
 **Physical work.** A language model cannot lay bricks. Anthropic rates
-physical tasks separately, in its robot exposure data, read by
-[`aei_robot_exposure()`](https://charlescoverdale.github.io/aieconindex/reference/aei_robot_exposure.md).
-Claude Opus 5, with web search, placed each physical O\*NET 29.3 task in
-a tier from E0 (no robot could do it) to E3, and each occupation’s index
-is the time-weighted average of its task tiers, from 0 to 3. The two
-measures pick out different jobs:
+physical tasks separately, in its robot exposure data. Claude Opus 5,
+with web search, placed each physical O\*NET 29.3 task in a tier from E0
+(no robot could do it) to E3, and each occupation’s index is the
+time-weighted average of its task tiers, from 0 to 3. The two measures
+pick out different jobs:
 
 ![Scatter of 756 occupations, observed exposure to Claude use on the
 horizontal axis from 0 to 0.75 and robot exposure index on the vertical
@@ -165,10 +163,9 @@ enter the score once the ratings are updated.
 Within `v1.0` Anthropic documents several months where how the data are
 produced changed. A change in a series across one of these months may be
 a change in measurement, not in use.
-[`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md)
-returns them as dates, and
-[`aei_break_dummies()`](https://charlescoverdale.github.io/aieconindex/reference/aei_break_dummies.md)
-turns them into regression dummies:
+[`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md)
+tells you when the months you asked for include one, and keeps the list
+in `attr(x, "aei_query")$breaks`:
 
 | Month          | Source      | Type    | Change                   |
 |:---------------|:------------|:--------|:-------------------------|
@@ -200,14 +197,15 @@ aei_panel("claude_ai", geo_id = "GBR", category_name = "soc_occupation",
           hierarchy_level = 1, metric_id = "pct")
 
 # Observed exposure by occupation, and the task crosswalk behind it
-aei_labor_market("job_exposure", vintage = "2026_12")
-aei_task_matches()
+aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
+aei_download("labor_market_impacts", "2026_12/task_matches.csv")
 
 # Robot exposure, by occupation or task
-aei_robot_exposure("occupations")
+aei_download("robot_exposure", "robot_exposure_occupations.csv")
+aei_download("robot_exposure", "robot_exposure_tasks.csv")
 
-# Where measurement changes
-aei_breaks("v1.0")
+# What changed in the measurement between two months
+aei_comparability(months = c("2026-03", "2026-10"), version = "v1.0")
 ```
 
 ## Sources

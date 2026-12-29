@@ -100,13 +100,9 @@ Evidence from Millions of Claude Conversations. arXiv:2503.04761.
 ## See also
 
 Other core data:
-[`aei_clusters()`](https://charlescoverdale.github.io/aieconindex/reference/aei_clusters.md),
 [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md),
 [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md),
-[`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md),
 [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md),
-[`aei_robot_exposure()`](https://charlescoverdale.github.io/aieconindex/reference/aei_robot_exposure.md),
-[`aei_task_matches()`](https://charlescoverdale.github.io/aieconindex/reference/aei_task_matches.md),
 [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
 
 ## Examples

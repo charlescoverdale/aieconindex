@@ -33,7 +33,8 @@ aei_comparability(
 - months:
 
   Months of the versioned monthly series to check against each other, as
-  `"YYYY-MM"`, `"YYYY-MM-DD"` or `Date` values.
+  `"YYYY-MM"`, `"YYYY-MM-DD"` or `Date` values. The series starts in
+  April 2024.
 
 - version:
 
@@ -48,8 +49,10 @@ with one row per flagged field and columns `release_a`, `release_b`,
 releases, `status` is `"differs"`, `"conflicting"`, or `"undocumented"`.
 Between months, `release_a` and `release_b` name the version and month
 (`"v1.0 2026-05"`), `value_a` and `value_b` are `NA`, and `status` is
-the type of change: `"break"`, `"partial"`, `"caveat"`, or `"reissued"`.
-A table with zero rows means no documented differences.
+the type of change: `"break"` (from that month on), `"partial"` (a
+series, or part of one, starts partway through the month) or `"caveat"`
+(that month only). A table with zero rows means no documented
+differences.
 
 ## Details
 
@@ -67,14 +70,22 @@ Anthropic has changed:
 - the sample window: a week or so up to 2026-03-24, calendar months from
   2026-06-26;
 
-- the rule that leaves out small geographies or rare tasks;
+- which conversations are left out: those not relevant to an occupation
+  in 2025-02-10, those flagged by safety checks after that;
+
+- the rule that leaves out small geographies or rare tasks, or how it is
+  described;
 
 - the edition of O\*NET whose tasks are used: 20.1 up to 2026-03-24,
   30.2 from 2026-06-26;
 
 - how a conversation is matched to a task: from 2026-06-26 the
   classifier picks one of O\*NET's detailed work activities and then a
-  task within it, in place of a tree of tasks made for the purpose;
+  task within it, in place of a tree of tasks made for the purpose, and
+  reads much more of each conversation;
+
+- the list of topics that requests are sorted into: a new one in each
+  release up to 2026-06-26;
 
 - the layout of the files.
 
@@ -88,9 +99,9 @@ A field is `"undocumented"` when neither the release's documentation nor
 its report states it for at least one of the two releases (including
 releases published after this package version was built). Undocumented
 is not the same as unchanged: check the release's
-`data_documentation.md` with
+`data_documentation.md`, found with
 [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md)
-and
+and read with
 [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md).
 The first two releases have no such file, so theirs come from the
 reports.
@@ -125,25 +136,31 @@ release.
 Within a version, pass `months` instead of `releases` to check months of
 [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md)
 against each other. Months are sorted and each adjacent pair is checked
-against the changes Anthropic documents for the version (see
-[`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md)):
-for `v1.0`, the new `claude_ai` sampling method in April 2026, `1p_api`
-dropping automated background calls in August 2026, long-running Cowork
-and `claude_code` sessions added in September 2026, chat and Cowork
-sampled together from October 2026, partial months when sources begin,
-lower geolocation coverage in April and May 2024, and the re-issued
-April and May 2026. A lasting change is flagged for the pair of months
-it falls between; a one-off month is flagged for any pair that includes
-it.
+against the changes Anthropic documents for the version. For `v1.0`
+these are:
+
+- April and May 2024: fewer conversations could be located, so the
+  shares of countries may be too low (`claude_ai`);
+
+- April 2026: a new sampling method and a new format of transcript for
+  the classifier (`claude_ai`). The Cowork part of `claude_ai`,
+  `claude_code` and `1p_api` begin partway through the month;
+
+- August 2026: some automated background calls left out (`1p_api`);
+
+- September 2026: a subset of long sessions added (Cowork and
+  `claude_code`);
+
+- October 2026: chat and Cowork sampled together (`claude_ai`).
+
+A lasting change is flagged for the pair of months it falls between; a
+one-off month is flagged for any pair that includes it. The list was
+made from the README of the version. There is a warning for months
+published since this version of the package was built.
 
 ## See also
 
 Other analysis:
-[`aei_break_dummies()`](https://charlescoverdale.github.io/aieconindex/reference/aei_break_dummies.md),
-[`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md),
-[`aei_compare()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare.md),
-[`aei_compare_months()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare_months.md),
-[`aei_concentration()`](https://charlescoverdale.github.io/aieconindex/reference/aei_concentration.md),
 [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
 
 ## Examples

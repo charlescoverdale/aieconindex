@@ -83,14 +83,14 @@ them.
 [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md),
 rows with `category_name == "soc_occupation"` have O\*NET-SOC codes such
 as `"15-1252.00"` in `node_external_id` at `hierarchy_level` 0, and SOC
-major groups such as `"15"` at level 1.
-[`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md)
-has SOC codes such as `"15-1252"` in `occ_code`. To go from the first to
-the second take the first seven characters, and add up the shares of the
-O\*NET occupations that then share a code. The dated releases up to
-2026-03-24 give no occupation codes. The enriched table of 2025-09-15
-has shares by major group, by title, where `facet == "soc_occupation"`,
-and
+major groups such as `"15"` at level 1. The exposure scores that
+[`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
+reads have SOC codes such as `"15-1252"` in `occ_code`. To go from the
+first to the second take the first seven characters, and add up the
+shares of the O\*NET occupations that then share a code. The dated
+releases up to 2026-03-24 give no occupation codes. The enriched table
+of 2025-09-15 has shares by major group, by title, where
+`facet == "soc_occupation"`, and
 [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
 links the text of a task to its occupations.
 
@@ -102,12 +102,7 @@ share the same text.
 ## See also
 
 Other analysis:
-[`aei_break_dummies()`](https://charlescoverdale.github.io/aieconindex/reference/aei_break_dummies.md),
-[`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.md),
-[`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md),
-[`aei_compare()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare.md),
-[`aei_compare_months()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare_months.md),
-[`aei_concentration()`](https://charlescoverdale.github.io/aieconindex/reference/aei_concentration.md)
+[`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)
 
 ## Examples
 
@@ -116,8 +111,8 @@ Other analysis:
 op <- options(aieconindex.cache_dir = tempdir())
 # Occupation codes for the exposure scores, and the robot index
 try({
-  exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
-  robots <- aei_robot_exposure("occupations")
+  exposure <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
+  robots <- aei_download("robot_exposure", "robot_exposure_occupations.csv")
   robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
   # Several O*NET occupations can share a SOC code, so average them first
   robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)

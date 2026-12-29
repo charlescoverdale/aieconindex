@@ -1,19 +1,14 @@
 # The aei_tbl class
 
-An `aei_tbl` is a `data.frame` returned by all data-fetching functions
-in this package. It carries provenance metadata as the `aei_query`
-attribute, and dispatches a custom
-[`print()`](https://rdrr.io/r/base/print.html),
-[`summary()`](https://rdrr.io/r/base/summary.html), and `[` method that
-preserves the metadata when the table is subset.
+Every table this package returns is an `aei_tbl`: a `data.frame` that
+also records where it came from, in `attr(x, "aei_query")`: the release,
+the address of the file and the time it was read. The record is kept
+when rows or columns are picked out, and printing shows it on the first
+line. `as.data.frame(x)` gives a plain data frame.
 
 ## Value
 
 An object of class `aei_tbl`, which inherits from `data.frame`.
-
-## Details
-
-Inspect the metadata directly with `attr(x, "aei_query")`.
 
 ## Examples
 

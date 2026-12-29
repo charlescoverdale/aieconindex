@@ -40,7 +40,8 @@ aei_index(
 - use_cache:
 
   Logical. If `TRUE` (the default), use the local cache when present. If
-  `FALSE`, force a fresh download.
+  `FALSE`, force a fresh download: do so once if your copy of 2026-03-24
+  is from before 21 May 2026, when Anthropic added rows to it.
 
 ## Value
 
@@ -91,13 +92,9 @@ Evidence from Millions of Claude Conversations. arXiv:2503.04761.
 ## See also
 
 Other core data:
-[`aei_clusters()`](https://charlescoverdale.github.io/aieconindex/reference/aei_clusters.md),
 [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md),
 [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md),
-[`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.md),
 [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md),
-[`aei_robot_exposure()`](https://charlescoverdale.github.io/aieconindex/reference/aei_robot_exposure.md),
-[`aei_task_matches()`](https://charlescoverdale.github.io/aieconindex/reference/aei_task_matches.md),
 [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
 
 ## Examples

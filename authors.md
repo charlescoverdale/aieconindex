@@ -10,12 +10,12 @@
 Source:
 [`inst/CITATION`](https://github.com/charlescoverdale/aieconindex/blob/main/inst/CITATION)
 
-Coverdale C (2026). *aieconindex: Access the Anthropic Economic Index
-Dataset*. R package version 0.2.2.9000,
+Coverdale C (2026). *aieconindex: Read the Anthropic Economic Index*. R
+package version 0.2.2.9000,
 <https://github.com/charlescoverdale/aieconindex>.
 
     @Manual{,
-      title = {aieconindex: Access the Anthropic Economic Index Dataset},
+      title = {aieconindex: Read the Anthropic Economic Index},
       author = {Charles Coverdale},
       year = {2026},
       note = {R package version 0.2.2.9000},
