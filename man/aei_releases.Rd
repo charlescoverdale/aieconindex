@@ -16,8 +16,9 @@ An \link{aei_tbl} with columns \code{release_id}, \code{release_date},
 \code{model} (the model the report is about), \code{report_url}, \code{notes},
 \code{claude_ai_plans}, \code{claude_ai_products}, \code{sample_window},
 \code{conversation_filter}, \code{min_obs_rule}, \code{api_scope},
-\code{classifier_model}, \code{onet_version}, \code{task_method}, and
-\code{request_topics}. A cell is \code{NA} where Anthropic does not state it. The
+\code{classifier_model}, \code{onet_version}, \code{task_method}, \code{request_topics},
+\code{usage_index_base} and \code{withheld_tasks}. A cell is \code{NA} where Anthropic does
+not state it. The
 columns from \code{claude_ai_plans} on are what \code{\link[=aei_comparability]{aei_comparability()}}
 compares.
 }

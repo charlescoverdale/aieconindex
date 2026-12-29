@@ -1,7 +1,7 @@
 ---
 title: "The Economic Index in five charts"
 description: >
-  Coding's rise and fall, Europe overtaking Britain, what people bring to
+  Coding's rise and fall, Europe catching up with Britain, what people bring to
   Claude, the hand-over of whole tasks, and how alike Britain and America
   look: five stories from the monthly Anthropic Economic Index, each told
   with a few lines of aieconindex.
@@ -82,7 +82,7 @@ The jump in July 2024, from `r pct1(at(g, "2024-06"))` to `r pct1(at(g, "2024-07
 
 The grey bands are the months where Anthropic changed how `claude_ai` is sampled, which come with every table that `aei_panel()` returns. A series that moves across one of them may be moving because the measurement changed. Here most of the decline is already in place by March 2026, so the breaks are not the story, but they are the first thing to rule out.
 
-## 2. Ten European countries have overtaken Britain
+## 2. Much of Europe has caught up with Britain
 
 The Anthropic AI Usage Index divides a country's share of located conversations by its share of the working-age population, among the countries published that month. A value of 1 means use in proportion to population. Here it is for the UK, the US and every member of the EU and EFTA but Liechtenstein, which has never been published:
 
@@ -94,15 +94,14 @@ countries <- c("GBR", "USA",
                "CHE", "ISL", "NOR")
 index <- aei_panel("claude_ai", geo_id = countries, category_name = "overall",
                    metric_id = "usage_per_capita_index",
-                   month = c("2024-06", "2026-10"),
+                   month = c("2025-01", "2026-03", "2026-10"),
                    version = "v1.0", release = "2026-10")
 wide <- reshape(index[, c("geo_id", "date_start", "value")],
                 idvar = "geo_id", timevar = "date_start", direction = "wide")
-names(wide) <- c("geo_id", "jun_2024", "oct_2026")
-wide$geo_id[is.na(wide$jun_2024)]
+names(wide) <- c("geo_id", "jan_2025", "mar_2026", "oct_2026")
 ```
 
-Those three were not published in June 2024, so they are left out of the chart.
+The months were chosen with care. Claude.ai has been open in the UK since [July 2023](https://www.anthropic.com/news/claude-2), but in the EU only since [May 2024](https://www.anthropic.com/news/claude-europe), so a chart that starts in 2024 shows a launch. And March 2026 is the last month before the sampling changed.
 
 ```{r europe-numbers, include = FALSE}
 names_map <- c(GBR = "United Kingdom", USA = "United States", AUT = "Austria",
@@ -116,51 +115,50 @@ names_map <- c(GBR = "United Kingdom", USA = "United States", AUT = "Austria",
                POL = "Poland", PRT = "Portugal", ROU = "Romania",
                SVK = "Slovakia", SVN = "Slovenia", SWE = "Sweden")
 wide$name <- names_map[wide$geo_id]
-new <- wide[is.na(wide$jun_2024), ]
-wide <- wide[!is.na(wide$jun_2024) & !is.na(wide$oct_2026), ]
 ukw <- wide[wide$geo_id == "GBR", ]
 eur <- wide[!wide$geo_id %in% c("GBR", "USA"), ]
-n_above_before <- sum(eur$jun_2024 > ukw$jun_2024)
+ahead <- vapply(c("jan_2025", "mar_2026", "oct_2026"), function(m) sum(eur[[m]] > ukw[[m]]), numeric(1))
 above <- eur[eur$oct_2026 > ukw$oct_2026, ]
 fra <- wide[wide$geo_id == "FRA", ]
-# The title and the text say ten, that every one of the three newcomers is
-# above the UK too, and that the UK's index fell
-stopifnot(!anyNA(wide$name), n_above_before == 0, nrow(above) == 10,
-          setequal(new$geo_id, c("ISL", "LUX", "MLT")),
-          all(new$oct_2026 > ukw$oct_2026), ukw$oct_2026 < ukw$jun_2024)
+# The text and the chart give these counts in words
+stopifnot(!anyNA(wide), nrow(eur) == 30, ahead == c(4, 8, 13),
+          ukw$oct_2026 < ukw$mar_2026, ukw$mar_2026 < ukw$jan_2025,
+          (ukw$mar_2026 - ukw$oct_2026) / (ukw$jan_2025 - ukw$oct_2026) > 0.7)
 ```
 
-```{r europe-chart, echo = FALSE, fig.height = 8, fig.alt = paste0("Dumbbell chart of the Anthropic AI Usage Index in June 2024 and October 2026 for the UK, the US and ", nrow(eur), " EU and EFTA countries. In June 2024 the UK, at ", num2(ukw$jun_2024), ", was above every EU and EFTA country shown. By October 2026 the UK had fallen to ", num2(ukw$oct_2026), " and ten European countries were above it, led by ", paste(above$name[order(-above$oct_2026)][1:2], collapse = " and "), ".")}
+```{r europe-chart, echo = FALSE, fig.height = 8.4, fig.alt = paste0("Chart of the Anthropic AI Usage Index in January 2025, March 2026 and October 2026 for the UK, the US and 30 EU and EFTA countries. The UK falls from ", num2(ukw$jan_2025), " to ", num2(ukw$mar_2026), " and then ", num2(ukw$oct_2026), ". Four European countries were above it in January 2025, eight in March 2026 and thirteen in October 2026, led by ", paste(above$name[order(-above$oct_2026)][1:2], collapse = " and "), ".")}
 wide <- wide[order(wide$oct_2026), ]
 wide$name <- factor(wide$name, levels = wide$name)
 wide$col <- ifelse(wide$geo_id == "GBR", "uk", ifelse(wide$geo_id == "USA", "us", "eu"))
+tag <- wide[wide$geo_id %in% c("GBR", "FRA"), ]
+tag$up <- tag$oct_2026 > tag$jan_2025
 ggplot(wide, aes(y = name)) +
-  geom_segment(aes(x = jun_2024, xend = oct_2026, yend = name, colour = col),
+  geom_segment(aes(x = jan_2025, xend = oct_2026, yend = name, colour = col),
                linewidth = 0.8,
                arrow = arrow(length = unit(0.12, "cm"), type = "closed")) +
-  geom_point(aes(x = jun_2024), colour = "#b5bcc6", size = 2) +
-  geom_text(data = wide[wide$geo_id %in% c("GBR", "FRA"), ],
-            aes(x = oct_2026, label = num2(oct_2026), colour = col),
-            hjust = ifelse(wide$oct_2026[wide$geo_id %in% c("GBR", "FRA")] > wide$jun_2024[wide$geo_id %in% c("GBR", "FRA")], -0.4, 1.4),
+  geom_point(aes(x = jan_2025), colour = "#b5bcc6", size = 2) +
+  geom_point(aes(x = mar_2026, colour = col), shape = 21, fill = "white", size = 1.5, stroke = 0.7) +
+  geom_text(data = tag, aes(x = oct_2026, label = num2(oct_2026), colour = col,
+                            hjust = ifelse(up, -0.4, 1.4)),
             family = "Lato", fontface = "bold", size = 3.3) +
-  geom_text(data = wide[wide$geo_id %in% c("GBR", "FRA"), ],
-            aes(x = jun_2024, label = num2(jun_2024)), colour = muted,
-            hjust = ifelse(wide$oct_2026[wide$geo_id %in% c("GBR", "FRA")] > wide$jun_2024[wide$geo_id %in% c("GBR", "FRA")], 1.4, -0.4),
-            family = "Lato", size = 3.1) +
+  geom_text(data = tag, aes(x = jan_2025, label = num2(jan_2025), hjust = ifelse(up, 1.4, -0.4)),
+            colour = muted, family = "Lato", size = 3.1) +
   scale_colour_manual(values = c(uk = accent, us = warm, eu = "#8a94a1"), guide = "none") +
   scale_x_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.06))) +
-  labs(title = "Ten European countries have overtaken Britain",
-       subtitle = wrap("Anthropic AI Usage Index: share of Claude conversations divided by share of working-age population (1 = in proportion). Grey dot June 2024, arrow tip October 2026. EU and EFTA countries published in both months. The index is relative, so Britain's fall can mean faster growth elsewhere."),
+  labs(title = "Much of Europe has caught up with Britain",
+       subtitle = wrap("Anthropic AI Usage Index: share of located Claude conversations divided by share of working-age population (1 = in proportion). Grey dot January 2025, white dot March 2026, arrow tip October 2026. The sampling changed in April, September and October 2026, so moves after the white dot may be partly measurement."),
        x = "Usage index", y = NULL,
-       caption = "Source: Anthropic Economic Index v1.0, release-2026-10, via aei_panel(). June 2024 is the first month without Anthropic's geolocation caveat.") +
+       caption = "Source: Anthropic Economic Index v1.0, release-2026-10, via aei_panel().") +
   theme_aei() +
   theme(panel.grid.major.y = element_blank(),
         axis.text.y = element_text(colour = ink))
 ```
 
-In June 2024 the UK's index was `r num2(ukw$jun_2024)`, ahead of every EU and EFTA country published; France stood at `r num2(fra$jun_2024)`. By October 2026 France was at `r num2(fra$oct_2026)` and the UK at `r num2(ukw$oct_2026)`, below ten of the `r nrow(eur)` other countries shown. Luxembourg, Iceland and Malta, published since, are above it too. The chart starts in June 2024 because Anthropic warns that fewer conversations could be located in April and May 2024, which depresses country shares in those months.
+In January 2025 the UK's index was `r num2(ukw$jan_2025)`, and four of the 30 European countries were above it: Estonia, Iceland, Luxembourg and Malta. By March 2026 there were eight, France and Switzerland among them. By October 2026 there were thirteen.
 
-This is relative, not absolute. The index cannot say whether British use rose or fell, only that it lost ground to much of Europe. The countries it is measured against have changed too: more are published now than in 2024.
+How much of that is real? The UK's own fall came late. Its index was still `r num2(ukw$mar_2026)` in March 2026, and `r num2(ukw$oct_2026)` seven months and three changes in sampling later. France climbed from `r num2(fra$jan_2025)` to `r num2(fra$mar_2026)` before any of them. So the catching up is there in the older data, but the drop in Britain's own line may be partly measurement.
+
+This is relative, not absolute. The index cannot say whether British use rose or fell, only how it compares. A country's index can fall because use grew faster elsewhere.
 
 ## 3. Creative work's share has halved
 
@@ -203,13 +201,17 @@ sales <- ch("Sales and Related")
 edu <- ch("Educational Instruction and Library")
 june <- world[format(world$date_start, "%Y-%m") == "2024-06", ]
 # The text says: creative work at least halved and was the largest group in
-# June 2024; sales and office work gained most; about half of creative
-# work's fall came before the sampling changed; education barely moved
+# June 2024; sales and office work gained most; most of the fall in creative
+# work and of the gain in sales came before the sampling changed, and none of
+# the gain in office work did; education barely moved
 stopifnot(arts[["last"]] <= arts[["first"]] / 2,
           june$node_name[which.max(june$value)] == "Arts, Design, Entertainment, Sports, and Media",
           setequal(names(gain)[1:2], c("Sales and Related", "Office and Administrative Support")),
           abs(edu[["last"]] - edu[["first"]]) < 1)
-arts_before <- (arts[["first"]] - arts[["before"]]) / (arts[["first"]] - arts[["last"]])
+before_part <- function(x) (x[["before"]] - x[["first"]]) / (x[["last"]] - x[["first"]])
+arts_before <- before_part(arts)
+sales_before <- before_part(sales)
+stopifnot(arts_before > 0.6, sales_before > 0.5, abs(before_part(office)) < 0.03)
 ```
 
 ```{r mix-chart, echo = FALSE, fig.height = 5.4, fig.alt = paste0("Small multiples of the share of Claude conversations in the eight largest occupation groups, April 2024 to October 2026. Between the first and last three months, arts, design and media falls from ", pct1(arts[["first"]]), " to ", pct1(arts[["last"]]), ". Office and administrative support rises from ", pct1(office[["first"]]), " to ", pct1(office[["last"]]), ", and sales from ", pct1(sales[["first"]]), " to ", pct1(sales[["last"]]), ". Computer and mathematical rises and falls back.")}
@@ -236,7 +238,11 @@ ggplot(mix, aes(mid_month(date_start), value)) +
         plot.margin = margin(18, 40, 14, 18))
 ```
 
-Arts, design and media, which includes writers and editors, was the largest group in June 2024. It averaged `r pct1(arts[["first"]])` over April to June 2024 and `r pct1(arts[["last"]])` over August to October 2026. Office and administrative support went from `r pct1(office[["first"]])` to `r pct1(office[["last"]])` and sales from `r pct1(sales[["first"]])` to `r pct1(sales[["last"]])`, the two largest gains. Education fell by more than a third in the second half of 2024 and has since come back to where it began. About `r round(100 * arts_before)`% of the fall in creative work came before the sampling changed in April 2026. These are shares, so a group can shrink while its conversations grow, if the rest grow faster.
+Arts, design and media, which includes writers and editors, was the largest group in June 2024. It averaged `r pct1(arts[["first"]])` over April to June 2024 and `r pct1(arts[["last"]])` over August to October 2026. Office and administrative support went from `r pct1(office[["first"]])` to `r pct1(office[["last"]])` and sales from `r pct1(sales[["first"]])` to `r pct1(sales[["last"]])`, the two largest gains. Education fell by more than a third in the second half of 2024 and has since come back to where it began. 
+
+The sampling changed in April 2026, and the three moves look different across that line. About `r round(100 * arts_before)`% of the fall in creative work and `r round(100 * sales_before)`% of the gain in sales came before it. For office work it was none: its share averaged `r pct1(office[["before"]])` from January to March 2026, the same as two years earlier. So the rise of office work may be real, or may come from the new sample, and these data cannot tell.
+
+These are shares, so a group can shrink while its conversations grow, if the rest grow faster.
 
 ## 4. About half of conversations now hand the task over
 
@@ -345,7 +351,7 @@ moved <- sum(abs(both$value_uk - both$value_us)) / 2
 stopifnot(r_p > 0.99, r_s > 0.95, identical(pairs$geo_id[1:2], c("CAN", "USA")))
 ```
 
-```{r match-chart, echo = FALSE, fig.height = 5.6, fig.alt = paste0("Scatter on log scales of the mean share of Claude conversations for ", nrow(plotted), " detailed occupations, UK against US, May to October 2026. The points hug the 45-degree line; the correlation is ", formatC(r_p, format = "f", digits = 3), ". Labelled above the line, relatively more common in the UK: ", paste(occ_lower(uk_heavy$node_name), collapse = ", "), ". Below it, relatively more common in the US: ", paste(occ_lower(us_heavy$node_name), collapse = ", "), ".")}
+```{r match-chart, echo = FALSE, fig.height = 5.6, fig.alt = paste0("Scatter on log scales of the mean share of Claude conversations for detailed occupations, UK against US, May to October 2026. It shows ", nrow(plotted), " of the ", nrow(both), ": the others have a share of zero in one country. The points hug the 45-degree line; the correlation is ", formatC(r_p, format = "f", digits = 3), ". Labelled above the line, relatively more common in the UK: ", paste(occ_lower(uk_heavy$node_name), collapse = ", "), ". Below it, relatively more common in the US: ", paste(occ_lower(us_heavy$node_name), collapse = ", "), ".")}
 lab <- rbind(transform(uk_heavy, side = "uk"), transform(us_heavy, side = "us"))
 lab$node_name <- sub(",.*$", "", lab$node_name)
 ggplot(plotted, aes(value_us, value_uk)) +
@@ -375,10 +381,10 @@ ggplot(plotted, aes(value_us, value_uk)) +
 
 Across `r nrow(both)` occupations published for both countries the correlation is `r formatC(r_p, format = "f", digits = 3)`, and the rank correlation, which the largest occupations cannot drive, is `r num2(r_s)`. Put another way, about `r round(moved)` in every 100 conversations would have to move to another occupation for the two to match. Of the `r nrow(pairs)` countries with at least 300 occupations in common with the UK, only Canada is closer. The gaps that remain are small in level. Among occupations with at least 0.1% of conversations in both countries, relatively more common in the UK are `r paste(named(uk_heavy), collapse = ", ")`; relatively more common in the US are `r paste(named(us_heavy), collapse = ", ")`.
 
-For research that is a useful negative result. What people in each country ask Claude to do differs too little to explain much of a difference between the British and American labour markets. How much each country uses it, and what happens in the jobs themselves, are other questions, and need other data.
+So the mix of work that people bring to Claude is nearly the same in the two countries. How much each country uses it, and what happens in the jobs themselves, are other questions, and need other data.
 
 ## Where next
 
 - [The front page](../index.html) covers the functions used here.
 - [What observed exposure measures](observed-exposure.html) explains what these shares are, and are not.
-- `aei_comparability()` describes the measurement changes shaded in charts 1 and 4.
+- `aei_comparability()` describes the measurement changes shaded in charts 1 and 4 and marked in chart 2.

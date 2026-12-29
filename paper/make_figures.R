@@ -153,16 +153,36 @@ marked$below <- marked$geo_id == "SGP"  # its label would hit Australia's
 high <- both[both$value_old >= 1, ]
 ratio <- high$value_new / high$value_old
 
-fig3 <- ggplot(both, aes(value_old, value_new)) +
+# The older index divides by every conversation, also those without a location.
+# Rebuild it from the counts to show that, then put it on the later base. The
+# release leaves places with fewer than 200 conversations out of the base.
+counts <- sept[sept$geography == "country" & sept$variable == "usage_count", c("geo_id", "value")]
+people <- sept[sept$geography == "country" & sept$variable == "working_age_pop", c("geo_id", "value")]
+base <- merge(as.data.frame(counts), as.data.frame(people), by = "geo_id", suffixes = c("_n", "_pop"))
+base <- base[base$value_n >= 200, ]
+unlocated <- counts$value[counts$geo_id == "not_classified"]
+factor <- (sum(base$value_n) + unlocated) / sum(base$value_n)
+rebuilt <- (base$value_n / (sum(base$value_n) + unlocated)) / (base$value_pop / sum(base$value_pop))
+published <- old$value[match(base$geo_id, old$geo_id)]
+stopifnot(max(abs(rebuilt - published)) < 1e-9)
+both$located <- both$value_old * factor
+ratio_located <- high$value_new / (high$value_old * factor)
+stopifnot(abs(stats::median(ratio_located) - 1) < 0.01)
+marked$located <- marked$value_old * factor
+
+fig3 <- ggplot(both, aes(located, value_new)) +
   geom_abline(slope = 1, intercept = 0, linewidth = 0.4, colour = grey,
               linetype = "dashed") +
+  geom_point(aes(x = value_old), colour = "grey70", shape = 1, size = 1.2) +
   geom_point(colour = blue, alpha = 0.45, size = 1.3) +
   geom_point(data = marked, colour = red, size = 1.6) +
-  geom_text(data = marked[!marked$below, ], aes(label = name), hjust = 1,
-            nudge_x = -0.12, size = 2.6, family = fam, colour = "grey20") +
-  geom_text(data = marked[marked$below, ], aes(label = name), hjust = 0,
-            nudge_x = 0.12, size = 2.6, family = fam, colour = "grey20") +
-  labs(x = "Dated release 2025-09-15 (one week from 4 August 2025)",
+  geom_label(data = marked[!marked$below, ], aes(label = name), hjust = 1,
+             nudge_x = -0.12, size = 2.6, family = fam, colour = "grey20",
+             fill = "white", border.colour = NA, label.padding = unit(1, "pt")) +
+  geom_label(data = marked[marked$below, ], aes(label = name), hjust = 0,
+             nudge_x = 0.12, size = 2.6, family = fam, colour = "grey20",
+             fill = "white", border.colour = NA, label.padding = unit(1, "pt")) +
+  labs(x = "Dated release 2025-09-15 (one week from 4 August 2025), on the later base",
        y = "Monthly series v1.0 (August 2025)") +
   theme_paper()
 save_fig(fig3, "fig3.pdf", 3.4)
@@ -173,20 +193,37 @@ keep(n_both = nrow(both),
      r_both = one(cor(both$value_old, both$value_new), 2),
      uk_old = one(val("GBR", "value_old"), 2), uk_new = one(val("GBR", "value_new"), 2),
      n_high = nrow(high), n_high_up = sum(ratio > 1),
-     ratio_median = one(100 * (stats::median(ratio) - 1), 0))
+     ratio_median = one(100 * (stats::median(ratio) - 1), 0),
+     unlocated = one(100 * unlocated / sum(counts$value)),
+     factor = one(factor, 4), uk_located = one(val("GBR", "located"), 2),
+     ratio_located = one(100 * abs(stats::median(ratio_located) - 1), 1),
+     n_high_located = sum(ratio_located > 1))
 
 # Other numbers in the text -----------------------------------------------
 
 uk <- suppressMessages(aei_geography("2025-09-15", country = "GBR"))
 tasks <- uk[uk$variable == "onet_task_pct", ]
 named <- tasks[!tasks$cluster_name %in% c("not_classified", "none"), ]
+withheld <- function(geo) {
+  x <- sept[sept$geo_id == geo & sept$variable == "onet_task_pct" & sept$cluster_name == "not_classified", ]
+  one(x$value)
+}
+# Over all conversations, as if every one without a published task had a task of
+# its own; and over the conversations with a published task
 hhi <- sum(named$value^2)
+hhi_named <- sum((100 * named$value / sum(named$value))^2)
 hhi_all <- sum(tasks$value^2)
-stopifnot(round(hhi_all / hhi) == 12)
+stopifnot(hhi < hhi_named, hhi_all > 5 * hhi_named)
 keep(uk_rows = one(nrow(uk), 0), uk_tasks = nrow(named),
      uk_unclassified = one(sum(tasks$value[tasks$cluster_name %in%
                                              c("not_classified", "none")])),
-     hhi = one(hhi, 0), hhi_all = one(hhi_all, 0))
+     uk_withheld = withheld("GBR"), us_withheld = withheld("USA"),
+     hhi = one(hhi, 0), hhi_named = one(hhi_named, 0), hhi_all = one(hhi_all, 0))
+world <- suppressMessages(aei_index("2025-09-15"))
+world <- world[world$geo_id == "GLOBAL" & world$variable == "onet_task_pct" &
+                 world$cluster_name == "not_classified", ]
+stopifnot(nrow(world) == 1L)
+keep(world_withheld = one(world$value))
 
 exposure <- suppressMessages(aei_download("labor_market_impacts", "2026_12/job_exposure.csv"))
 keep(n_occ = nrow(exposure),

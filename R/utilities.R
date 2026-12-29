@@ -62,6 +62,15 @@
 #     2026-01-15 and 2026-03-24 is one of them.
 #   - task_method is from chapter 1 of the June 2026 appendix, as is the
 #     note that the classifier now reads more of each conversation.
+#   - usage_index_base is documented for v1.0 only (README, "Geography"). For
+#     2025-09-15 it is in Anthropic's own notebook
+#     (calculate_usage_per_capita_index) and for 2026-06-26 it was worked out:
+#     the index times the share of population adds up to 1.000 over the countries
+#     published, and to 0.843 in 2025-09-15, where 15.7% of conversations have no
+#     location. 1 / 0.843 = 1.1865.
+#   - withheld_tasks was read off the files. In the first two releases the shares
+#     and the row `none` add up to 100. From 2025-09-15 to 2026-03-24 they do so
+#     with the row not_classified. Later files have no such row.
 #     The fields compared, and the note shown for each, live in
 #     .aei_comparability_fields below.
 #
@@ -119,6 +128,13 @@
                          "List of the September 2025 release", "List of the January 2026 release",
                          "List of the March 2026 release",
                          "List under 20 broad topics, new in June 2026"),
+  usage_index_base   = c("No usage index", "No usage index",
+                         "All conversations, also those without a location",
+                         "No usage index", "No usage index",
+                         "Conversations with a location"),
+  withheld_tasks     = c(rep("Left out of the total", 2L),
+                         rep("In the total, as the row not_classified", 3L),
+                         "No row for them, so shares of tasks add up to less than 100"),
   stringsAsFactors = FALSE
 )
 
@@ -155,6 +171,8 @@
   classifier_model   = "Claude Sonnet 4.6",
   task_method        = "Picks an O*NET detailed work activity, then a task within it",
   request_topics     = "List under 20 broad topics, new in June 2026",
+  usage_index_base   = "Conversations with a location",
+  withheld_tasks     = "No row for them, so shares of tasks add up to less than 100",
   stringsAsFactors   = FALSE
 )
 
@@ -166,13 +184,16 @@
 .aei_comparability_fields <- data.frame(
   field  = c("series", "schema", "claude_ai_plans", "claude_ai_products",
              "sample_window", "conversation_filter", "min_obs_rule", "api_scope",
-             "classifier_model", "onet_version", "task_method", "request_topics"),
+             "classifier_model", "onet_version", "task_method", "request_topics",
+             "usage_index_base", "withheld_tasks"),
   label  = c("Series", "File layout", "Plans sampled", "Products sampled",
              "Sample window", "Conversations left out", "Minimum-observation rule",
              "API traffic scope", "Classifier model", "O*NET version",
-             "Task classification", "Request topics"),
+             "Task classification", "Request topics",
+             "Base of the usage index", "Tasks withheld for privacy"),
   source = c("both", "both", "claude_ai", "claude_ai", "both", "claude_ai",
-             "claude_ai", "1p_api", "both", "both", "both", "both"),
+             "claude_ai", "1p_api", "both", "both", "both", "both",
+             "claude_ai", "both"),
   note   = c(
     "The releases belong to different series or versions.",
     "Tables use different layouts and cannot be joined directly.",
@@ -185,7 +206,9 @@
     "Conversations were classified by different models, so task and interaction-mode shares can shift for reasons unrelated to usage.",
     "Tasks come from different editions of O*NET, so task texts, and the occupations they belong to, differ.",
     "Conversations are matched to tasks in a different way, so task and occupation shares can shift for reasons unrelated to usage. From 2026-06-26 the classifier also reads much more of each conversation.",
-    "Requests are sorted into a different list of topics, so topics and their shares do not line up."
+    "Requests are sorted into a different list of topics, so topics and their shares do not line up.",
+    "The usage index is worked out on a different total, or is not published. The 2025-09-15 release counts conversations without a location, which makes the index of every country 16% lower than on later data. Multiply it by 1.1865 to compare.",
+    "Tasks with too few conversations to publish are treated differently, so shares of tasks and occupations do not line up. As the row not_classified they are 2% of the world's conversations and 24% of the UK's in 2025-09-15: a smaller sample has more of them. Leave out not_classified and none, and rescale the rest to 100, before you compare places or releases."
   ),
   stringsAsFactors = FALSE
 )

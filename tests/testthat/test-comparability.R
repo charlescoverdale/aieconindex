@@ -37,6 +37,19 @@ test_that("what is left out, and how requests are sorted, are compared", {
   expect_match(field(x, "task_method")$note, "reads much more of each conversation")
 })
 
+test_that("the base of the usage index and the withheld tasks are compared", {
+  x <- aei_comparability(c(all_dated, "v1.0"))
+  base <- field(x, "usage_index_base")
+  expect_equal(base$release_b, .aei_known_releases$release_id[c(3, 4, 6)])
+  jump <- field(aei_comparability(c("2025-09-15", "v1.0")), "usage_index_base")
+  expect_match(jump$value_a, "without a location")
+  expect_equal(jump$value_b, "Conversations with a location")
+  expect_match(jump$note, "1.1865", fixed = TRUE)
+  expect_equal(field(x, "withheld_tasks")$release_b, .aei_known_releases$release_id[c(3, 6)])
+  # The usage index is for claude_ai only
+  expect_equal(nrow(field(aei_comparability(c("2025-09-15", "v1.0"), source = "1p_api"), "usage_index_base")), 0)
+})
+
 test_that("a field that is not documented is never read as unchanged", {
   early <- aei_comparability(all_dated[1:2])
   expect_equal(field(early, "min_obs_rule")$status, "undocumented")

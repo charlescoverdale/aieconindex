@@ -153,10 +153,12 @@ title("What Claude is used for", adj = 0, font.main = 1)
 <img src="man/figures/README-work-1.png" alt="Line chart of the share of Claude conversations in four types of work, each month from April 2024 to October 2026. Computing rises to a peak in 2025 and falls back. Arts and media falls. Office support rises."  />
 
 Computing rose from 24 per cent to a peak of 37 per cent in March 2025,
-then fell back to 24 per cent. Arts and media halved, and office work
-grew. These are shares, so a falling line does not mean that fewer
-people do it. The dashed lines are months in which Anthropic changed how
-it measures, which is the next question.
+then fell back to 24 per cent. Arts and media halved. Office work grew,
+but 86 per cent of that growth came after March 2026. These are shares,
+so a falling line does not mean that fewer people do it. The dashed
+lines are months in which Anthropic changed how it measures: most of the
+climb in office work comes after the first of them, so it may come from
+the new sample. That is the next question.
 
 ### 3. Can I compare these two months?
 
@@ -177,9 +179,10 @@ may come from that. `changed$note` explains each one.
 
 ### 4. Where is it used most?
 
-The usage index divides a country’s share of conversations by its share
-of the working-age population, among the countries published. Above 1
-means more use than its population would suggest:
+The usage index divides a country’s share of the conversations that
+could be located by its share of the working-age population, among the
+countries published. Above 1 means more use than its population would
+suggest:
 
 ``` r
 index <- aei_panel(geo_level = "country", category_name = "overall", month = "2026-10",

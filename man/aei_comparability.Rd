@@ -68,6 +68,12 @@ then a task within it, in place of a tree of tasks made for the
 purpose, and reads much more of each conversation;
 \item the list of topics that requests are sorted into: a new one in
 each release up to 2026-06-26;
+\item the total behind the usage index: every conversation in 2025-09-15,
+and only those with a location from 2026-06-26. This alone makes the
+index of every country 16 percent lower in the older release;
+\item what happens to tasks with too few conversations to publish: from
+2025-09-15 to 2026-03-24 they are in the total, as the row
+\code{not_classified}, which is larger for smaller places;
 \item the layout of the files.
 }
 
