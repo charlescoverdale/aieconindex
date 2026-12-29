@@ -61,29 +61,17 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>Read the Anthropic Economic Index, which shows what people use Claude for, into R.</p>
+<p><strong>This package is experimental.</strong> It reads files whose addresses and layouts change, so a function can stop working until the package is updated.</p>
+<p>Read the Anthropic Economic Index, which shows what people use the AI assistant Claude for, into R.</p>
 <div class="section level2">
-<h2 id="what-do-people-really-ask-an-ai-assistant-to-do">What do people really ask an AI assistant to do?<a class="anchor" aria-label="anchor" href="#what-do-people-really-ask-an-ai-assistant-to-do"></a>
+<h2 id="about-the-data">About the data<a class="anchor" aria-label="anchor" href="#about-the-data"></a>
 </h2>
-<p>You could ask them. Or you could look at the conversations, which is what Anthropic does for its assistant, Claude. It takes a sample, has a model match each conversation to one of the thousands of work tasks in the US Department of Labor’s <a href="https://www.onetonline.org/" class="external-link">O*NET</a> database, and publishes the shares. Nobody’s conversation is published, only the totals.</p>
-<p>The result is the <a href="https://www.anthropic.com/economic-index" class="external-link">Anthropic Economic Index</a>: which tasks, for which occupations, in which countries, for work or for something else. It comes in two forms:</p>
+<p>Anthropic takes a sample of conversations with Claude, and has a model match each one to a work task in the US Department of Labor’s <a href="https://www.onetonline.org/" class="external-link">O*NET</a> database. It publishes the shares as the <a href="https://www.anthropic.com/economic-index" class="external-link">Anthropic Economic Index</a>: which tasks, for which occupations, and in which countries. No conversations are published. The data come in two forms:</p>
 <ul>
-<li>
-<strong>A monthly series</strong> that starts in April 2024. A new month is added about 45 days after it ends</li>
-<li>
-<strong>Six older releases</strong>, from February 2025 to June 2026, each covering a short period</li>
+<li>A monthly series that starts in April 2024</li>
+<li>Six older releases, from February 2025 to June 2026, each covering a short period</li>
 </ul>
-<p>The files are free, but they are easy to misread:</p>
-<ul>
-<li>
-<strong>The biggest “task” is not a task.</strong> In the release of September 2025, 24 per cent of British conversations are in a row called <code>not_classified</code>
-</li>
-<li>
-<strong>A country goes missing.</strong> The code for Namibia is <code>NA</code>, which R reads as a missing value</li>
-<li>
-<strong>The same month has two answers.</strong> In May 2026, 39.0 per cent of British conversations were for work according to the release of June 2026, and 40.5 per cent according to the monthly series. The way conversations are sampled and sorted has changed several times</li>
-</ul>
-<p><code>aieconindex</code> finds the right file, reads only the rows you ask for, and tells you when two numbers were not measured in the same way.</p>
+<p><code>aieconindex</code> finds the right file, reads the rows you ask for, and returns a data frame. The way conversations are sampled and sorted has changed several times, so figures from different releases are not always comparable. The package tells you when they are not.</p>
 </div>
 <div class="section level2">
 <h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
@@ -99,7 +87,8 @@
 <span></span>
 <span><span class="co"># With aieconindex</span></span>
 <span><span class="va">uk</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_panel.html">aei_panel</a></span><span class="op">(</span>geo_id <span class="op">=</span> <span class="st">"GBR"</span>, category_name <span class="op">=</span> <span class="st">"overall"</span>, metric_id <span class="op">=</span> <span class="st">"use_case_work_pct"</span><span class="op">)</span></span></code></pre></div>
-<p>A search of CRAN finds no other package for this index. <a href="https://CRAN.R-project.org/package=hfhub" class="external-link">hfhub</a> and <a href="https://CRAN.R-project.org/package=huggingfaceR" class="external-link">huggingfaceR</a> work with everything on Hugging Face, the site where Anthropic publishes it, but do not know what is in these files. Anthropic’s own code, in Python, comes with the releases of February, March and September 2025.</p>
+<p><a href="https://CRAN.R-project.org/package=hfhub" class="external-link">hfhub</a> and <a href="https://CRAN.R-project.org/package=huggingfaceR" class="external-link">huggingfaceR</a> work with everything on Hugging Face, the site where Anthropic publishes the index. Anthropic’s own code, in Python, comes with the releases of February, March and September 2025.</p>
+<p>We found no package on CRAN for the index itself, so we built <code>aieconindex</code>. You ask for a country and a measure, and get those rows. It also tells you which months can’t be compared with each other.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -143,21 +132,9 @@
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">types</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Computer and Mathematical"</span> <span class="op">=</span> <span class="st">"Computing"</span>, <span class="st">"Arts, Design, Entertainment, Sports, and Media"</span> <span class="op">=</span> <span class="st">"Arts and media"</span>,</span>
 <span>           <span class="st">"Educational Instruction and Library"</span> <span class="op">=</span> <span class="st">"Education"</span>, <span class="st">"Office and Administrative Support"</span> <span class="op">=</span> <span class="st">"Office support"</span><span class="op">)</span></span>
-<span><span class="va">colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1f4e79"</span>, <span class="st">"#c0562f"</span>, <span class="st">"#3a7d44"</span>, <span class="st">"#8a6fa8"</span><span class="op">)</span></span>
-<span><span class="va">changes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">work</span>, <span class="st">"aei_query"</span><span class="op">)</span><span class="op">$</span><span class="va">breaks</span>       <span class="co"># months in which the measurement changed</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">7</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">work</span><span class="op">$</span><span class="va">date_start</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">40</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"n"</span>, xaxs <span class="op">=</span> <span class="st">"i"</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>, xlab <span class="op">=</span> <span class="st">""</span>,</span>
-<span>     ylab <span class="op">=</span> <span class="st">"Per cent of conversations"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">changes</span><span class="op">$</span><span class="va">date_start</span><span class="op">[</span><span class="va">changes</span><span class="op">$</span><span class="va">date_start</span> <span class="op">&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">work</span><span class="op">$</span><span class="va">date_start</span><span class="op">)</span><span class="op">]</span>, col <span class="op">=</span> <span class="st">"grey75"</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">one</span> <span class="op">&lt;-</span> <span class="va">work</span><span class="op">[</span><span class="va">work</span><span class="op">$</span><span class="va">node_name</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">types</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="op">]</span></span>
-<span>  <span class="va">one</span> <span class="op">&lt;-</span> <span class="va">one</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">one</span><span class="op">$</span><span class="va">date_start</span><span class="op">)</span>, <span class="op">]</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">one</span><span class="op">$</span><span class="va">date_start</span>, <span class="va">one</span><span class="op">$</span><span class="va">value</span>, col <span class="op">=</span> <span class="va">colours</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, lwd <span class="op">=</span> <span class="fl">2.5</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/mtext.html" class="external-link">mtext</a></span><span class="op">(</span><span class="va">types</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, side <span class="op">=</span> <span class="fl">4</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">one</span><span class="op">$</span><span class="va">value</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.6</span>, <span class="op">-</span><span class="fl">0.4</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, line <span class="op">=</span> <span class="fl">0.4</span>, col <span class="op">=</span> <span class="va">colours</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"What Claude is used for"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">changes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">work</span>, <span class="st">"aei_query"</span><span class="op">)</span><span class="op">$</span><span class="va">breaks</span>       <span class="co"># months in which the measurement changed</span></span></code></pre></div>
 <p><img src="reference/figures/README-work-1.png" alt="Line chart of the share of Claude conversations in four types of work, each month from April 2024 to October 2026. Computing rises to a peak in 2025 and falls back. Arts and media falls. Office support rises."></p>
+<p><sub>The code for the charts on this page is in <a href="https://github.com/charlescoverdale/aieconindex/blob/main/README.Rmd" class="external-link">README.Rmd</a>.</sub></p>
 <p>Computing rose from 24 per cent to a peak of 37 per cent in March 2025, then fell back to 24 per cent. Arts and media halved. Office work grew, but 86 per cent of that growth came after March 2026. These are shares, so a falling line does not mean that fewer people do it. The dashed lines are months in which Anthropic changed how it measures: most of the climb in office work comes after the first of them, so it may come from the new sample. That is the next question.</p>
 </div>
 <div class="section level3">
@@ -420,7 +397,7 @@
 <li><a href="https://CRAN.R-project.org/package=aieconindex" class="external-link"><img src="https://www.r-pkg.org/badges/version/aieconindex" alt="CRAN status"></a></li>
 <li><a href="https://CRAN.R-project.org/package=aieconindex" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/aieconindex" alt="CRAN downloads"></a></li>
 <li><a href="https://CRAN.R-project.org/package=aieconindex" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/aieconindex" alt="Total Downloads"></a></li>
-<li><a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a></li>
+<li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
 <li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></li>
 </ul>
 </div>

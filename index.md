@@ -1,41 +1,30 @@
 # aieconindex
 
-Read the Anthropic Economic Index, which shows what people use Claude
-for, into R.
+**This package is experimental.** It reads files whose addresses and
+layouts change, so a function can stop working until the package is
+updated.
 
-## What do people really ask an AI assistant to do?
+Read the Anthropic Economic Index, which shows what people use the AI
+assistant Claude for, into R.
 
-You could ask them. Or you could look at the conversations, which is
-what Anthropic does for its assistant, Claude. It takes a sample, has a
-model match each conversation to one of the thousands of work tasks in
-the US Department of Labor’s [O\*NET](https://www.onetonline.org/)
-database, and publishes the shares. Nobody’s conversation is published,
-only the totals.
+## About the data
 
-The result is the [Anthropic Economic
+Anthropic takes a sample of conversations with Claude, and has a model
+match each one to a work task in the US Department of Labor’s
+[O\*NET](https://www.onetonline.org/) database. It publishes the shares
+as the [Anthropic Economic
 Index](https://www.anthropic.com/economic-index): which tasks, for which
-occupations, in which countries, for work or for something else. It
-comes in two forms:
+occupations, and in which countries. No conversations are published. The
+data come in two forms:
 
-- **A monthly series** that starts in April 2024. A new month is added
-  about 45 days after it ends
-- **Six older releases**, from February 2025 to June 2026, each covering
-  a short period
+- A monthly series that starts in April 2024
+- Six older releases, from February 2025 to June 2026, each covering a
+  short period
 
-The files are free, but they are easy to misread:
-
-- **The biggest “task” is not a task.** In the release of September
-  2025, 24 per cent of British conversations are in a row called
-  `not_classified`
-- **A country goes missing.** The code for Namibia is `NA`, which R
-  reads as a missing value
-- **The same month has two answers.** In May 2026, 39.0 per cent of
-  British conversations were for work according to the release of June
-  2026, and 40.5 per cent according to the monthly series. The way
-  conversations are sampled and sorted has changed several times
-
-`aieconindex` finds the right file, reads only the rows you ask for, and
-tells you when two numbers were not measured in the same way.
+`aieconindex` finds the right file, reads the rows you ask for, and
+returns a data frame. The way conversations are sampled and sorted has
+changed several times, so figures from different releases are not always
+comparable. The package tells you when they are not.
 
 ## How is this different from what already exists?
 
@@ -55,12 +44,15 @@ uk <- all[all$geo_id == "GBR" & all$category_name == "overall" &
 uk <- aei_panel(geo_id = "GBR", category_name = "overall", metric_id = "use_case_work_pct")
 ```
 
-A search of CRAN finds no other package for this index.
 [hfhub](https://CRAN.R-project.org/package=hfhub) and
 [huggingfaceR](https://CRAN.R-project.org/package=huggingfaceR) work
-with everything on Hugging Face, the site where Anthropic publishes it,
-but do not know what is in these files. Anthropic’s own code, in Python,
-comes with the releases of February, March and September 2025.
+with everything on Hugging Face, the site where Anthropic publishes the
+index. Anthropic’s own code, in Python, comes with the releases of
+February, March and September 2025.
+
+We found no package on CRAN for the index itself, so we built
+`aieconindex`. You ask for a country and a measure, and get those rows.
+It also tells you which months can’t be compared with each other.
 
 ## Installation
 
@@ -120,26 +112,15 @@ asks for help with a broken web page counts under computing.
 
 types <- c("Computer and Mathematical" = "Computing", "Arts, Design, Entertainment, Sports, and Media" = "Arts and media",
            "Educational Instruction and Library" = "Education", "Office and Administrative Support" = "Office support")
-colours <- c("#1f4e79", "#c0562f", "#3a7d44", "#8a6fa8")
 changes <- attr(work, "aei_query")$breaks       # months in which the measurement changed
-
-par(mar = c(2.5, 4, 2.5, 7), las = 1, bty = "l")
-plot(range(work$date_start) + c(0, 20), c(0, 40), type = "n", xaxs = "i", yaxs = "i", xlab = "",
-     ylab = "Per cent of conversations")
-abline(v = changes$date_start[changes$date_start > min(work$date_start)], col = "grey75", lty = 2)
-for (i in 1:4) {
-  one <- work[work$node_name == names(types)[i], ]
-  one <- one[order(one$date_start), ]
-  lines(one$date_start, one$value, col = colours[i], lwd = 2.5)
-  mtext(types[i], side = 4, at = tail(one$value, 1) + c(0, -0.3, 0.6, -0.4)[i], line = 0.4, col = colours[i])
-}
-title("What Claude is used for", adj = 0, font.main = 1)
 ```
 
 ![Line chart of the share of Claude conversations in four types of work,
 each month from April 2024 to October 2026. Computing rises to a peak in
 2025 and falls back. Arts and media falls. Office support
 rises.](reference/figures/README-work-1.png)
+
+_(The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/aieconindex/blob/main/README.Rmd).)
 
 Computing rose from 24 per cent to a peak of 37 per cent in March 2025,
 then fell back to 24 per cent. Arts and media halved. Office work grew,
