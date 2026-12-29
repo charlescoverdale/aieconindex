@@ -225,9 +225,9 @@ print(head(as.data.frame(both), 5), row.names = FALSE)
 ```
 
 Programmers come first, and robots hardly touch any of the five. About
-half of all occupations (52 per cent) score zero. The scores come from
-conversations in August and November 2025. They do not say that a job
-will be lost. The [guide to
+half of all occupations (52 per cent) score zero. The exposure scores
+come from conversations in August and November 2025. They do not say
+that a job will be lost. The [guide to
 exposure](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html)
 explains what they can and cannot show.
 
