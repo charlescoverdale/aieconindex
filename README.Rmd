@@ -9,18 +9,15 @@ output:
      run the script, then read the result: words about the numbers may need changing too. -->
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.path = "man/figures/README-",
-                      dev.args = list(type = "cairo"))
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.path = "man/figures/README-")
+# The style of the charts. Their code is in the chunks with echo = FALSE
+source(".github/chart-style.R")
+knitr::opts_chunk$set(dev = "ragg_png", dpi = 200, fig.width = 8, fig.height = 4.6)
 options(width = 90)
 library(aieconindex)
 fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
 
-# The traps under the first heading
-sept <- aei_geography("2025-09-15", country = "GBR")
-sept <- sept[sept$variable == "onet_task_pct", ]
-sept <- sept[order(-sept$value), ]
-stopifnot(sept$cluster_name[1] == "not_classified")
-
+# The same month in two editions
 work <- function(x) {
   x$value[x$geo_id == "GBR" & x$category_name == "overall" &
             x$metric_id == "use_case_work_pct" & x$date_start == as.Date("2026-05-01")]
@@ -34,27 +31,21 @@ stopifnot(length(june) == 1, length(monthly) == 1, monthly - june > 1)
 # aieconindex
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/aieconindex)](https://CRAN.R-project.org/package=aieconindex) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/aieconindex)](https://CRAN.R-project.org/package=aieconindex) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/aieconindex)](https://CRAN.R-project.org/package=aieconindex) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![CRAN status](https://www.r-pkg.org/badges/version/aieconindex)](https://CRAN.R-project.org/package=aieconindex) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/aieconindex)](https://CRAN.R-project.org/package=aieconindex) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/aieconindex)](https://CRAN.R-project.org/package=aieconindex) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-Read the Anthropic Economic Index, which shows what people use Claude for, into R.
+**This package is experimental.** It reads files whose addresses and layouts change, so a function can stop working until the package is updated.
 
-## What do people really ask an AI assistant to do?
+Read the Anthropic Economic Index, which shows what people use the AI assistant Claude for, into R.
 
-You could ask them. Or you could look at the conversations, which is what Anthropic does for its assistant, Claude. It takes a sample, has a model match each conversation to one of the thousands of work tasks in the US Department of Labor's [O*NET](https://www.onetonline.org/) database, and publishes the shares. Nobody's conversation is published, only the totals.
+## About the data
 
-The result is the [Anthropic Economic Index](https://www.anthropic.com/economic-index): which tasks, for which occupations, in which countries, for work or for something else. It comes in two forms:
+Anthropic takes a sample of conversations with Claude, and has a model match each one to a work task in the US Department of Labor's [O\*NET](https://www.onetonline.org/) database. It publishes the shares as the [Anthropic Economic Index](https://www.anthropic.com/economic-index): which tasks, for which occupations, and in which countries. No conversations are published. The data come in two forms:
 
-- **A monthly series** that starts in April 2024. A new month is added about 45 days after it ends
-- **Six older releases**, from February 2025 to June 2026, each covering a short period
+- A monthly series that starts in April 2024
+- Six older releases, from February 2025 to June 2026, each covering a short period
 
-The files are free, but they are easy to misread:
-
-- **The biggest "task" is not a task.** In the release of September 2025, `r fmt(sept$value[1])` per cent of British conversations are in a row called `not_classified`
-- **A country goes missing.** The code for Namibia is `NA`, which R reads as a missing value
-- **The same month has two answers.** In May 2026, `r fmt(june, 1)` per cent of British conversations were for work according to the release of June 2026, and `r fmt(monthly, 1)` per cent according to the monthly series. The way conversations are sampled and sorted has changed several times
-
-`aieconindex` finds the right file, reads only the rows you ask for, and tells you when two numbers were not measured in the same way.
+`aieconindex` finds the right file, reads the rows you ask for, and returns a data frame. The way conversations are sampled and sorted has changed several times, so figures from different releases are not always comparable. The package tells you when they are not.
 
 ## How is this different from what already exists?
 
@@ -114,24 +105,39 @@ Computing comes first, with `r fmt(latest$value[1])` per cent of conversations, 
 
 ### 2. Has that changed?
 
-```{r work, fig.width = 8, fig.height = 4.6, dpi = 150, fig.cap = "", fig.alt = "Line chart of the share of Claude conversations in four types of work, each month from April 2024 to October 2026. Computing rises to a peak in 2025 and falls back. Arts and media falls. Office support rises."}
+```{r}
 types <- c("Computer and Mathematical" = "Computing", "Arts, Design, Entertainment, Sports, and Media" = "Arts and media",
            "Educational Instruction and Library" = "Education", "Office and Administrative Support" = "Office support")
-colours <- c("#1f4e79", "#c0562f", "#3a7d44", "#8a6fa8")
 changes <- attr(work, "aei_query")$breaks       # months in which the measurement changed
-
-par(mar = c(2.5, 4, 2.5, 7), las = 1, bty = "l")
-plot(range(work$date_start) + c(0, 20), c(0, 40), type = "n", xaxs = "i", yaxs = "i", xlab = "",
-     ylab = "Per cent of conversations")
-abline(v = changes$date_start[changes$date_start > min(work$date_start)], col = "grey75", lty = 2)
-for (i in 1:4) {
-  one <- work[work$node_name == names(types)[i], ]
-  one <- one[order(one$date_start), ]
-  lines(one$date_start, one$value, col = colours[i], lwd = 2.5)
-  mtext(types[i], side = 4, at = tail(one$value, 1) + c(0, -0.3, 0.6, -0.4)[i], line = 0.4, col = colours[i])
-}
-title("What Claude is used for", adj = 0, font.main = 1)
 ```
+
+```{r work, echo = FALSE, fig.cap = "", fig.alt = "Line chart of the share of Claude conversations in four types of work, each month from April 2024 to October 2026. Computing rises to a peak in 2025 and falls back. Arts and media falls. Office support rises."}
+local({
+  paint <- c(Computing = blue, "Arts and media" = red, Education = green, "Office support" = plum)
+  long <- work[work$node_name %in% names(types), c("date_start", "node_name", "value")]
+  long$type <- unname(types[long$node_name])
+  end <- long[long$date_start == max(long$date_start), ]
+  end <- end[match(names(paint), end$type), ]
+  one <- long[long$type == "Computing", ]
+  stopifnot(end$value[1] == max(end$value), end$value[1] < max(one$value[format(one$date_start, "%Y") == "2025"]) - 2)
+  broke <- changes$date_start[changes$date_start > min(work$date_start)]
+  ggplot(long, aes(date_start, value, colour = type)) +
+    geom_vline(xintercept = broke, colour = "#cfd6dd", linewidth = 0.5, linetype = "42") +
+    geom_hline(yintercept = 0, colour = ink, linewidth = 0.4) +
+    geom_line(linewidth = 1.1) +
+    tag(end$date_start + 14, end$value + c(0, -0.6, 0.9, -0.6), sprintf("%s %.0f%%", end$type, end$value), paint) +
+    scale_colour_manual(values = paint) +
+    scale_y_continuous(breaks = seq(0, 40, 10), limits = c(0, 40), expand = c(0, 0)) +
+    scale_x_date(date_breaks = "6 months", date_labels = "%b %Y", expand = expansion(c(0.01, 0.01))) +
+    coord_cartesian(clip = "off") +
+    words("Computing is still the main use of Claude, but less so than in 2025",
+          "Share of conversations by type of work, per cent. Dashed lines: the way of measuring changed",
+          "Anthropic Economic Index, monthly series") +
+    theme_readme(right = 128)
+})
+```
+
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/aieconindex/blob/main/README.Rmd).</sub>
 
 ```{r, include = FALSE}
 share <- function(name, month) work$value[work$node_name == name & work$date_start == as.Date(month)]
