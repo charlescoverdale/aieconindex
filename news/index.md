@@ -89,7 +89,11 @@ These faults are in version 0.2.2.
   disagree the status is `"conflicting"`, and where they are silent it
   is `"undocumented"`. Thanks to Utku Kosman, whose work on convergence
   between countries raised the change in plans sampled and the
-  conflicting sources.
+  conflicting sources. Two of them are easy to miss. The usage index in
+  the 2025-09-15 release counts conversations without a location, which
+  makes every country 16 percent lower than in the monthly series. And
+  tasks withheld for privacy are in the total of the older releases, as
+  the row `not_classified`, which is larger for smaller places.
 - [`aei_releases()`](https://charlescoverdale.github.io/aieconindex/reference/aei_releases.md)
   gives the same facts for every release, newest first.
 

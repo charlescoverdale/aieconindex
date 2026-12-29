@@ -142,10 +142,12 @@ each month from April 2024 to October 2026. Computing rises to a peak in
 rises.](reference/figures/README-work-1.png)
 
 Computing rose from 24 per cent to a peak of 37 per cent in March 2025,
-then fell back to 24 per cent. Arts and media halved, and office work
-grew. These are shares, so a falling line does not mean that fewer
-people do it. The dashed lines are months in which Anthropic changed how
-it measures, which is the next question.
+then fell back to 24 per cent. Arts and media halved. Office work grew,
+but 86 per cent of that growth came after March 2026. These are shares,
+so a falling line does not mean that fewer people do it. The dashed
+lines are months in which Anthropic changed how it measures: most of the
+climb in office work comes after the first of them, so it may come from
+the new sample. That is the next question.
 
 ### 3. Can I compare these two months?
 
@@ -167,9 +169,10 @@ may come from that. `changed$note` explains each one.
 
 ### 4. Where is it used most?
 
-The usage index divides a country’s share of conversations by its share
-of the working-age population, among the countries published. Above 1
-means more use than its population would suggest:
+The usage index divides a country’s share of the conversations that
+could be located by its share of the working-age population, among the
+countries published. Above 1 means more use than its population would
+suggest:
 
 ``` r
 
@@ -378,10 +381,10 @@ R
 - [The Economic Index in five
   charts](https://charlescoverdale.github.io/aieconindex/articles/five-charts.md):
 
-  Coding’s rise and fall, Europe overtaking Britain, what people bring
-  to Claude, the hand-over of whole tasks, and how alike Britain and
-  America look: five stories from the monthly Anthropic Economic Index,
-  each told with a few lines of aieconindex.
+  Coding’s rise and fall, Europe catching up with Britain, what people
+  bring to Claude, the hand-over of whole tasks, and how alike Britain
+  and America look: five stories from the monthly Anthropic Economic
+  Index, each told with a few lines of aieconindex.
 
 ### Concepts
 

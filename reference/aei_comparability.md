@@ -87,6 +87,14 @@ Anthropic has changed:
 - the list of topics that requests are sorted into: a new one in each
   release up to 2026-06-26;
 
+- the total behind the usage index: every conversation in 2025-09-15,
+  and only those with a location from 2026-06-26. This alone makes the
+  index of every country 16 percent lower in the older release;
+
+- what happens to tasks with too few conversations to publish: from
+  2025-09-15 to 2026-03-24 they are in the total, as the row
+  `not_classified`, which is larger for smaller places;
+
 - the layout of the files.
 
 For each pair of releases, the function compares the fields that apply

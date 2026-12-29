@@ -59,7 +59,7 @@ the measurement changed. Here most of the decline is already in place by
 March 2026, so the breaks are not the story, but they are the first
 thing to rule out.
 
-## 2. Ten European countries have overtaken Britain
+## 2. Much of Europe has caught up with Britain
 
 The Anthropic AI Usage Index divides a country’s share of located
 conversations by its share of the working-age population, among the
@@ -76,37 +76,40 @@ countries <- c("GBR", "USA",
                "CHE", "ISL", "NOR")
 index <- aei_panel("claude_ai", geo_id = countries, category_name = "overall",
                    metric_id = "usage_per_capita_index",
-                   month = c("2024-06", "2026-10"),
+                   month = c("2025-01", "2026-03", "2026-10"),
                    version = "v1.0", release = "2026-10")
 wide <- reshape(index[, c("geo_id", "date_start", "value")],
                 idvar = "geo_id", timevar = "date_start", direction = "wide")
-names(wide) <- c("geo_id", "jun_2024", "oct_2026")
-wide$geo_id[is.na(wide$jun_2024)]
-#> [1] "ISL" "LUX" "MLT"
+names(wide) <- c("geo_id", "jan_2025", "mar_2026", "oct_2026")
 ```
 
-Those three were not published in June 2024, so they are left out of the
-chart.
+The months were chosen with care. Claude.ai has been open in the UK
+since [July 2023](https://www.anthropic.com/news/claude-2), but in the
+EU only since [May 2024](https://www.anthropic.com/news/claude-europe),
+so a chart that starts in 2024 shows a launch. And March 2026 is the
+last month before the sampling changed.
 
-![Dumbbell chart of the Anthropic AI Usage Index in June 2024 and
-October 2026 for the UK, the US and 27 EU and EFTA countries. In June
-2024 the UK, at 3.70, was above every EU and EFTA country shown. By
-October 2026 the UK had fallen to 2.89 and ten European countries were
-above it, led by Switzerland and
-France.](figures/five-europe-chart-1.png)
+![Chart of the Anthropic AI Usage Index in January 2025, March 2026 and
+October 2026 for the UK, the US and 30 EU and EFTA countries. The UK
+falls from 3.65 to 3.48 and then 2.89. Four European countries were
+above it in January 2025, eight in March 2026 and thirteen in October
+2026, led by Luxembourg and
+Switzerland.](figures/five-europe-chart-1.png)
 
-In June 2024 the UK’s index was 3.70, ahead of every EU and EFTA country
-published; France stood at 1.01. By October 2026 France was at 3.88 and
-the UK at 2.89, below ten of the 27 other countries shown. Luxembourg,
-Iceland and Malta, published since, are above it too. The chart starts
-in June 2024 because Anthropic warns that fewer conversations could be
-located in April and May 2024, which depresses country shares in those
-months.
+In January 2025 the UK’s index was 3.65, and four of the 30 European
+countries were above it: Estonia, Iceland, Luxembourg and Malta. By
+March 2026 there were eight, France and Switzerland among them. By
+October 2026 there were thirteen.
+
+How much of that is real? The UK’s own fall came late. Its index was
+still 3.48 in March 2026, and 2.89 seven months and three changes in
+sampling later. France climbed from 2.32 to 3.65 before any of them. So
+the catching up is there in the older data, but the drop in Britain’s
+own line may be partly measurement.
 
 This is relative, not absolute. The index cannot say whether British use
-rose or fell, only that it lost ground to much of Europe. The countries
-it is measured against have changed too: more are published now than in
-2024.
+rose or fell, only how it compares. A country’s index can fall because
+use grew faster elsewhere.
 
 ## 3. Creative work’s share has halved
 
@@ -132,10 +135,17 @@ largest group in June 2024. It averaged 26.4% over April to June 2024
 and 12.4% over August to October 2026. Office and administrative support
 went from 5.9% to 9.6% and sales from 5.7% to 9.5%, the two largest
 gains. Education fell by more than a third in the second half of 2024
-and has since come back to where it began. About 71% of the fall in
-creative work came before the sampling changed in April 2026. These are
-shares, so a group can shrink while its conversations grow, if the rest
-grow faster.
+and has since come back to where it began.
+
+The sampling changed in April 2026, and the three moves look different
+across that line. About 71% of the fall in creative work and 63% of the
+gain in sales came before it. For office work it was none: its share
+averaged 5.9% from January to March 2026, the same as two years earlier.
+So the rise of office work may be real, or may come from the new sample,
+and these data cannot tell.
+
+These are shares, so a group can shrink while its conversations grow, if
+the rest grow faster.
 
 ## 4. About half of conversations now hand the task over
 
@@ -222,7 +232,8 @@ rbind(head(pairs, 4), tail(pairs, 3))
 ```
 
 ![Scatter on log scales of the mean share of Claude conversations for
-473 detailed occupations, UK against US, May to October 2026. The points
+detailed occupations, UK against US, May to October 2026. It shows 473
+of the 475: the others have a share of zero in one country. The points
 hug the 45-degree line; the correlation is 0.996. Labelled above the
 line, relatively more common in the UK: actuaries, agents and business
 managers of artists, performers, and athletes, compliance officers,
@@ -245,11 +256,9 @@ relatively more common in the US are English language and literature
 teachers (postsecondary) (0.65x), mathematicians (0.67x), pharmacists
 (0.75x), nurse practitioners (0.76x).
 
-For research that is a useful negative result. What people in each
-country ask Claude to do differs too little to explain much of a
-difference between the British and American labour markets. How much
-each country uses it, and what happens in the jobs themselves, are other
-questions, and need other data.
+So the mix of work that people bring to Claude is nearly the same in the
+two countries. How much each country uses it, and what happens in the
+jobs themselves, are other questions, and need other data.
 
 ## Where next
 
@@ -260,4 +269,5 @@ questions, and need other data.
   measures](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.md)
   explains what these shares are, and are not.
 - [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)
-  describes the measurement changes shaded in charts 1 and 4.
+  describes the measurement changes shaded in charts 1 and 4 and marked
+  in chart 2.

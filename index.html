@@ -158,7 +158,7 @@
 <span><span class="op">}</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"What Claude is used for"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-work-1.png" alt="Line chart of the share of Claude conversations in four types of work, each month from April 2024 to October 2026. Computing rises to a peak in 2025 and falls back. Arts and media falls. Office support rises."></p>
-<p>Computing rose from 24 per cent to a peak of 37 per cent in March 2025, then fell back to 24 per cent. Arts and media halved, and office work grew. These are shares, so a falling line does not mean that fewer people do it. The dashed lines are months in which Anthropic changed how it measures, which is the next question.</p>
+<p>Computing rose from 24 per cent to a peak of 37 per cent in March 2025, then fell back to 24 per cent. Arts and media halved. Office work grew, but 86 per cent of that growth came after March 2026. These are shares, so a falling line does not mean that fewer people do it. The dashed lines are months in which Anthropic changed how it measures: most of the climb in office work comes after the first of them, so it may come from the new sample. That is the next question.</p>
 </div>
 <div class="section level3">
 <h3 id="id_3-can-i-compare-these-two-months">3. Can I compare these two months?<a class="anchor" aria-label="anchor" href="#id_3-can-i-compare-these-two-months"></a>
@@ -177,7 +177,7 @@
 <div class="section level3">
 <h3 id="id_4-where-is-it-used-most">4. Where is it used most?<a class="anchor" aria-label="anchor" href="#id_4-where-is-it-used-most"></a>
 </h3>
-<p>The usage index divides a country’s share of conversations by its share of the working-age population, among the countries published. Above 1 means more use than its population would suggest:</p>
+<p>The usage index divides a country’s share of the conversations that could be located by its share of the working-age population, among the countries published. Above 1 means more use than its population would suggest:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_panel.html">aei_panel</a></span><span class="op">(</span>geo_level <span class="op">=</span> <span class="st">"country"</span>, category_name <span class="op">=</span> <span class="st">"overall"</span>, month <span class="op">=</span> <span class="st">"2026-10"</span>,</span>
 <span>                   metric_id <span class="op">=</span> <span class="st">"usage_per_capita_index"</span>, version <span class="op">=</span> <span class="st">"v1.0"</span>, release <span class="op">=</span> <span class="st">"2026-10"</span><span class="op">)</span></span>

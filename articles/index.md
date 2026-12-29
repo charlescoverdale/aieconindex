@@ -5,10 +5,10 @@
 - [The Economic Index in five
   charts](https://charlescoverdale.github.io/aieconindex/articles/five-charts.md):
 
-  Coding’s rise and fall, Europe overtaking Britain, what people bring
-  to Claude, the hand-over of whole tasks, and how alike Britain and
-  America look: five stories from the monthly Anthropic Economic Index,
-  each told with a few lines of aieconindex.
+  Coding’s rise and fall, Europe catching up with Britain, what people
+  bring to Claude, the hand-over of whole tasks, and how alike Britain
+  and America look: five stories from the monthly Anthropic Economic
+  Index, each told with a few lines of aieconindex.
 
 ### Concepts
 

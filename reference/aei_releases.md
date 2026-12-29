@@ -25,8 +25,9 @@ with columns `release_id`, `release_date`, `model` (the model the report
 is about), `report_url`, `notes`, `claude_ai_plans`,
 `claude_ai_products`, `sample_window`, `conversation_filter`,
 `min_obs_rule`, `api_scope`, `classifier_model`, `onet_version`,
-`task_method`, and `request_topics`. A cell is `NA` where Anthropic does
-not state it. The columns from `claude_ai_plans` on are what
+`task_method`, `request_topics`, `usage_index_base` and
+`withheld_tasks`. A cell is `NA` where Anthropic does not state it. The
+columns from `claude_ai_plans` on are what
 [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)
 compares.
 
