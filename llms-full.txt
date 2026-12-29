@@ -190,7 +190,6 @@ An aei_tbl containing the geographic rows of the usage table. See `aei_index()` 
 **Example**
 
 ```r
-if (interactive()) withAutoprint({ # examplesIf
 # Downloads 26 MB
 uk <- aei_geography("2025-09-15", country = "GBR")
 uk[uk$variable == "usage_per_capita_index", c("geo_id", "value")]
@@ -199,7 +198,6 @@ uk[uk$variable == "usage_per_capita_index", c("geo_id", "value")]
 nations <- aei_geography("2026-03-24", geography = "subregion",
                          country = "GBR")
 nations[nations$variable == "usage_pct", c("geo_id", "value")]
-}) # examplesIf
 ```
 
 ---
@@ -242,11 +240,9 @@ try({
 })
 options(op)
 
-if (interactive()) withAutoprint({ # examplesIf
 # Larger files: 8 to 220 MB
 sept <- aei_index("2025-09-15", variant = "enriched")
 june <- aei_index("2026-06-26", source = "1p_api")
-}) # examplesIf
 ```
 
 ---
@@ -344,7 +340,6 @@ An aei_tbl with columns `date_start` and `date_end` (`Date`; `date_end` is exclu
 **Example**
 
 ```r
-if (interactive()) withAutoprint({ # examplesIf
 # Share of Claude Code sessions that are for work, by month
 # (downloads about 7 MB with 'arrow' installed, 90 MB without)
 code <- aei_panel("claude_code", category_name = "overall",
@@ -360,7 +355,6 @@ uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
 uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
                 metric_id = "use_case_work_pct",
                 version = "v1.0", release = "2026-10")
-}) # examplesIf
 ```
 
 ---

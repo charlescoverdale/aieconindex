@@ -19,6 +19,11 @@ Version: 0.2.2.9000. License: MIT.
 - [`aei_releases()`](https://charlescoverdale.github.io/aieconindex/reference/aei_releases.html): List the releases of the index
 - [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.html): Fetch the O*NET task statements bundled with a release
 
+## Guides
+
+- [The Economic Index in five charts](https://charlescoverdale.github.io/aieconindex/articles/five-charts.html)
+- [What observed exposure measures](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html)
+
 ## Documentation
 
 - [Full reference](https://charlescoverdale.github.io/aieconindex/reference/)
