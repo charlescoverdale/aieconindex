@@ -58,7 +58,7 @@ Four features matter for any analysis:
 - **Small cells are not published.** A missing row is not a zero.
 - **Some conversations have no task.** Up to March 2026 the tables hold rows named `not_classified` and `none`. They are not tasks, and they can be large: together `r n$uk_unclassified`% of the UK's conversations in the September 2025 release.
 
-Anthropic also publishes scores of observed exposure by occupation, which combine these data with ratings of what language models can do [@massenkoff2026labor], and ratings of how far robots could do physical tasks. `aei_labor_market()` and `aei_robot_exposure()` read them. The exposure score is zero for `r n$zero_pct`% of `r n$n_occ` occupations, so it separates occupations in the upper half only.
+Anthropic also publishes scores of observed exposure by occupation, which combine these data with ratings of what language models can do [@massenkoff2026labor], and ratings of how far robots could do physical tasks. `aei_download()` reads both. The exposure score is zero for `r n$zero_pct`% of `r n$n_occ` occupations, so it separates occupations in the upper half only.
 
 ## Reading the monthly series
 
@@ -82,18 +82,18 @@ The dated releases have their own readers. `aei_index()` returns a release's mai
 
 ## Changes in measurement
 
-`aei_breaks()` returns the months in which Anthropic says measurement changed, as dates that can shade a chart (Figure \ref{fig:auto}) or, through `aei_break_dummies()`, enter a regression. `aei_panel()` says when the months read include one.
+`aei_panel()` says when the months read include one in which Anthropic changed the measurement. It keeps the list with the table, as dates that can shade a chart (Figure \ref{fig:auto}) or enter a regression.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig1.pdf}
-\caption{\textbf{About half of conversations now hand the task to Claude.} Share of Claude chat and Cowork conversations classed as automation, in which Claude does the task, as opposed to augmentation, in which the person works through it with Claude. April 2024 to October 2026. Grey bands: months in which Anthropic changed how conversations are sampled. Source: \code{aei\_panel()} and \code{aei\_breaks()}, v1.0 release-2026-10.}
+\caption{\textbf{About half of conversations now hand the task to Claude.} Share of Claude chat and Cowork conversations classed as automation, in which Claude does the task, as opposed to augmentation, in which the person works through it with Claude. April 2024 to October 2026. Grey bands: months in which Anthropic changed how conversations are sampled. Source: \code{aei\_panel()}, v1.0 release-2026-10.}
 \label{fig:auto}
 \end{figure}
 
 The share of conversations that hand a task over rose from `r n$uk_first`% to `r n$uk_last`% in the UK and from `r n$us_first`% to `r n$us_last`% in the US between April 2024 and October 2026. Some of that is likely to be measurement. In April 2026, when the sampling method changed, the US share went from `r n$us_mar`% to `r n$us_apr`% in a month. The package cannot say how much of the step is real. It can make sure the reader knows that the method changed there.
 
-`aei_comparability()` does the same for releases. It lists each documented difference as `differs`, `conflicting` where Anthropic's own documents disagree, or `undocumented` where they are silent. `aei_compare()` and `aei_compare_months()` attach that list to every comparison. `aei_compare()` refuses to join tables of different layouts, and tables whose keys repeat, because a join on a repeated key pairs each value with every copy of the other.
+`aei_comparability()` describes the changes between any two months, and does the same for releases. For releases it lists each documented difference as `differs`, `conflicting` where Anthropic's own documents disagree, or `undocumented` where they are silent.
 
 How much does this matter? Figure \ref{fig:series} takes one month, August 2025, and one measure, the usage index, in the September 2025 release and in the monthly series. The index is a country's share of conversations divided by its share of the working-age population. The two move together closely: across `r n$n_both` countries the correlation is `r n$r_both`. They do not agree on the level. The UK is `r n$uk_old` in one and `r n$uk_new` in the other, and `r n$n_high_up` of the `r n$n_high` countries at 1 or more in the dated release are higher in the monthly series. The median difference across the `r n$n_high` is `r n$ratio_median`%. The sample window, the classifying model, the edition of O\*NET and the way conversations are drawn all differ between the two. An analyst who joined the September 2025 release to later months of the monthly series would report some of that as growth.
 
@@ -115,7 +115,7 @@ How much does this matter? Figure \ref{fig:series} takes one month, August 2025,
 \label{fig:oecd}
 \end{figure}
 
-**How concentrated use is.** `aei_concentration()` gives the Herfindahl-Hirschman index, the share of the largest categories and Shannon entropy. For the UK in the September 2025 release, with `r n$uk_tasks` named tasks, the Herfindahl-Hirschman index is `r n$hhi`: use is spread thinly. If the rows `not_classified` and `none` are counted as tasks it is `r n$hhi_all`, twelve times as high, and describes the classifier more than it does the use. The function leaves those rows out by default and says so.
+**How concentrated use is.** The Herfindahl-Hirschman index adds up the squares of the shares: 10,000 if every conversation had the same task, and close to zero if they were spread evenly over thousands. For the UK in the September 2025 release, with `r n$uk_tasks` named tasks, the Herfindahl-Hirschman index is `r n$hhi`: use is spread thinly. If the rows `not_classified` and `none` are counted as tasks it is `r n$hhi_all`, twelve times as high, and describes the classifier more than it does the use.
 
 ## Limitations
 
@@ -131,4 +131,4 @@ The Anthropic Economic Index is a new kind of data: a large sample of what peopl
 
 ## Acknowledgements {-}
 
-The data are published by Anthropic under the CC BY 4.0 licence. Task and occupation names come from the O\*NET Database of the U.S. Department of Labor, Employment and Training Administration, used under the CC BY 4.0 licence. O\*NET is a trademark of that agency. Utku Kosman's work on convergence between countries prompted the functions that list changes in measurement. The package is not affiliated with or endorsed by Anthropic.
+The data are published by Anthropic under the CC BY 4.0 licence. Task and occupation names come from the O\*NET Database of the U.S. Department of Labor, Employment and Training Administration, used under the CC BY 4.0 licence. O\*NET is a trademark of that agency. Utku Kosman's work on convergence between countries prompted the function that lists changes in measurement. The package is not affiliated with or endorsed by Anthropic.

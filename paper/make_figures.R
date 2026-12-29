@@ -58,7 +58,7 @@ auto <- panel(geo_id = c("GLOBAL", "GBR", "USA"), category_name = "overall",
               metric_id = "collaboration_bucket_automation_pct")
 place <- c(GLOBAL = "World", GBR = "UK", USA = "US")
 auto$place <- factor(place[auto$geo_id], levels = place)
-bands <- aei_breaks("v1.0", source = "claude_ai")
+bands <- attr(auto, "aei_query")$breaks
 bands <- bands[bands$type == "break", ]
 last <- auto[auto$date_start == max(auto$date_start), ]
 nudge <- c(World = 0, UK = -0.7, US = 0.7)
@@ -179,22 +179,24 @@ keep(n_both = nrow(both),
 
 uk <- suppressMessages(aei_geography("2025-09-15", country = "GBR"))
 tasks <- uk[uk$variable == "onet_task_pct", ]
-hhi <- suppressMessages(aei_concentration(tasks))
-all_rows <- aei_concentration(tasks, exclude = NULL)
 named <- tasks[!tasks$cluster_name %in% c("not_classified", "none"), ]
+hhi <- sum(named$value^2)
+hhi_all <- sum(tasks$value^2)
+stopifnot(round(hhi_all / hhi) == 12)
 keep(uk_rows = one(nrow(uk), 0), uk_tasks = nrow(named),
      uk_unclassified = one(sum(tasks$value[tasks$cluster_name %in%
                                              c("not_classified", "none")])),
-     hhi = one(hhi$hhi, 0), hhi_all = one(all_rows$hhi, 0))
+     hhi = one(hhi, 0), hhi_all = one(hhi_all, 0))
 
-exposure <- suppressMessages(aei_labor_market("job_exposure", vintage = "2026_12"))
+exposure <- suppressMessages(aei_download("labor_market_impacts", "2026_12/job_exposure.csv"))
 keep(n_occ = nrow(exposure),
      zero_pct = one(100 * mean(exposure$observed_exposure == 0), 0))
 
 changes <- aei_comparability(c("2025-02-10", "2025-03-27", "2025-09-15",
                                "2026-01-15", "2026-03-24", "2026-06-26"))
 pairs <- unique(paste(changes$release_a, changes$release_b))
-stopifnot(length(pairs) == 5)
+stopifnot(length(pairs) == 5,
+          setequal(changes$status, c("differs", "conflicting", "undocumented")))
 
 write.csv(data.frame(name = names(numbers), value = unname(numbers)),
           "paper/rj/numbers.csv", row.names = FALSE)
