@@ -82,8 +82,6 @@ cut_csv("release_2026_01_15/data/intermediate/aei_raw_claude_ai_2025-11-13_to_20
         "raw-2026-01.csv", long)
 cut_csv("release_2026_03_24/data/aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv",
         "raw-2026-03.csv", long)
-cut_csv("release_2026_03_24/data/aei_raw_1p_api_2026-02-05_to_2026-02-12.csv",
-        "api-2026-03.csv", long)
 monthly <- function(x) {
   places(x) & (x$metric_id %in% c("usage_pct", "usage_per_capita_index", "use_case_work_pct") &
                  x$category_name == "overall" |
@@ -112,10 +110,8 @@ jsonlite::write_json(tree, copy_of(tree_file, "tree-2025-09.json"), auto_unbox =
 
 # Exposure scores and robot ratings
 occ <- c("15-1251", "15-1252", "53-3054", "35-2021", "11-1011", "11-1021")
-for (v in c("2026_03", "2026_12")) {
-  cut_csv(sprintf("labor_market_impacts/%s/job_exposure.csv", v), paste0("exposure-", v, ".csv"),
-          function(x) x$occ_code %in% occ)
-}
+cut_csv("labor_market_impacts/2026_12/job_exposure.csv", "exposure-2026_12.csv",
+        function(x) x$occ_code %in% occ)
 cut_csv("robot_exposure/robot_exposure_occupations.csv", "robots.csv",
         function(x) substr(x$onetsoc_code, 1, 7) %in% occ)
 

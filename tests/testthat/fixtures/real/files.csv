@@ -6,11 +6,9 @@ enriched-2025-09.csv,release_2025_09_15/data/output/aei_enriched_claude_ai_2025-
 api-2025-09.csv,release_2025_09_15/data/intermediate/aei_raw_1p_api_2025-08-04_to_2025-08-11.csv
 raw-2026-01.csv,release_2026_01_15/data/intermediate/aei_raw_claude_ai_2025-11-13_to_2025-11-20.csv
 raw-2026-03.csv,release_2026_03_24/data/aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv
-api-2026-03.csv,release_2026_03_24/data/aei_raw_1p_api_2026-02-05_to_2026-02-12.csv
 monthly-2026-06.csv,release_2026_06_26/data/aei_claude_ai_2026-06-26.csv
 statements-2025-09.csv,release_2025_09_15/data/intermediate/onet_task_statements.csv
 bea.csv,release_2025_09_15/data/input/bea_us_state_gdp_2024.csv
 tree-2025-09.json,release_2025_09_15/data/output/request_hierarchy_tree_claude_ai.json
-exposure-2026_03.csv,labor_market_impacts/2026_03/job_exposure.csv
 exposure-2026_12.csv,labor_market_impacts/2026_12/job_exposure.csv
 robots.csv,robot_exposure/robot_exposure_occupations.csv
