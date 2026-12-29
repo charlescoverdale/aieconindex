@@ -226,7 +226,7 @@ aei_index(
 - `release`: A release identifier. See `aei_files()` for the list of valid forms.
 - `source`: Character. Either `"claude_ai"` (Claude.ai consumer product traffic) or `"1p_api"` (first-party API traffic, from 2025-09-15).
 - `variant`: Character. Either `"raw"` (counts and percentages straight from Anthropic's pipeline) or `"enriched"` (2025-09-15, `"claude_ai"` only). Ignored for releases that ship one table per source.
-- `use_cache`: Logical. If `TRUE` (the default), use the local cache when present. If `FALSE`, force a fresh download.
+- `use_cache`: Logical. If `TRUE` (the default), use the local cache when present. If `FALSE`, force a fresh download: do so once if your copy of 2026-03-24 is from before 21 May 2026, when Anthropic added rows to it.
 
 **Returns**
 
@@ -383,7 +383,7 @@ aei_releases(live = TRUE)
 
 **Returns**
 
-An aei_tbl with columns `release_id`, `release_date`, `model` (the model the report is about), `report_url`, `notes`, `claude_ai_plans`, `claude_ai_products`, `sample_window`, `min_obs_rule`, `api_scope`, `classifier_model`, `onet_version`, and `task_method`. A cell is `NA` where Anthropic does not state it. The columns from `claude_ai_plans` on are what `aei_comparability()` compares.
+An aei_tbl with columns `release_id`, `release_date`, `model` (the model the report is about), `report_url`, `notes`, `claude_ai_plans`, `claude_ai_products`, `sample_window`, `conversation_filter`, `min_obs_rule`, `api_scope`, `classifier_model`, `onet_version`, `task_method`, and `request_topics`. A cell is `NA` where Anthropic does not state it. The columns from `claude_ai_plans` on are what `aei_comparability()` compares.
 
 **Example**
 

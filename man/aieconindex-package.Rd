@@ -22,11 +22,12 @@ requires attribution to Anthropic when the data are used or passed on.
 \code{citation("aieconindex")} gives a reference for the data and for the
 package. This package is not affiliated with or endorsed by Anthropic.
 
-Task and occupation names come from the O*NET Database of the U.S.
-Department of Labor, Employment and Training Administration (USDOL/ETA),
-used under the CC BY 4.0 licence. O*NET is a trademark of USDOL/ETA.
-Anthropic has modified some of this information, and USDOL/ETA has not
-approved, endorsed or tested the modifications.
+The data include information from the O*NET 20.1, 27.2, 29.3 and 30.2
+Databases by the U.S. Department of Labor, Employment and Training
+Administration (USDOL/ETA), used under the CC BY 4.0 licence. O*NET® is a
+trademark of USDOL/ETA. Anthropic has modified all or some of this
+information. USDOL/ETA has not approved, endorsed, or tested these
+modifications.
 }
 \references{
 Handa, K., Tamkin, A., McCain, M., Huang, S., Durmus, E., Heck, S.,

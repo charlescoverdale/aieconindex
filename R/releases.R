@@ -4,7 +4,7 @@
 #' its sample and method. Start here to see what there is.
 #'
 #' There are two kinds. The dated releases (`release_2025_02_10` to
-#' `release_2026_06_26`) are each a snapshot of one sample: read them with
+#' `release_2026_06_26`) each cover a short period: read them with
 #' [aei_index()] and [aei_geography()]. The monthly series (`v1.0`) covers
 #' every month from April 2024 and is updated each month: read it with
 #' [aei_panel()]. The `release_date` of `v1.0` is the day it first appeared.
@@ -20,8 +20,9 @@
 #' @return An [aei_tbl] with columns `release_id`, `release_date`,
 #'   `model` (the model the report is about), `report_url`, `notes`,
 #'   `claude_ai_plans`, `claude_ai_products`, `sample_window`,
-#'   `min_obs_rule`, `api_scope`, `classifier_model`, `onet_version`, and
-#'   `task_method`. A cell is `NA` where Anthropic does not state it. The
+#'   `conversation_filter`, `min_obs_rule`, `api_scope`,
+#'   `classifier_model`, `onet_version`, `task_method`, and
+#'   `request_topics`. A cell is `NA` where Anthropic does not state it. The
 #'   columns from `claude_ai_plans` on are what [aei_comparability()]
 #'   compares.
 #'

@@ -5,7 +5,8 @@
 #
 # ISO 3166-1 alpha-3 followed by alpha-2, for every country in Anthropic's
 # own list, data/intermediate/iso_country_codes.csv in release_2025_09_15
-# (which Anthropic built from GeoNames). Kosovo carries GeoNames' XKX/XK.
+# (which Anthropic built from the country list of GeoNames,
+# https://www.geonames.org, CC BY 4.0). Kosovo carries GeoNames' XKX/XK.
 # Kept as text: Namibia's two-letter code is "NA".
 .aei_iso_pairs <- strsplit(trimws(paste0(
   "ABWAW AFGAF AGOAO AIAAI ALAAX ALBAL ANDAD ANTAN AREAE ARGAR ARMAM ",

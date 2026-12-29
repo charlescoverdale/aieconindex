@@ -15,8 +15,9 @@ with the package. \code{FALSE} gives that list without asking.}
 An \link{aei_tbl} with columns \code{release_id}, \code{release_date},
 \code{model} (the model the report is about), \code{report_url}, \code{notes},
 \code{claude_ai_plans}, \code{claude_ai_products}, \code{sample_window},
-\code{min_obs_rule}, \code{api_scope}, \code{classifier_model}, \code{onet_version}, and
-\code{task_method}. A cell is \code{NA} where Anthropic does not state it. The
+\code{conversation_filter}, \code{min_obs_rule}, \code{api_scope},
+\code{classifier_model}, \code{onet_version}, \code{task_method}, and
+\code{request_topics}. A cell is \code{NA} where Anthropic does not state it. The
 columns from \code{claude_ai_plans} on are what \code{\link[=aei_comparability]{aei_comparability()}}
 compares.
 }
@@ -26,7 +27,7 @@ its sample and method. Start here to see what there is.
 }
 \details{
 There are two kinds. The dated releases (\code{release_2025_02_10} to
-\code{release_2026_06_26}) are each a snapshot of one sample: read them with
+\code{release_2026_06_26}) each cover a short period: read them with
 \code{\link[=aei_index]{aei_index()}} and \code{\link[=aei_geography]{aei_geography()}}. The monthly series (\code{v1.0}) covers
 every month from April 2024 and is updated each month: read it with
 \code{\link[=aei_panel]{aei_panel()}}. The \code{release_date} of \code{v1.0} is the day it first appeared.

@@ -1,0 +1,20 @@
+Where the files in this folder come from. All but panel-v1.csv are short extracts,
+copied line by line by data-raw/test_fixtures.R in the source repository.
+
+real/ (all but bea.csv)
+  The Anthropic Economic Index, by Anthropic, CC BY 4.0,
+  https://huggingface.co/datasets/Anthropic/EconomicIndex
+  real/files.csv gives the original of each file.
+
+  They include information from the O*NET 20.1, 27.2, 29.3 and 30.2 Databases by the
+  U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used
+  under the CC BY 4.0 license (https://creativecommons.org/licenses/by/4.0/). O*NET is
+  a trademark of USDOL/ETA. Anthropic has modified all or some of this information.
+  USDOL/ETA has not approved, endorsed, or tested these modifications.
+
+real/bea.csv
+  U.S. Bureau of Economic Analysis, state annual summary statistics, as saved by
+  Anthropic in release 2025-09-15. Public domain.
+
+panel-v1.csv
+  Made up, to hold awkward cells. Not data.

@@ -30,19 +30,19 @@ rel <- read.csv("releases.csv", colClasses = "character")
 
 ## Introduction
 
-Measures such as that of @eloundou2023gpts rate jobs by what language models could do. The Anthropic Economic Index starts from what people do with one. Anthropic samples conversations with its Claude models, has a model match each one to a task in the US Department of Labor's O\*NET database [@onet], and publishes the shares by occupation, country and, since December 2026, month [@aeidata]. @handa2025economic introduced the method, using a system that analyses conversations without people reading them [@tamkin2024clio].
+Measures such as that of @eloundou2023gpts rate jobs by what language models could do. The Anthropic Economic Index starts from what people do with one. Anthropic samples conversations with its Claude models, has a model match each one to a task in the US Department of Labor's O\*NET database [@onet], and publishes the shares by occupation, country and, since December 2026, month [@aeidata]. @handa2025economic introduced the method, using a system that summarises conversations without people having to read them [@tamkin2024clio].
 
 The data are free to download, but three things stand between the files and an analysis:
 
 - **Size and versioning.** The main monthly file is 1.9 GB and is replaced each month. An analysis that reads "the latest" changes its answer without warning.
 - **Layout.** The files come in three layouts. Column names, country codes and names for places differ between them.
-- **Measurement.** The products and plans sampled, the sample window, the model that classifies conversations and the edition of O\*NET have all changed. Two releases can differ because use changed, or because measurement did.
+- **Measurement.** The products and plans sampled, the sample window, the conversations left out, the model that classifies them and the edition of O\*NET have all changed. Two releases can differ because use changed, or because measurement did.
 
 \CRANpkg{aieconindex} deals with the first two and makes the third visible. This paper describes version 0.3.0, in development at the time of writing.
 
 ## The data
 
-The index has been published in two forms. Six dated releases, from February 2025 to June 2026, are each a snapshot of one sample. The monthly series, version `v1.0`, holds every month from April 2024 and gains a month with each release. Table \ref{tab:releases} shows how the main features of the sample and method differ.
+The index has been published in two forms. Six dated releases, from February 2025 to June 2026, each cover a short period. The monthly series, version `v1.0`, holds every month from April 2024 and gains a month with each release. Table \ref{tab:releases} shows how the main features of the sample and method differ.
 
 ```{r releases}
 names(rel) <- c("Release", "Sample window", "Model that classifies", "O*NET edition")
@@ -131,4 +131,4 @@ The Anthropic Economic Index is a new kind of data: a large sample of what peopl
 
 ## Acknowledgements {-}
 
-The data are published by Anthropic under the CC BY 4.0 licence. Task and occupation names come from the O\*NET Database of the U.S. Department of Labor, Employment and Training Administration, used under the CC BY 4.0 licence. O\*NET is a trademark of that agency. Utku Kosman's work on convergence between countries prompted the function that lists changes in measurement. The package is not affiliated with or endorsed by Anthropic.
+The data are published by Anthropic under the CC BY 4.0 licence. They include information from the O\*NET 20.1, 27.2, 29.3 and 30.2 Databases by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the CC BY 4.0 licence. O\*NET® is a trademark of USDOL/ETA. Anthropic has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications. Utku Kosman's work on convergence between countries prompted the function that lists changes in measurement. The package is not affiliated with or endorsed by Anthropic.

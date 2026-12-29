@@ -18,11 +18,24 @@
 #   - report_url points to the Anthropic report (PDF or web report) for
 #     that release when one exists; NA when the release is
 #     documentation-only.
-#   - The comparability columns (claude_ai_plans, claude_ai_products,
-#     sample_window, min_obs_rule, api_scope) are transcribed from each
-#     release's data_documentation.md and data filenames on Hugging
-#     Face, checked 2026-12-16. NA means neither the documentation nor
-#     the report states it; it is never read as "same as other releases".
+#   - The comparability columns are transcribed from each release's
+#     report, data_documentation.md and data filenames on Hugging Face,
+#     checked 2026-12-29. NA means neither the documentation nor the
+#     report states it; it is never read as "same as other releases".
+#   - conversation_filter: Handa et al. (2025), appendix B, kept only
+#     conversations relevant to an occupation. The March 2025 report
+#     ("Additional methodological details") dropped that and left out
+#     conversations flagged by safety classifiers instead, as did the
+#     reports of September 2025 and January 2026 (footnotes). The March
+#     and June 2026 reports do not say.
+#   - min_obs_rule: the reports of September 2025 and January 2026 leave
+#     out cells with fewer than 15 conversations and 5 accounts, and
+#     request topics with fewer than 500 and 250. Their
+#     data_documentation.md adds the rule for places. The June 2026
+#     documentation gives no numbers.
+#   - request_topics: each release from September 2025 to March 2026 has
+#     a list of its own in the data. The June 2026 appendix gives 20 new
+#     top-level topics, whose ids and names are the same in v1.0.
 #   - The first two releases have no data documentation, so theirs come
 #     from the reports, checked 2026-12-27. Handa et al. (2025): Free and
 #     Pro conversations, 7-day samples from December 2024 and January
@@ -32,7 +45,7 @@
 #   - Where Anthropic's own sources disagree, the value starts with
 #     "Conflicting sources:" and is reported as such. The 2026-01-15
 #     data documentation says its Claude.ai sample is Free and Pro,
-#     while the January 2026 report (footnote 1) describes the same
+#     while the January 2026 report (footnote 2) describes the same
 #     November 2025 sample as Free, Pro and Max.
 #   - classifier_model is the model Anthropic used to classify
 #     conversations, from the release reports: the March 2025 report says
@@ -47,7 +60,8 @@
 #     switch came with that release. The task statements in the first
 #     three releases are the 19,530 of O*NET 20.1, and every task in
 #     2026-01-15 and 2026-03-24 is one of them.
-#   - task_method is from chapter 1 of the June 2026 appendix.
+#   - task_method is from chapter 1 of the June 2026 appendix, as is the
+#     note that the classifier now reads more of each conversation.
 #     The fields compared, and the note shown for each, live in
 #     .aei_comparability_fields below.
 #
@@ -85,13 +99,15 @@
   sample_window      = c("one week", "11 days",
                          "one week", "one week",
                          "one week", "calendar month"),
-  min_obs_rule       = c("15 conversations from 5 accounts per task", NA,
-                         "200 conversations per country, 100 per state (enrichment step)",
-                         "200 conversations per country, 100 per state (enrichment step)",
+  conversation_filter = c("Conversations not relevant to an occupation",
+                          rep("Conversations flagged by safety checks", 3L), NA, NA),
+  min_obs_rule       = c("15 conversations and 5 accounts per task", NA,
+                         "15 conversations and 5 accounts per cell, 500 and 250 per request topic; in the enriched table also 200 conversations per country and 100 per US state",
+                         "15 conversations and 5 accounts per cell, 500 and 250 per request topic; in the enriched table also 200 conversations per country and 100 per region",
                          NA,
-                         "Cell-level aggregation thresholds plus a per-geography sample floor"),
+                         "Thresholds per cell and a minimum sample per place, without the numbers"),
   api_scope          = c("No API data", "No API data",
-                         "1P API", "1P API", "1P API",
+                         "1P API: customers with about half of its use", "1P API", "1P API",
                          "1P API excluding Claude Code"),
   classifier_model   = c("Claude 3.5 Sonnet", "Claude 3.7 Sonnet",
                          "Claude Sonnet 4", "Claude Sonnet 4.5",
@@ -99,6 +115,10 @@
   onet_version       = c("20.1", "20.1", "20.1", "20.1", "20.1", "30.2"),
   task_method        = c(rep("Walks down a tree of O*NET tasks", 5L),
                          "Picks an O*NET detailed work activity, then a task within it"),
+  request_topics     = c("No request topics", "Own list of 630 topics, in a separate file",
+                         "List of the September 2025 release", "List of the January 2026 release",
+                         "List of the March 2026 release",
+                         "List under 20 broad topics, new in June 2026"),
   stringsAsFactors = FALSE
 )
 
@@ -117,7 +137,7 @@
 #     so a pinned release can still be read after the version directory
 #     moves on. Its manifest is bundled in inst/manifests/<version>/.
 #   - The comparability columns mirror .aei_known_releases and are
-#     transcribed from the version README, checked 2026-12-19. The
+#     transcribed from the version README, checked 2026-12-29. The
 #     README states the classifier (Claude Sonnet 4.6, every month).
 .aei_known_versions <- data.frame(
   version            = "v1.0",
@@ -129,10 +149,12 @@
   claude_ai_plans    = "Free, Pro and Max",
   claude_ai_products = "Claude chat and Cowork",
   sample_window      = "calendar month",
-  min_obs_rule       = "Cell-level aggregation thresholds plus a per-geography sample floor",
+  conversation_filter = "Conversations flagged as possible policy violations, and some from banned or deleted accounts",
+  min_obs_rule       = "Thresholds per cell and a minimum sample per place, without the numbers",
   api_scope          = "1P API excluding Claude Code",
   classifier_model   = "Claude Sonnet 4.6",
   task_method        = "Picks an O*NET detailed work activity, then a task within it",
+  request_topics     = "List under 20 broad topics, new in June 2026",
   stringsAsFactors   = FALSE
 )
 
@@ -143,24 +165,27 @@
 # .aei_release_series() rather than stored above.
 .aei_comparability_fields <- data.frame(
   field  = c("series", "schema", "claude_ai_plans", "claude_ai_products",
-             "sample_window", "min_obs_rule", "api_scope",
-             "classifier_model", "onet_version", "task_method"),
+             "sample_window", "conversation_filter", "min_obs_rule", "api_scope",
+             "classifier_model", "onet_version", "task_method", "request_topics"),
   label  = c("Series", "File layout", "Plans sampled", "Products sampled",
-             "Sample window", "Minimum-observation rule", "API traffic scope",
-             "Classifier model", "O*NET version", "Task classification"),
+             "Sample window", "Conversations left out", "Minimum-observation rule",
+             "API traffic scope", "Classifier model", "O*NET version",
+             "Task classification", "Request topics"),
   source = c("both", "both", "claude_ai", "claude_ai", "both", "claude_ai",
-             "1p_api", "both", "both", "both"),
+             "claude_ai", "1p_api", "both", "both", "both", "both"),
   note   = c(
     "The releases belong to different series or versions.",
     "Tables use different layouts and cannot be joined directly.",
     "The user population differs, so changes partly reflect who is sampled, not only how usage moved.",
     "The products covered differ, so changes partly reflect what is sampled.",
     "Windows of different length have different sampling noise and seasonality. From 2026-06-26 a fixed number of conversations is sampled every hour, so quiet hours count for more.",
+    "Different conversations are left out before the shares are worked out, so shares can shift for reasons unrelated to usage.",
     "Suppression rules differ, so which geographies and tasks appear can change for reasons unrelated to usage.",
     "The API traffic covered differs, so changes partly reflect what is sampled.",
     "Conversations were classified by different models, so task and interaction-mode shares can shift for reasons unrelated to usage.",
     "Tasks come from different editions of O*NET, so task texts, and the occupations they belong to, differ.",
-    "Conversations are matched to tasks in a different way, so task and occupation shares can shift for reasons unrelated to usage."
+    "Conversations are matched to tasks in a different way, so task and occupation shares can shift for reasons unrelated to usage. From 2026-06-26 the classifier also reads much more of each conversation.",
+    "Requests are sorted into a different list of topics, so topics and their shares do not line up."
   ),
   stringsAsFactors = FALSE
 )

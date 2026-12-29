@@ -38,9 +38,9 @@ path of the file, so that you can read it another way.
 \strong{Exposure scores.} Anthropic publishes three sets of scores beside the
 releases:
 \itemize{
-\item \code{"labor_market_impacts"}, \code{"2026_12/job_exposure.csv"}: how much
-Claude is seen to be used for the work of each US occupation, from
-0 to 1. \code{"2026_03/job_exposure.csv"} has the scores of the report of
+\item \code{"labor_market_impacts"}, \code{"2026_12/job_exposure.csv"}: how far
+Claude is already used, at work, for the tasks of each US occupation
+that a language model could do faster, from 0 to 1. \code{"2026_03/job_exposure.csv"} has the scores of the report of
 March 2026;
 \item \code{"labor_market_impacts"}, \code{"2026_12/task_penetration.csv"}: the
 same by task;
@@ -49,10 +49,12 @@ robots could do the physical work of each occupation, from 0 to 3.
 }
 Each folder has a \code{README.md} that says how the scores were made.
 
-\strong{Files that change.} Dated releases do not change. The files of the
-monthly series are replaced each month, so \code{"v1.0"} reads the newest
+\strong{Files that change.} Dated releases seldom change, but they can: on 21
+May 2026 Anthropic added rows for countries and regions to the Claude.ai
+file of 2026-03-24. \code{use_cache = FALSE} reads the present file. The files of
+the monthly series are replaced each month, so \code{"v1.0"} reads the newest
 release and keeps it apart from older ones. The robot scores have no
-version: \code{use_cache = FALSE} reads the present file.
+version either.
 }
 \examples{
 \donttest{

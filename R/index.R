@@ -48,7 +48,9 @@
 #'   `"claude_ai"` only). Ignored for releases that ship one table per
 #'   source.
 #' @param use_cache Logical. If `TRUE` (the default), use the local
-#'   cache when present. If `FALSE`, force a fresh download.
+#'   cache when present. If `FALSE`, force a fresh download: do so once if
+#'   your copy of 2026-03-24 is from before 21 May 2026, when Anthropic
+#'   added rows to it.
 #'
 #' @references
 #' Handa, K. et al. (2025). Which Economic Tasks are Performed with AI?
@@ -161,9 +163,9 @@ aei_index <- function(release = "latest",
 #' **Exposure scores.** Anthropic publishes three sets of scores beside the
 #' releases:
 #' \itemize{
-#'   \item `"labor_market_impacts"`, `"2026_12/job_exposure.csv"`: how much
-#'         Claude is seen to be used for the work of each US occupation, from
-#'         0 to 1. `"2026_03/job_exposure.csv"` has the scores of the report of
+#'   \item `"labor_market_impacts"`, `"2026_12/job_exposure.csv"`: how far
+#'         Claude is already used, at work, for the tasks of each US occupation
+#'         that a language model could do faster, from 0 to 1. `"2026_03/job_exposure.csv"` has the scores of the report of
 #'         March 2026;
 #'   \item `"labor_market_impacts"`, `"2026_12/task_penetration.csv"`: the
 #'         same by task;
@@ -172,10 +174,12 @@ aei_index <- function(release = "latest",
 #' }
 #' Each folder has a `README.md` that says how the scores were made.
 #'
-#' **Files that change.** Dated releases do not change. The files of the
-#' monthly series are replaced each month, so `"v1.0"` reads the newest
+#' **Files that change.** Dated releases seldom change, but they can: on 21
+#' May 2026 Anthropic added rows for countries and regions to the Claude.ai
+#' file of 2026-03-24. `use_cache = FALSE` reads the present file. The files of
+#' the monthly series are replaced each month, so `"v1.0"` reads the newest
 #' release and keeps it apart from older ones. The robot scores have no
-#' version: `use_cache = FALSE` reads the present file.
+#' version either.
 #'
 #' @param release A dated release, `"v1.0"`, `"labor_market_impacts"` or
 #'   `"robot_exposure"`. See [aei_files()].

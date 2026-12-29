@@ -18,7 +18,7 @@ This article explains what that means for the numbers aieconindex returns. All o
 
 ## Conversations, not people
 
-Each month Anthropic samples a fixed number of conversations every hour. For `claude_ai` the unit is a chat or Cowork session active in a given hour (until September 2026, a day of a session for Cowork). A classifier model (Claude Sonnet 4.6, for every month of `v1.0`) reads each transcript and assigns it to a task in O*NET's hierarchy of work activities.
+Each month Anthropic samples a fixed number of conversations every hour. For `claude_ai` the unit is a chat or Cowork session active in a given hour (up to and including September 2026, a day of a session for Cowork). A classifier model (Claude Sonnet 4.6, for every month of `v1.0`) reads each transcript and assigns it to a task in O*NET's hierarchy of work activities.
 
 The occupation comes from the task, not from the user. In Anthropic's words, occupations "describe what the person was doing, not who was doing it". A student who asks for help with a regression is likely to count towards the tasks of statisticians, and a shop owner drafting a contract towards those of lawyers. When O*NET lists the same task under several occupations, the conversation is split equally among them, so each conversation counts once in total.
 

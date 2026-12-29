@@ -201,11 +201,12 @@ a missing row is not a zero.
 
 ### 5. Which jobs are most exposed?
 
-Anthropic also scores each occupation from 0 to 1 by how far Claude is
-already used for its tasks, giving more weight to use at work and to
-tasks handed over in full. It also rates how far robots could do its
-physical tasks, from 0 to 3. `aei_download()` reads any file, and
-`aei_link()` joins it to another table:
+Anthropic also scores each occupation from 0 to 1. It takes the tasks
+that a language model could do faster, and asks how far Claude is
+already used for them at work, with more weight for tasks handed over in
+full. It also rates how far robots could do its physical tasks, from 0
+to 3. `aei_download()` reads any file, and `aei_link()` joins it to
+another table:
 
 ``` r
 jobs <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
@@ -226,7 +227,7 @@ print(head(as.data.frame(both), 5), row.names = FALSE)
 
 Programmers come first, and robots hardly touch any of the five. About
 half of all occupations (52 per cent) score zero. The exposure scores
-come from conversations in August and November 2025. They do not say
+come from use of Claude in August and November 2025. They do not say
 that a job will be lost. The [guide to
 exposure](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html)
 explains what they can and cannot show.
@@ -266,9 +267,8 @@ explains what they can and cannot show.
 - **Every table remembers where it came from.** `attr(x, "aei_query")`
   holds the release, the file and the time it was read
 - **Files are kept on your computer** after the first download, and the
-  monthly ones are checked against the fingerprints that Anthropic
-  publishes. If Hugging Face is down, saved files are used, with a
-  warning that gives their date
+  monthly ones are checked against their published fingerprints. If
+  Hugging Face is down, saved files are used
 - **Leave out `release` to get the newest month.** Give it, as above, to
   get the same numbers each time
 - **Do not mix the older releases with the monthly series.** Anthropic
@@ -286,7 +286,7 @@ explains what they can and cannot show.
   that introduced the index: read it for the method
 - Tamkin, A. et al. (2024). [Clio: Privacy-Preserving Insights into
   Real-World AI Use](https://arxiv.org/abs/2412.13678). *arXiv*. How
-  conversations are summarised without anyone reading them
+  conversations are summarised without people having to read them
 - Felten, E., Raj, M. and Seamans, R. (2021). [Occupational, industry,
   and geographic exposure to artificial intelligence: A novel dataset
   and its potential uses](https://doi.org/10.1002/smj.3286). *Strategic
@@ -311,12 +311,14 @@ you to credit the source: the [page of the
 dataset](https://huggingface.co/datasets/Anthropic/EconomicIndex) gives
 the citation for each release.
 
-Task and occupation names come from the O*NET Database of the U.S.
+The data include information from the [O\*NET 20.1, 27.2, 29.3 and 30.2
+Databases](https://www.onetcenter.org/db_releases.html) by the U.S.
 Department of Labor, Employment and Training Administration (USDOL/ETA),
-used under the CC BY 4.0 licence. O*NET® is a trademark of USDOL/ETA.
-Anthropic has modified some of this information, and USDOL/ETA has not
-approved, endorsed or tested the modifications. This package is not
-affiliated with or endorsed by Anthropic.
+used under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+licence. O\*NET® is a trademark of USDOL/ETA. Anthropic has modified all
+or some of this information. USDOL/ETA has not approved, endorsed, or
+tested these modifications. This package is not affiliated with or
+endorsed by Anthropic.
 
 Please report problems at [GitHub
 Issues](https://github.com/charlescoverdale/aieconindex/issues).

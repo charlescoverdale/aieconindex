@@ -44,7 +44,7 @@ The grey bands are the months where Anthropic changed how `claude_ai` is sampled
 
 ## 2. Ten European countries have overtaken Britain
 
-The Anthropic AI Usage Index divides a country's share of located conversations by its share of the working-age population, among the countries published that month. A value of 1 means use in proportion to population. Here it is for the UK, the US and every member of the EU and EFTA:
+The Anthropic AI Usage Index divides a country's share of located conversations by its share of the working-age population, among the countries published that month. A value of 1 means use in proportion to population. Here it is for the UK, the US and every member of the EU and EFTA but Liechtenstein, which has never been published:
 
 
 ``` r
@@ -69,9 +69,9 @@ Those three were not published in June 2024, so they are left out of the chart.
 
 
 
-<img src="figures/five-europe-chart-1.png" alt="Dumbbell chart of the Anthropic AI Usage Index in June 2024 and October 2026 for the UK, the US and 27 EU and EFTA countries. In June 2024 the UK, at 3.70, was above every other European country shown. By October 2026 the UK had fallen to 2.89 and ten European countries were above it, led by Switzerland and France." width="100%" />
+<img src="figures/five-europe-chart-1.png" alt="Dumbbell chart of the Anthropic AI Usage Index in June 2024 and October 2026 for the UK, the US and 27 EU and EFTA countries. In June 2024 the UK, at 3.70, was above every EU and EFTA country shown. By October 2026 the UK had fallen to 2.89 and ten European countries were above it, led by Switzerland and France." width="100%" />
 
-In June 2024 the UK's index was 3.70, ahead of every other European country published; France stood at 1.01. By October 2026 France was at 3.88 and the UK at 2.89, below ten of the 27 other countries shown. Luxembourg, Iceland and Malta, published since, are above it too. The chart starts in June 2024 because Anthropic warns that fewer conversations could be located in April and May 2024, which depresses country shares in those months.
+In June 2024 the UK's index was 3.70, ahead of every EU and EFTA country published; France stood at 1.01. By October 2026 France was at 3.88 and the UK at 2.89, below ten of the 27 other countries shown. Luxembourg, Iceland and Malta, published since, are above it too. The chart starts in June 2024 because Anthropic warns that fewer conversations could be located in April and May 2024, which depresses country shares in those months.
 
 This is relative, not absolute. The index cannot say whether British use rose or fell, only that it lost ground to much of Europe. The countries it is measured against have changed too: more are published now than in 2024.
 
@@ -112,7 +112,7 @@ share <- auto[auto$metric_id == "collaboration_bucket_automation_pct", ]
 
 <img src="figures/five-auto-chart-1.png" alt="Line chart of the share of Claude conversations where Claude does the task rather than working through it with the person, April 2024 to October 2026. The UK rises from 40.9% to 50.1%, the US from 44.6% to 52.0% and the world from 46.6% to 50.8%. All three end at or just above half. The UK first passed half in July 2026. Grey bands mark the sampling changes of April, September and October 2026." width="100%" />
 
-The UK started lowest, at 40.9% in April 2024, and passed half for the first time in July 2026. The world had been there before, in May to July 2025, and slipped back. Part of the latest rise may be measurement: when the sampling method changed in April 2026, the US share rose by 1.9 points in a month and the UK's by 0.3. The average autonomy Claude is given, on Anthropic's 1 to 5 scale, rose in the UK from 2.34 to 2.95 over the same period.
+The UK started lowest, at 40.9% in April 2024, and passed half for the first time in July 2026. The world had been there before, in May to July 2025, and slipped back. Part of the latest rise may be measurement: when the sampling method changed in April 2026, the US share rose by 1.95 points in a month and the UK's by 0.33. The average autonomy Claude is given, on Anthropic's 1 to 5 scale, rose in the UK from 2.34 to 2.95 over the same period.
 
 ## 5. Britain and America use Claude for the same work
 
@@ -165,7 +165,7 @@ rbind(head(pairs, 4), tail(pairs, 3))
 
 <img src="figures/five-match-chart-1.png" alt="Scatter on log scales of the mean share of Claude conversations for 473 detailed occupations, UK against US, May to October 2026. The points hug the 45-degree line; the correlation is 0.996. Labelled above the line, relatively more common in the UK: actuaries, agents and business managers of artists, performers, and athletes, compliance officers, interpreters and translators. Below it, relatively more common in the US: English language and literature teachers (postsecondary), mathematicians, pharmacists, nurse practitioners." width="100%" />
 
-Across 475 occupations published for both countries the correlation is 0.996, and the rank correlation, which the largest occupations cannot drive, is 0.98. Put another way, about 5 in every 100 conversations would have to move to another occupation for the two to match. Of the 23 countries with at least 300 occupations in common with the UK, only Canada is closer. The gaps that remain are small in level: relatively more common in the UK are actuaries (1.57x), agents and business managers of artists, performers, and athletes (1.40x), compliance officers (1.40x), interpreters and translators (1.38x); relatively more common in the US are English language and literature teachers (postsecondary) (0.65x), mathematicians (0.67x), pharmacists (0.75x), nurse practitioners (0.76x).
+Across 475 occupations published for both countries the correlation is 0.996, and the rank correlation, which the largest occupations cannot drive, is 0.98. Put another way, about 5 in every 100 conversations would have to move to another occupation for the two to match. Of the 23 countries with at least 300 occupations in common with the UK, only Canada is closer. The gaps that remain are small in level. Among occupations with at least 0.1% of conversations in both countries, relatively more common in the UK are actuaries (1.57x), agents and business managers of artists, performers, and athletes (1.40x), compliance officers (1.40x), interpreters and translators (1.38x); relatively more common in the US are English language and literature teachers (postsecondary) (0.65x), mathematicians (0.67x), pharmacists (0.75x), nurse practitioners (0.76x).
 
 For research that is a useful negative result. What people in each country ask Claude to do differs too little to explain much of a difference between the British and American labour markets. How much each country uses it, and what happens in the jobs themselves, are other questions, and need other data.
 

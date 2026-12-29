@@ -55,13 +55,19 @@ Anthropic has changed:
 \item the products sampled: Cowork from 2026-06-26;
 \item the sample window: a week or so up to 2026-03-24, calendar
 months from 2026-06-26;
-\item the rule that leaves out small geographies or rare tasks;
+\item which conversations are left out: those not relevant to an
+occupation in 2025-02-10, those flagged by safety checks after
+that;
+\item the rule that leaves out small geographies or rare tasks, or how
+it is described;
 \item the edition of O*NET whose tasks are used: 20.1 up to
 2026-03-24, 30.2 from 2026-06-26;
 \item how a conversation is matched to a task: from 2026-06-26 the
 classifier picks one of O*NET's detailed work activities and
 then a task within it, in place of a tree of tasks made for the
-purpose;
+purpose, and reads much more of each conversation;
+\item the list of topics that requests are sorted into: a new one in
+each release up to 2026-06-26;
 \item the layout of the files.
 }
 

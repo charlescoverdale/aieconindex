@@ -18,6 +18,25 @@ test_that("the documented changes are flagged where they fall", {
   expect_match(series$note, "not directly comparable.*April 2026 and May 2026")
 })
 
+test_that("what is left out, and how requests are sorted, are compared", {
+  x <- aei_comparability(c(all_dated, "v1.0"))
+  # "In contrast to our last report, we do not filter based on whether conversations
+  # are relevant to an occupational category" (report of 27 March 2025)
+  kept <- field(x, "conversation_filter")
+  expect_equal(kept$status[1:2], c("differs", "undocumented"))
+  expect_equal(kept$value_a[1], "Conversations not relevant to an occupation")
+  expect_equal(kept$release_b[2], "release_2026_03_24")
+  # Each release up to June 2026 has a list of its own. v1.0 keeps that of June
+  topics <- field(x, "request_topics")
+  expect_equal(topics$release_b, .aei_known_releases$release_id[-1])
+  expect_true(all(topics$status == "differs"))
+  # Footnote 1 of the reports of September 2025 and January 2026
+  rule <- .aei_known_releases$min_obs_rule[3:4]
+  expect_match(rule, "15 conversations and 5 accounts per cell, 500 and 250 per request topic")
+  expect_match(rule, "200 conversations per country")
+  expect_match(field(x, "task_method")$note, "reads much more of each conversation")
+})
+
 test_that("a field that is not documented is never read as unchanged", {
   early <- aei_comparability(all_dated[1:2])
   expect_equal(field(early, "min_obs_rule")$status, "undocumented")

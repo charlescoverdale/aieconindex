@@ -15,7 +15,7 @@ file, including the exposure scores.
 |---|---|
 | `aei_labor_market()` | `aei_download("labor_market_impacts", "2026_12/job_exposure.csv")`, and the same with `task_penetration.csv`. The scores that 0.2.2 returned are in the folder `2026_03` |
 | `aei_clusters()` | `aei_download("2025-09-15", "data/output/request_hierarchy_tree_claude_ai.json")` |
-| `aei_compare()` | Read both releases and `merge(a, b, by = "task_name")`. For releases with countries, match on every column but `value` |
+| `aei_compare()` | Read both releases, then `merge(a, b, by = "task_name")` for the first two. For 2025-09-15 to 2026-03-24, `merge(a, b, by = c("geo_id", "geography", "facet", "level", "variable", "cluster_name"))`: leave out the dates, which differ |
 | `aei_concentration()` | With `p` the shares in per cent, `sum(p^2)`. First leave out the rows called `none` and `not_classified` |
 | `aei_cite()` | `citation("aieconindex")`, and for one release the [page of the dataset](https://huggingface.co/datasets/Anthropic/EconomicIndex) |
 | `aei_cache_dir()`, `aei_cache_info()` | `list.files(tools::R_user_dir("aieconindex", "cache"), recursive = TRUE)` |
@@ -24,11 +24,11 @@ Five more were only ever in the development version:
 
 | Removed | Use instead |
 |---|---|
-| `aei_task_matches()` | `aei_download("labor_market_impacts", "2026_12/task_matches.csv")`. A task without a match is empty text, not `NA` |
-| `aei_robot_exposure()` | `aei_download("robot_exposure", "robot_exposure_occupations.csv")`, or `robot_exposure_tasks.csv`, where a cell without a value is empty text |
+| `aei_task_matches()` | `aei_download("labor_market_impacts", "2026_12/task_matches.csv")`. A task without a match is empty text, not `NA`, and task ids are numbers, not text |
+| `aei_robot_exposure()` | `aei_download("robot_exposure", "robot_exposure_occupations.csv")`, or `robot_exposure_tasks.csv`, where a cell without a value is empty text and task ids are numbers |
 | `aei_breaks()` | `attr(x, "aei_query")$breaks`, where `x` comes from `aei_panel()`, or `aei_comparability(months = )` |
 | `aei_break_dummies()` | `as.integer(x$date_start >= as.Date("2026-10-01"))`, for each month that `aei_panel()` lists |
-| `aei_compare_months()` | Give `aei_panel()` both months, then `merge()` the two halves |
+| `aei_compare_months()` | Give `aei_panel()` both months, then `merge()` the two halves by every column but the dates and `value` |
 
 ## Results that were wrong
 
@@ -63,9 +63,10 @@ These faults are in version 0.2.2.
 ## What differs between releases
 
 * New `aei_comparability()` lists the documented differences between releases, or
-  between months: the plans and products sampled, the sample window, the model that
-  classifies conversations, the edition of O*NET, how tasks are chosen, the rule for
-  leaving out small places, and the layout of the file. Where Anthropic's documents
+  between months: the plans and products sampled, the sample window, the
+  conversations left out, the model that classifies them, the edition of O*NET, how
+  tasks are chosen, the list of request topics, the rule for leaving out small places,
+  and the layout of the file. Where Anthropic's documents
   disagree the status is `"conflicting"`, and where they are silent it is
   `"undocumented"`. Thanks to Utku Kosman, whose work on convergence between countries
   raised the change in plans sampled and the conflicting sources.
@@ -75,9 +76,9 @@ These faults are in version 0.2.2.
 
 * `aei_download()` and `aei_files()` accept the folders `"labor_market_impacts"` and
   `"robot_exposure"`, and a path as `aei_files()` prints it.
-* While Hugging Face is down, saved files are read, with a warning that gives their
-  date. `aei_index()`, `aei_geography()` and `aei_tasks()` used to fail even when the
-  file was already on the computer.
+* While Hugging Face is down, saved files are read. `aei_index()`, `aei_geography()` and
+  `aei_tasks()` used to fail even when the file was already on the computer. They now
+  use it, with a warning that gives its date.
 * A web page, an empty reply or a download that was cut short is never saved as data,
   and never replaces a good copy. If the reply is not what was asked for, or a table
   has lost a column, you get an error that says so.
@@ -96,7 +97,7 @@ These faults are in version 0.2.2 too:
 
 * `aei_compare()` matched rows on `cluster_name`, `facet` and `variable` alone, and so
   paired each value with every country's. Comparing 2025-09-15 with 2026-03-24 gave
-  4,772,560 rows, where 34,266 are true matches. Discard comparisons between releases
+  4,772,560 rows, where matching the place and the level as well gives 30,170. Discard comparisons between releases
   from 2025-09-15 on.
 * `aei_concentration()` counted the rows `"not_classified"` and `"none"` as if they were
   tasks. For UK tasks in September 2025 the index was 669, and should have been 56.

@@ -25,7 +25,9 @@ straight from Anthropic's pipeline) or \code{"enriched"} (2025-09-15,
 source.}
 
 \item{use_cache}{Logical. If \code{TRUE} (the default), use the local
-cache when present. If \code{FALSE}, force a fresh download.}
+cache when present. If \code{FALSE}, force a fresh download: do so once if
+your copy of 2026-03-24 is from before 21 May 2026, when Anthropic
+added rows to it.}
 }
 \value{
 An \link{aei_tbl} containing the usage table.
