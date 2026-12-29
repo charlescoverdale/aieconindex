@@ -1,41 +1,23 @@
 # aieconindex
 
-> Reads the Anthropic Economic Index from Hugging Face: the monthly series from April 2024 by country, task and occupation, the dated releases of 2025 and 2026, and the job and robot exposure scores. Lists the documented changes in how the data are measured. Install the CRAN version with `install.packages("aieconindex")`, or the development version described here with `pak::pak("charlescoverdale/aieconindex")`.
+> Reads the 'Anthropic Economic Index' (https://huggingface.co/datasets/Anthropic/EconomicIndex), which matches conversations with the 'Claude' language models to the tasks and occupations of 'O*NET', following Handa et al. (2025) <doi:10.48550/arXiv.2503.04761>. Covers the monthly series from April 2024 by country, occupation, task and measure, with releases that can be pinned and downloads checked against published hashes, and the dated releases of 2025 and 2026. Reads any other file Anthropic publishes with the index, such as its scores of how exposed jobs are. Lists the documented changes in sample and method between releases and months, so that a change in measurement is not taken for a change in use, and joins the index to other data. The data are published by 'Anthropic' under the CC BY 4.0 licence. This package is not affiliated with or endorsed by 'Anthropic'. Install with `install.packages("aieconindex")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/aieconindex/main/llms-full.txt
 
-Version: 0.2.2.9000 (development version of 0.3.0; the monthly functions are not in 0.2.2 on CRAN). License: MIT.
+Version: 0.2.2.9000. License: MIT.
 
 ## Functions
 
-- [`aei_break_dummies()`](https://charlescoverdale.github.io/aieconindex/reference/aei_break_dummies.html): Add break dummies to a monthly panel
-- [`aei_breaks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_breaks.html): Documented breaks in the versioned monthly panel
-- [`aei_cache_clear()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_clear.html): Clear the aieconindex cache
-- [`aei_cache_dir()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_dir.html): Locate the aieconindex cache directory
-- [`aei_cache_info()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_info.html): Inspect the local aieconindex cache
-- [`aei_cite()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cite.html): Citation strings for the Anthropic Economic Index
-- [`aei_clusters()`](https://charlescoverdale.github.io/aieconindex/reference/aei_clusters.html): Fetch the request hierarchy of the September 2025 release
+- [`aei_cache_clear()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_clear.html): Delete the downloaded files
 - [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.html): Check whether Anthropic Economic Index releases are comparable
-- [`aei_compare()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare.html): Compare two dated releases
-- [`aei_compare_months()`](https://charlescoverdale.github.io/aieconindex/reference/aei_compare_months.html): Compare two months of the versioned monthly panel
-- [`aei_concentration()`](https://charlescoverdale.github.io/aieconindex/reference/aei_concentration.html): How concentrated is usage?
-- [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.html): Download an arbitrary file from an Anthropic Economic Index release
-- [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.html): List files in an Anthropic Economic Index release
+- [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.html): Read any file of the index
+- [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.html): List the files of a release
 - [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.html): Filter a dated release to country or subregion rows
 - [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.html): Fetch the main usage table of a dated release
-- [`aei_labor_market()`](https://charlescoverdale.github.io/aieconindex/reference/aei_labor_market.html): Fetch the AEI labor market impacts tables
 - [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.html): Join an Anthropic Economic Index table to your own data
 - [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.html): Read the versioned monthly Anthropic Economic Index panel
-- [`aei_releases()`](https://charlescoverdale.github.io/aieconindex/reference/aei_releases.html): List available Anthropic Economic Index releases
-- [`aei_robot_exposure()`](https://charlescoverdale.github.io/aieconindex/reference/aei_robot_exposure.html): Fetch the AEI robot exposure tables
-- [`aei_task_matches()`](https://charlescoverdale.github.io/aieconindex/reference/aei_task_matches.html): Fetch the O*NET task crosswalk behind the labor market tables
+- [`aei_releases()`](https://charlescoverdale.github.io/aieconindex/reference/aei_releases.html): List the releases of the index
 - [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.html): Fetch the O*NET task statements bundled with a release
-
-## Guides
-
-- [Getting started with aieconindex](https://charlescoverdale.github.io/aieconindex/articles/aieconindex.html)
-- [The Economic Index in five charts](https://charlescoverdale.github.io/aieconindex/articles/five-charts.html)
-- [What observed exposure measures](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html)
 
 ## Documentation
 

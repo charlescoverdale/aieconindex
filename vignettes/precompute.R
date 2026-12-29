@@ -1,5 +1,4 @@
-# Pre-render the vignette, the pkgdown articles and README.md, which read
-# data from Hugging Face.
+# Pre-render the pkgdown articles and README.md, which read data from Hugging Face.
 #
 # Run from the package root (it loads the source with pkgload):
 #   Rscript vignettes/precompute.R
@@ -24,9 +23,8 @@ pkgload::load_all(".", quiet = TRUE)
 cache <- Sys.getenv("AEI_PRECOMPUTE_CACHE")
 if (nzchar(cache)) options(aieconindex.cache_dir = path.expand(cache))
 
-# Knit from each file's own folder so figures land beside it:
-# vignettes/figures/ for the CRAN vignette, vignettes/articles/figures/ for
-# the pkgdown-only articles (which are .Rbuildignored).
+# Knit from each file's own folder so figures land beside it. The articles are
+# for the website only, and are left out of the package (.Rbuildignore).
 args <- commandArgs(trailingOnly = TRUE)
 orig_files <- list.files("vignettes", pattern = "\\.Rmd\\.orig$",
                          full.names = TRUE, recursive = TRUE)

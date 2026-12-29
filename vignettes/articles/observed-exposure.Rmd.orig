@@ -34,8 +34,8 @@ nations <- q(geo_level = "subregion", category_name = "overall",
 nations <- nations[grepl("^GB-", nations$geo_id), ]
 eng <- nations$value[nations$geo_id == "GB-ENG"]
 
-exposure <- aei_labor_market("job_exposure", vintage = "2026_12")
-march <- aei_labor_market("job_exposure", vintage = "2026_03")
+exposure <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
+march <- aei_download("labor_market_impacts", "2026_03/job_exposure.csv")
 n_jobs <- nrow(exposure)
 n_zero <- sum(exposure$observed_exposure == 0)
 top <- exposure[order(-exposure$observed_exposure), ][1:5, ]
@@ -45,10 +45,10 @@ n_up <- sum(vint$observed_exposure_dec > vint$observed_exposure_mar)
 n_down <- sum(vint$observed_exposure_dec < vint$observed_exposure_mar)
 stopifnot(n_down == 1)  # the text says one
 
-matches <- aei_task_matches()
+matches <- aei_download("labor_market_impacts", "2026_12/task_matches.csv")
 match_n <- table(matches$match)
 
-robots <- aei_robot_exposure("occupations")
+robots <- aei_download("robot_exposure", "robot_exposure_occupations.csv")
 robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
 robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)
 both <- merge(exposure, robots, by = "occ_code")
@@ -57,7 +57,13 @@ n_obs_hi <- sum(both$observed_exposure > 0.3)
 n_rob_hi <- sum(both$robot_exposure_index > 1)
 n_both_hi <- sum(both$observed_exposure > 0.3 & both$robot_exposure_index > 1)
 
-breaks <- aei_breaks("v1.0")
+breaks <- do.call(rbind, lapply(c("claude_ai", "claude_code", "1p_api"), function(s) {
+  x <- suppressMessages(aei_panel(s, geo_id = "GLOBAL", category_name = "overall",
+                                  metric_id = "collaboration_directive_pct",
+                                  version = "v1.0", release = "2026-10"))
+  attr(x, "aei_query")$breaks
+}))
+breaks <- breaks[order(breaks$date_start), ]
 fmt <- function(x) format(x, big.mark = ",")
 ```
 
@@ -95,7 +101,7 @@ Locations come from IP addresses. Conversations from VPNs, proxies and data cent
 
 ## From conversations to jobs: the exposure score
 
-Anthropic's labour market research turns the usage into one score per occupation, published as `job_exposure` and read by `aei_labor_market()`. Massenkoff and McCrory (March 2026) build it in four steps:
+Anthropic's labour market research turns the usage into one score per occupation, published in the file `job_exposure.csv`. Massenkoff and McCrory (March 2026) build it in four steps:
 
 1. Start from the tasks a language model could theoretically speed up, using the Eloundou et al. ratings.
 2. Count a task as covered if it has seen enough work-related use in Claude traffic. The usage comes from the August and November 2025 samples.
@@ -113,7 +119,7 @@ knitr::kable(
 )
 ```
 
-There are two vintages. The March 2026 scores matched the usage, classified against O*NET 20.1, to O*NET 27.2 tasks by exact text. The December 2026 scores re-match it through a new crosswalk, which `aei_task_matches()` returns: of its `r fmt(sum(match_n))` task rows, `r fmt(match_n[["exact"]])` match on exact text, `r fmt(match_n[["punctuation"]])` once punctuation is removed, `r fmt(match_n[["task_id"]])` on task ID, `r fmt(match_n[["embedding"]])` by text similarity, and `r fmt(match_n[["unmatched"]])` not at all. The two vintages correlate at `r num2(r_vint)` across occupations, and `r n_up` occupations score higher in December, one lower and the rest the same. Pass `vintage = "2026_03"` to reproduce the March report.
+There are two vintages. The March 2026 scores matched the usage, classified against O*NET 20.1, to O*NET 27.2 tasks by exact text. The December 2026 scores re-match it through a new crosswalk, published as `task_matches.csv`: of its `r fmt(sum(match_n))` task rows, `r fmt(match_n[["exact"]])` match on exact text, `r fmt(match_n[["punctuation"]])` once punctuation is removed, `r fmt(match_n[["task_id"]])` on task ID, `r fmt(match_n[["embedding"]])` by text similarity, and `r fmt(match_n[["unmatched"]])` not at all. The two vintages correlate at `r num2(r_vint)` across occupations, and `r n_up` occupations score higher in December, one lower and the rest the same. To reproduce the March report, read the scores in the folder `2026_03`.
 
 ## What observed exposure does not measure
 
@@ -121,7 +127,7 @@ There are two vintages. The March 2026 scores matched the usage, classified agai
 
 **Adoption by workers or firms.** The data see conversations, not who employs the person having them, and only on Anthropic's products. Use of other AI tools is invisible.
 
-**Physical work.** A language model cannot lay bricks. Anthropic rates physical tasks separately, in its robot exposure data, read by `aei_robot_exposure()`. Claude Opus 5, with web search, placed each physical O*NET 29.3 task in a tier from E0 (no robot could do it) to E3, and each occupation's index is the time-weighted average of its task tiers, from 0 to 3. The two measures pick out different jobs:
+**Physical work.** A language model cannot lay bricks. Anthropic rates physical tasks separately, in its robot exposure data. Claude Opus 5, with web search, placed each physical O*NET 29.3 task in a tier from E0 (no robot could do it) to E3, and each occupation's index is the time-weighted average of its task tiers, from 0 to 3. The two measures pick out different jobs:
 
 ```{r robots-chart, echo = FALSE, fig.height = 5, fig.alt = paste0("Scatter of ", nrow(both), " occupations, observed exposure to Claude use on the horizontal axis from 0 to 0.75 and robot exposure index on the vertical axis from 0 to 2.2. Most points sit close to one of the two axes: occupations high on one score are low on the other. The correlation is ", num2(r_rob), ". No occupation has observed exposure above 0.3 and a robot index above 1. Computer programmers score highest on observed exposure; taxi drivers highest on robot exposure.")}
 lab_obs <- both[order(-both$observed_exposure), ][1:3, ]
@@ -151,7 +157,7 @@ ggplot(both, aes(observed_exposure, robot_exposure_index)) +
   labs(title = "Language models and robots reach different jobs",
        subtitle = wrap(paste0("Observed exposure to Claude use (December 2026 scores) against the robot exposure index, for ", nrow(both), " US occupations. The two are negatively correlated (", minus(num2(r_rob)), "): ", n_obs_hi, " occupations score above 0.3 on observed exposure and ", n_rob_hi, " above 1 on robot exposure, and none does both.")),
        x = "Observed exposure (0 to 1)", y = "Robot exposure index (0 to 3)",
-       caption = wrap("Source: Anthropic, labor_market_impacts/2026_12 and robot_exposure, via aei_labor_market() and aei_robot_exposure(). The robot index is averaged across O*NET-SOC codes within each SOC occupation.", 130)) +
+       caption = wrap("Source: Anthropic, labor_market_impacts/2026_12 and robot_exposure, via aei_download(). The robot index is averaged across O*NET-SOC codes within each SOC occupation.", 130)) +
   theme_aei()
 ```
 
@@ -159,10 +165,10 @@ ggplot(both, aes(observed_exposure, robot_exposure_index)) +
 
 ## When measurement changes
 
-Within `v1.0` Anthropic documents several months where how the data are produced changed. A change in a series across one of these months may be a change in measurement, not in use. `aei_breaks()` returns them as dates, and `aei_break_dummies()` turns them into regression dummies:
+Within `v1.0` Anthropic documents several months where how the data are produced changed. A change in a series across one of these months may be a change in measurement, not in use. `aei_panel()` tells you when the months you asked for include one, and keeps the list in `attr(x, "aei_query")$breaks`:
 
 ```{r breaks-table, echo = FALSE}
-b <- breaks[breaks$type != "reissued", ]
+b <- breaks
 knitr::kable(
   data.frame(Month = format(b$date_start, "%B %Y"), Source = b$source,
              Type = b$type, Change = b$label),
@@ -182,14 +188,15 @@ aei_panel("claude_ai", geo_id = "GBR", category_name = "soc_occupation",
           hierarchy_level = 1, metric_id = "pct")
 
 # Observed exposure by occupation, and the task crosswalk behind it
-aei_labor_market("job_exposure", vintage = "2026_12")
-aei_task_matches()
+aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
+aei_download("labor_market_impacts", "2026_12/task_matches.csv")
 
 # Robot exposure, by occupation or task
-aei_robot_exposure("occupations")
+aei_download("robot_exposure", "robot_exposure_occupations.csv")
+aei_download("robot_exposure", "robot_exposure_tasks.csv")
 
-# Where measurement changes
-aei_breaks("v1.0")
+# What changed in the measurement between two months
+aei_comparability(months = c("2026-03", "2026-10"), version = "v1.0")
 ```
 
 ## Sources

@@ -1,124 +1,107 @@
 # aieconindex (development version)
 
 Planned as 0.3.0. Adds the monthly series that Anthropic began publishing on
-2026-12-15, the robot exposure ratings and the December 2026 labour market
-scores. It also corrects most of the functions for the dated releases, so
-results change.
+15 December 2026, and corrects the functions for the older releases, so results
+change.
 
-## Results that change
+## Cut to ten functions
 
-* `aei_compare()` matches rows on every column that identifies them. It
-  matched on `cluster_name`, `facet` and `variable` alone, and so paired each
-  value with every country's: comparing 2025-09-15 with 2026-03-24 gave
-  4,772,560 rows, where 34,266 are true matches. Discard comparisons made with
-  0.2.2 or earlier between releases from 2025-09-15 on. US states now match
-  although Anthropic renamed them in January 2026, and rows come back in a
-  set order.
-* `aei_concentration()` leaves out the rows `"not_classified"` and `"none"`,
-  and says so. They were counted as if they were tasks: for UK tasks in
-  September 2025 the index was 669 and is now 56. Pass `exclude = NULL` for
-  the old behaviour.
-* Rows for Namibia are kept. Its two-letter code is `"NA"`, which was read as
-  a missing value.
-* `aei_labor_market()` reads the December 2026 scores by default. Pass
-  `vintage = "2026_03"` for the scores 0.2.2 returned.
-* `aei_link()` keeps the order of your rows and no longer matches a missing
-  key to a missing key.
-* `aei_cite()` gives the authors and title that Anthropic's dataset page
-  gives for each release. The titles were our own wording.
-* `aei_cache_clear()` deletes only files that aieconindex downloaded. If
-  `options(aieconindex.cache_dir = )` pointed at a folder with other work in
-  it, everything there was deleted, subfolders included. The default folder
-  was never affected. `aei_cache_info()` counts the same files, and names in
-  the result are relative to the cache folder.
+The package had 22 functions. Most of the faults were in the ones that read a
+single file or wrapped a few lines of R. It now does one job: find what Anthropic
+has published, read it, and say what can be compared. `aei_download()` reads any
+file, including the exposure scores.
 
-## Functions that did not work
+| Removed | Use instead |
+|---|---|
+| `aei_labor_market()` | `aei_download("labor_market_impacts", "2026_12/job_exposure.csv")`, and the same with `task_penetration.csv`. The scores that 0.2.2 returned are in the folder `2026_03` |
+| `aei_clusters()` | `aei_download("2025-09-15", "data/output/request_hierarchy_tree_claude_ai.json")` |
+| `aei_compare()` | Read both releases and `merge(a, b, by = "task_name")`. For releases with countries, match on every column but `value` |
+| `aei_concentration()` | With `p` the shares in per cent, `sum(p^2)`. First leave out the rows called `none` and `not_classified` |
+| `aei_cite()` | `citation("aieconindex")`, and for one release the [page of the dataset](https://huggingface.co/datasets/Anthropic/EconomicIndex) |
+| `aei_cache_dir()`, `aei_cache_info()` | `list.files(tools::R_user_dir("aieconindex", "cache"), recursive = TRUE)` |
 
-* `aei_index()` failed for the first two releases, 2025-02-10 and 2025-03-27.
-  It now returns their task shares.
-* `aei_geography()` failed for 2026-01-15 and 2026-03-24. It now reads all
-  four dated releases that have countries. `country` takes two- or
-  three-letter codes for any of them, and an unknown code is an error.
-* `aei_clusters()` failed unless a release was named, because only
-  2025-09-15 has the tree of request topics. That release is now the default.
-* `aei_download()` accepts a path as `aei_files()` prints it, with the
-  release folder in front.
+Five more were only ever in the development version:
+
+| Removed | Use instead |
+|---|---|
+| `aei_task_matches()` | `aei_download("labor_market_impacts", "2026_12/task_matches.csv")`. A task without a match is empty text, not `NA` |
+| `aei_robot_exposure()` | `aei_download("robot_exposure", "robot_exposure_occupations.csv")`, or `robot_exposure_tasks.csv`, where a cell without a value is empty text |
+| `aei_breaks()` | `attr(x, "aei_query")$breaks`, where `x` comes from `aei_panel()`, or `aei_comparability(months = )` |
+| `aei_break_dummies()` | `as.integer(x$date_start >= as.Date("2026-10-01"))`, for each month that `aei_panel()` lists |
+| `aei_compare_months()` | Give `aei_panel()` both months, then `merge()` the two halves |
+
+## Results that were wrong
+
+These faults are in version 0.2.2.
+
+* `aei_index()` failed for the first two releases, 2025-02-10 and 2025-03-27. It
+  now returns their task shares.
+* `aei_geography()` failed for 2026-01-15 and 2026-03-24. It now reads all four
+  releases that have countries. `country` takes two-letter or three-letter codes
+  for any of them, and an unknown code is an error.
+* Rows for Namibia were lost. Its two-letter code is `"NA"`, which was read as a
+  missing value.
+* `aei_link()` matched a missing key to a missing key, and changed the order of your
+  rows. It now warns when no key matches, or when a key repeated in `y` repeats your
+  rows.
 
 ## The monthly series
 
-* New `aei_panel()` reads the monthly series, version `v1.0` on: Claude chat
-  and Cowork (`"claude_ai"`) from April 2024, and Claude Code and the
-  first-party API from April 2026. It filters while reading, so one country's
-  series does not need the whole 1.9 GB file in memory. With 'arrow'
-  installed it downloads Hugging Face's Parquet copy instead, about 400 MB.
-  Both give the same table. A filter that matches nothing gives a warning
-  that lists what there is.
-* `version` and `release` can be pinned. Anthropic updates the files in place
-  each month, so a pinned release is read from the Hugging Face commit that
-  published it. Each file is checked against its published SHA-256 before it
-  is used.
-* New `aei_compare_months()` puts two months side by side.
-* New `aei_breaks()` lists the months where Anthropic says measurement
-  changed, with dates for shading a chart, and `aei_break_dummies()` adds
-  them to a panel as dummy variables. `aei_panel()` and
-  `aei_compare_months()` say when the months read include one.
-* `aei_releases()`, `aei_files()`, `aei_download()` and `aei_cite()` work
-  with `"v1.0"`.
+* New `aei_panel()` reads the monthly series, version `v1.0` on: Claude chat and
+  Cowork (`"claude_ai"`) from April 2024, and Claude Code and the first-party API
+  from April 2026. It filters while reading, so one country's series does not need the
+  whole 1.9 GB file in memory. With 'arrow' installed it downloads Hugging Face's
+  Parquet copy, about 400 MB. Both give the same table.
+* `version` and `release` can be pinned. Anthropic replaces the files each month, so a
+  pinned release is read from the commit on Hugging Face that published it. Each file
+  is checked against its published SHA-256 before it is used.
+* It says when the months you read include one in which Anthropic changed the
+  measurement, and when a month is newer than the changes that the package knows about.
+* A filter that matches nothing gives a warning that lists what there is.
+* `aei_releases()`, `aei_files()` and `aei_download()` work with `"v1.0"`.
 
 ## What differs between releases
 
-* New `aei_comparability()` lists the documented differences between
-  releases, or between months: the plans and products sampled, the sample
-  window, the model that classifies conversations, the edition of O*NET, how
-  tasks are chosen, the rule for leaving out small places, and the layout of
-  the file. Where Anthropic's documents disagree the status is
-  `"conflicting"`, and where they are silent it is `"undocumented"`. Thanks to
-  Utku Kosman, whose work on convergence between countries raised the change
-  in plans sampled and the conflicting sources.
-* `aei_compare()` says when the two releases differ in these ways and stores
-  the list in `attr(x, "aei_query")$comparability`. It refuses to compare
-  releases whose tables have different layouts, unless `by` names columns to
-  match on, and tables whose keys repeat.
-* `aei_releases()` returns the same facts for every release.
+* New `aei_comparability()` lists the documented differences between releases, or
+  between months: the plans and products sampled, the sample window, the model that
+  classifies conversations, the edition of O*NET, how tasks are chosen, the rule for
+  leaving out small places, and the layout of the file. Where Anthropic's documents
+  disagree the status is `"conflicting"`, and where they are silent it is
+  `"undocumented"`. Thanks to Utku Kosman, whose work on convergence between countries
+  raised the change in plans sampled and the conflicting sources.
+* `aei_releases()` gives the same facts for every release, newest first.
 
-## Labour market and robots
+## Downloads
 
-* `aei_labor_market()` gains `vintage`: `"2026_03"`, the scores in the March
-  2026 report, or `"2026_12"`, rebuilt with a better match between editions
-  of O*NET.
-* New `aei_task_matches()` returns that match, with how each task was matched.
-* New `aei_robot_exposure()` reads the ratings published with "What work can
-  robots do?": an index for 923 occupations and ratings for 18,796 tasks.
+* `aei_download()` and `aei_files()` accept the folders `"labor_market_impacts"` and
+  `"robot_exposure"`, and a path as `aei_files()` prints it.
+* While Hugging Face is down, saved files are read, with a warning that gives their
+  date. `aei_index()`, `aei_geography()` and `aei_tasks()` used to fail even when the
+  file was already on the computer.
+* A web page, an empty reply or a download that was cut short is never saved as data,
+  and never replaces a good copy. If the reply is not what was asked for, or a table
+  has lost a column, you get an error that says so.
+* Errors give the reason, in place of "check your internet connection", and have
+  classes such as `aei_error_not_found`, for use with `tryCatch()`. A server that asks
+  for a wait of over 20 seconds gives an error at once.
+* `aei_cache_clear()` deletes only files that aieconindex downloaded. If you had
+  pointed `options(aieconindex.cache_dir = )` at a folder that held your own work, it
+  deleted everything in it, including subfolders. The default folder was never affected.
+* Arguments are checked before anything is downloaded.
+* The packages 'openssl' and 'rlang' are now needed. 'httr2' already installs both.
 
-## Messages, errors and downloads
+## If you used a removed function
 
-* The examples no longer stop with an error when Hugging Face is down or has
-  changed, as CRAN's policy on internet resources asks.
+These faults are in version 0.2.2 too:
 
-* `aei_link()` warns when no key matches, or when a key repeated in `y`
-  repeats your rows.
-* `aei_geography()` warns when a place has no rows, and says when a source or
-  release has no countries.
-* Files are downloaded under a temporary name, so a failed download never
-  damages a file already in the cache. If a file cannot be fetched, the
-  message gives the reason, in place of "check your internet connection". A
-  server that asks for a wait of over 20 seconds gives an error at once.
-* Errors and warnings have classes, such as `aei_error_not_found` and
-  `aei_error_connection`, for use with `tryCatch()`.
-
-## Documentation
-
-* A website, <https://charlescoverdale.github.io/aieconindex/>, with
-  two articles: "The Economic Index in five charts" and "What observed
-  exposure measures".
-* The help pages, README and guide have been checked against Anthropic's
-  documentation for every release. Among the corrections: subregions of every
-  country, not only US states, are published from January 2026, and the task
-  statements ship with the first three releases. The numbers and output shown
-  are now made by running the code.
-* The tests now run on rows cut from Anthropic's own files.
-* 'arrow' and 'digest' are suggested, the second to check downloads on R
-  before 4.5.0.
+* `aei_compare()` matched rows on `cluster_name`, `facet` and `variable` alone, and so
+  paired each value with every country's. Comparing 2025-09-15 with 2026-03-24 gave
+  4,772,560 rows, where 34,266 are true matches. Discard comparisons between releases
+  from 2025-09-15 on.
+* `aei_concentration()` counted the rows `"not_classified"` and `"none"` as if they were
+  tasks. For UK tasks in September 2025 the index was 669, and should have been 56.
+* `aei_clusters()` failed unless you named the release 2025-09-15.
+* `aei_cite()` gave titles for the releases that were our own wording.
 
 # aieconindex 0.2.2
 

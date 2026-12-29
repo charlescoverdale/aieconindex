@@ -2,7 +2,7 @@ citHeader("To cite the aieconindex package, use the first reference. To cite the
 
 bibentry(
   bibtype = "Manual",
-  title   = "aieconindex: Access the Anthropic Economic Index Dataset",
+  title   = "aieconindex: Read the Anthropic Economic Index",
   author  = person("Charles", "Coverdale"),
   year    = if (is.null(meta$Date)) format(Sys.Date(), "%Y") else substr(meta$Date, 1, 4),
   note    = sprintf("R package version %s", meta$Version),

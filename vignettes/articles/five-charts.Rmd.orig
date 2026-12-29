@@ -21,8 +21,6 @@ All five charts read release-2026-10 of version `v1.0`, pinned so that the numbe
 
 ```{r libs}
 library(aieconindex)
-
-breaks <- aei_breaks("v1.0", source = "claude_ai")
 ```
 
 ## 1. Coding's share of Claude use peaked in 2025
@@ -34,6 +32,7 @@ groups <- aei_panel("claude_ai", geo_id = c("GLOBAL", "GBR"),
                     category_name = "soc_occupation", hierarchy_level = 1,
                     metric_id = "pct", version = "v1.0", release = "2026-10")
 coding <- groups[groups$node_name == "Computer and Mathematical", ]
+breaks <- attr(groups, "aei_query")$breaks    # months in which the measurement changed
 ```
 
 ```{r coding-numbers, include = FALSE}
@@ -75,13 +74,13 @@ ggplot(coding, aes(mid_month(date_start), value, colour = geo_id)) +
   labs(title = "Coding's share of Claude use peaked in 2025",
        subtitle = wrap(paste0("Share of sampled Claude chat and Cowork conversations whose task belongs to computer and mathematical occupations. It climbed from ", pct1(first$value), " to ", pct1(peak$value), " and is back to ", pct1(last$value), ". About ", round(100 * share_before), "% of the fall came before the first sampling change, in April 2026.")),
        x = NULL, y = NULL,
-       caption = "Source: Anthropic Economic Index v1.0, release-2026-10, via aei_panel() and aei_breaks().") +
+       caption = "Source: Anthropic Economic Index v1.0, release-2026-10, via aei_panel().") +
   theme_aei()
 ```
 
 The jump in July 2024, from `r pct1(at(g, "2024-06"))` to `r pct1(at(g, "2024-07"))`, came in the first full month after Anthropic [released Claude 3.5 Sonnet](https://www.anthropic.com/news/claude-3-5-sonnet) in late June 2024. The share then held above 30% for over a year, peaking at `r pct1(peak$value)` in `r format(peak$date_start, "%B %Y")`, before falling back. The UK followed the same path, peaking at `r pct1(uk_peak$value)` in `r format(uk_peak$date_start, "%B %Y")`.
 
-The grey bands come straight from `aei_breaks()`: the months where Anthropic changed how `claude_ai` is sampled. A series that moves across one of them may be moving because the measurement changed. Here most of the decline is already in place by March 2026, so the breaks are not the story, but they are the first thing to rule out.
+The grey bands are the months where Anthropic changed how `claude_ai` is sampled, which come with every table that `aei_panel()` returns. A series that moves across one of them may be moving because the measurement changed. Here most of the decline is already in place by March 2026, so the breaks are not the story, but they are the first thing to rule out.
 
 ## 2. Ten European countries have overtaken Britain
 
@@ -288,7 +287,7 @@ ggplot(share, aes(mid_month(date_start), value, colour = geo_id)) +
   labs(title = "About half of conversations now hand the task over",
        subtitle = wrap("Share of sampled Claude chat and Cowork conversations where Claude does the task (directive or feedback loop) rather than working through it with the person. Grey bands mark sampling changes."),
        x = NULL, y = NULL,
-       caption = "Source: Anthropic Economic Index v1.0, release-2026-10, via aei_panel() and aei_breaks().") +
+       caption = "Source: Anthropic Economic Index v1.0, release-2026-10, via aei_panel().") +
   theme_aei()
 ```
 
@@ -380,6 +379,6 @@ For research that is a useful negative result. What people in each country ask C
 
 ## Where next
 
-- [Get started](aieconindex.html) covers the functions used here.
+- [The front page](../index.html) covers the functions used here.
 - [What observed exposure measures](observed-exposure.html) explains what these shares are, and are not.
-- `aei_breaks()` and `aei_break_dummies()` handle the measurement changes shaded in charts 1 and 4.
+- `aei_comparability()` describes the measurement changes shaded in charts 1 and 4.

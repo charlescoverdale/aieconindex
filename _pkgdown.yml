@@ -12,7 +12,7 @@ template:
 
 navbar:
   structure:
-    left:  [intro, showcase, concepts, reference, news]
+    left:  [showcase, concepts, reference, news]
     right: [search, github, lightswitch]
   components:
     showcase:
@@ -27,10 +27,6 @@ navbar:
       aria-label: GitHub
 
 articles:
-  - title: "Get started"
-    navbar: ~
-    contents:
-      - aieconindex
   - title: "Showcase"
     contents:
       - articles/five-charts
@@ -39,62 +35,29 @@ articles:
       - articles/observed-exposure
 
 reference:
-  - title: "Releases and files"
-    desc: "What Anthropic has published, and any file from it"
+  - title: "Find and read files"
     contents:
       - aei_releases
       - aei_files
       - aei_download
 
-  - title: "The monthly panel"
-    desc: "The versioned monthly series, from April 2024"
+  - title: "Read the index"
     contents:
       - aei_panel
-      - aei_compare_months
-
-  - title: "Dated releases"
-    desc: "Usage tables from the dated releases, February 2025 to June 2026"
-    contents:
       - aei_index
       - aei_geography
       - aei_tasks
-      - aei_clusters
-      - aei_compare
 
-  - title: "Labour market and robot exposure"
-    desc: "Observed exposure scores, the O*NET task crosswalk and robot exposure ratings"
+  - title: "Compare and join"
     contents:
-      - aei_labor_market
-      - aei_task_matches
-      - aei_robot_exposure
-
-  - title: "Comparability"
-    desc: "Where measurement changes, as dates, dummies and flags"
-    contents:
-      - aei_breaks
-      - aei_break_dummies
       - aei_comparability
-
-  - title: "Analysis"
-    desc: "Summaries and joins to other data"
-    contents:
-      - aei_concentration
       - aei_link
 
-  - title: "Citation and cache"
+  - title: "Good to know"
     contents:
-      - aei_cite
-      - aei_cache_info
-      - aei_cache_dir
       - aei_cache_clear
-
-  - title: "The aei_tbl class"
-    contents:
       - aei_tbl
       - print.aei_tbl
       - summary.aei_tbl
       - '`[.aei_tbl`'
-
-  - title: "Package"
-    contents:
       - aieconindex-package

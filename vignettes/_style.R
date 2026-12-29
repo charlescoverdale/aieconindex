@@ -1,5 +1,4 @@
-# Shared knitr setup and chart style for the aieconindex vignettes and
-# articles.
+# Shared knitr setup and chart style for the aieconindex articles.
 #
 # Sourced from a hidden chunk at the top of each vignettes/**/*.Rmd.orig
 # when it is precomputed (see vignettes/precompute.R). Needs ggplot2, ragg
@@ -69,7 +68,7 @@ theme_aei <- function(base = 11) {
 # [date_start, date_end), sits centred on its point.
 mid_month <- function(d) d + 14
 
-# Shaded bands for the documented breaks in a source, from aei_breaks().
+# Shaded bands for the documented breaks that aei_panel() keeps with a table.
 break_bands <- function(breaks, types = "break") {
   b <- breaks[breaks$type %in% types, c("date_start", "date_end", "label")]
   b <- b[!duplicated(b$date_start), , drop = FALSE]
