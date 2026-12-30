@@ -6,6 +6,17 @@ Planned as 0.3.0. Adds the monthly series that Anthropic began
 publishing on 15 December 2026, and corrects the functions for the older
 releases, so results change.
 
+### Labels
+
+- [`rbind()`](https://rdrr.io/r/base/cbind.html) of two tables kept only
+  the first one’s heading, so months of one country under another’s were
+  labelled with the first. The heading now names both. With rows from
+  elsewhere the result is a plain data frame.
+- An example of
+  [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
+  called the occupations with the highest exposure score those “where
+  Claude is used for most of the work”. The score does not measure that.
+
 ### Months before a source starts
 
 - `aei_comparability(months = )` stops when the months are before the

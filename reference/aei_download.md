@@ -136,7 +136,7 @@ Other core data:
 op <- options(aieconindex.cache_dir = tempdir())
 try(aei_download("2025-03-27", "automation_vs_augmentation_v2.csv"))
 
-# The occupations where Claude is used for most of the work
+# The occupations with the highest exposure to Claude
 try({
   jobs <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
   head(jobs[order(-jobs$observed_exposure), ], 3)

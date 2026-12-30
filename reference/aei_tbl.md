@@ -4,7 +4,9 @@ Every table this package returns is an `aei_tbl`: a `data.frame` that
 also records where it came from, in `attr(x, "aei_query")`: the release,
 the address of the file and the time it was read. The record is kept
 when rows or columns are picked out, and printing shows it on the first
-line. `as.data.frame(x)` gives a plain data frame.
+line. Tables stacked with [`rbind()`](https://rdrr.io/r/base/cbind.html)
+have one record that covers them all. `as.data.frame(x)` gives a plain
+data frame.
 
 ## Value
 

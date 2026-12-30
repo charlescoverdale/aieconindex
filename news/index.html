@@ -44,6 +44,12 @@
 <h2 class="pkg-version" data-toc-text="development version" id="aieconindex-development-version">aieconindex (development version)<a class="anchor" aria-label="anchor" href="#aieconindex-development-version"></a></h2>
 <p>Planned as 0.3.0. Adds the monthly series that Anthropic began publishing on 15 December 2026, and corrects the functions for the older releases, so results change.</p>
 <div class="section level3">
+<h3 id="labels-development-version">Labels<a class="anchor" aria-label="anchor" href="#labels-development-version"></a></h3>
+<ul><li>
+<code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code> of two tables kept only the first one’s heading, so months of one country under another’s were labelled with the first. The heading now names both. With rows from elsewhere the result is a plain data frame.</li>
+<li>An example of <code><a href="../reference/aei_download.html">aei_download()</a></code> called the occupations with the highest exposure score those “where Claude is used for most of the work”. The score does not measure that.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="months-before-a-source-starts-development-version">Months before a source starts<a class="anchor" aria-label="anchor" href="#months-before-a-source-starts-development-version"></a></h3>
 <ul><li>
 <code>aei_comparability(months = )</code> stops when the months are before the source starts: April 2026 for <code>"claude_code"</code> and <code>"1p_api"</code>. It gave a table with no rows, which means “no documented differences”.</li>
