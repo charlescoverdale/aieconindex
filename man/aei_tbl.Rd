@@ -11,7 +11,8 @@ An object of class \code{aei_tbl}, which inherits from \code{data.frame}.
 Every table this package returns is an \code{aei_tbl}: a \code{data.frame} that also
 records where it came from, in \code{attr(x, "aei_query")}: the release, the
 address of the file and the time it was read. The record is kept when rows
-or columns are picked out, and printing shows it on the first line.
+or columns are picked out, and printing shows it on the first line. Tables
+stacked with \code{rbind()} have one record that covers them all.
 \code{as.data.frame(x)} gives a plain data frame.
 }
 \examples{

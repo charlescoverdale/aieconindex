@@ -74,15 +74,16 @@ It also tells you which months can’t be compared with each other.
 ## Installation
 
 ``` r
-install.packages("aieconindex")
-
-# Or install the development version from GitHub
+# The version this page describes
 # install.packages("devtools")
 devtools::install_github("charlescoverdale/aieconindex")
+
+# The version on CRAN
+install.packages("aieconindex")
 ```
 
-This page describes the development version. **The version on CRAN has
-no monthly series, and some of its functions fail or give wrong
+The examples on this page need the version on GitHub. **The one on CRAN
+has no monthly series, and some of its functions fail or give wrong
 results**: the [change
 log](https://charlescoverdale.github.io/aieconindex/news/) lists them.
 

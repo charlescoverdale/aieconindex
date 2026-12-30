@@ -18,3 +18,16 @@ test_that("tables join as the help of aei_download() says", {
   two <- merge(x, y[complete.cases(y[by]), ], by = by, all.x = TRUE)
   expect_equal(two$w[match(1:3, two$v)], c(10, NA, NA))
 })
+
+test_that("tables stacked with rbind() have a record that covers them all", {
+  one <- function(release, url, v) {
+    new_aei_tbl(data.frame(a = v, b = v), list(endpoint = "index", release = release, facet = "claude_ai", source_url = url))
+  }
+  both <- rbind(one("release_a", "u1", 1:2), one("release_b", "u2", 3L))
+  expect_equal(attr(both, "aei_query"), list(endpoint = "index", release = "release_a, release_b", facet = "claude_ai"))
+  expect_output(print(both), "release=release_a, release_b .* facet=claude_ai .* 3 rows")
+  same <- one("release_a", "u1", 1:4)
+  expect_equal(attr(rbind(same[1:2, ], same[3:4, ]), "aei_query"), attr(same, "aei_query"))
+  expect_identical(rbind(same, data.frame(a = 9L, b = 9L)), data.frame(a = c(1:4, 9L), b = c(1:4, 9L)))
+  expect_equal(attr(rbind(NULL, same), "aei_query"), attr(same, "aei_query"))
+})

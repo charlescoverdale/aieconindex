@@ -2,6 +2,7 @@
 
 S3method("[",aei_tbl)
 S3method(print,aei_tbl)
+S3method(rbind,aei_tbl)
 S3method(summary,aei_tbl)
 export(aei_cache_clear)
 export(aei_comparability)

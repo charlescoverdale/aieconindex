@@ -5,7 +5,8 @@
 #' Every table this package returns is an `aei_tbl`: a `data.frame` that also
 #' records where it came from, in `attr(x, "aei_query")`: the release, the
 #' address of the file and the time it was read. The record is kept when rows
-#' or columns are picked out, and printing shows it on the first line.
+#' or columns are picked out, and printing shows it on the first line. Tables
+#' stacked with `rbind()` have one record that covers them all.
 #' `as.data.frame(x)` gives a plain data frame.
 #'
 #' @name aei_tbl
@@ -83,6 +84,34 @@ summary.aei_tbl <- function(object, ...) {
     attr(out, "aei_query") <- q
     class(out) <- c("aei_tbl", "data.frame")
   }
+  out
+}
+
+# rbind() would leave the first table's record on top of all the rows. The record of a
+# stack lists every release, and leaves out what is not the same for all.
+#' @export
+rbind.aei_tbl <- function(..., deparse.level = 1, make.row.names = TRUE,
+                          stringsAsFactors = FALSE, factor.exclude = TRUE) {
+  out     <- rbind.data.frame(..., make.row.names = make.row.names,
+                              stringsAsFactors = stringsAsFactors,
+                              factor.exclude = factor.exclude)
+  tables  <- Filter(length, list(...))
+  records <- lapply(tables, attr, "aei_query")
+  if (any(vapply(records, is.null, NA))) {
+    attr(out, "aei_query") <- NULL
+    class(out) <- "data.frame"
+    return(out)
+  }
+  fields <- unique(unlist(lapply(records, names)))
+  record <- lapply(stats::setNames(fields, fields), function(f) {
+    values <- unique(lapply(records, `[[`, f))
+    if (length(values) == 1L) return(values[[1L]])
+    if (f %in% c("endpoint", "release", "facet", "country") &&
+        !any(vapply(values, is.null, NA))) {
+      paste(unlist(values), collapse = ", ")
+    }
+  })
+  attr(out, "aei_query") <- record[!vapply(record, is.null, NA)]
   out
 }
 
