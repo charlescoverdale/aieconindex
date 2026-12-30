@@ -183,10 +183,17 @@ aei_index <- function(release = "latest",
 #' version either.
 #'
 #' @section Joining a file to your own data:
-#' Use [base::merge()], with `all.x = TRUE` to keep every row of the first table and
-#' `incomparables = NA` so that a missing key does not match another missing key.
+#' Use [base::merge()] and name the key:
+#' `merge(x, y, by = "key", all.x = TRUE, incomparables = NA)`. `all.x = TRUE` keeps
+#' every row of the first table, and `incomparables = NA` stops a missing key from
+#' matching another missing key. R allows that last argument with one key only. With
+#' several, first leave out the rows of `y` where one is missing:
+#' `y[complete.cases(y[by]), ]`.
+#'
 #' Check the second table with `anyDuplicated()` first: a key that it repeats
-#' repeats rows of the first, which double counts them in a sum.
+#' repeats rows of the first, which double counts them in a sum. `merge()` sorts the
+#' rows by the key, and its result has no record of the source. The first table still
+#' has it, in `attr(x, "aei_query")`.
 #'
 #' **Countries.** Codes have three letters (`"GBR"`) in [aei_panel()], in
 #' the 2026-06-26 release and in [aei_geography()] for 2025-09-15, and two

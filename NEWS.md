@@ -28,7 +28,7 @@ file, including the exposure scores.
 | `aei_concentration()` | With `p` the shares in per cent, `sum(p^2)`. First leave out the rows called `none` and `not_classified` |
 | `aei_cite()` | `citation("aieconindex")`, and for one release the [page of the dataset](https://huggingface.co/datasets/Anthropic/EconomicIndex) |
 | `aei_tasks()` | `aei_download("2025-03-27", "onet_task_statements.csv")` |
-| `aei_link()` | `merge(x, y, all.x = TRUE, incomparables = NA)`. `?aei_download` says how the keys differ between files |
+| `aei_link()` | `merge()`, as `?aei_download` shows, with how the keys differ between files |
 | `aei_cache_dir()`, `aei_cache_info()` | `list.files(tools::R_user_dir("aieconindex", "cache"), recursive = TRUE)` |
 
 Five more were only ever in the development version:
@@ -113,8 +113,7 @@ These faults are in version 0.2.2 too:
   from 2025-09-15 on.
 * `aei_concentration()` counted the rows `"not_classified"` and `"none"` as if they were
   tasks. For UK tasks in September 2025 the index was 669, and should have been 56.
-* `aei_link()` matched a missing key to a missing key, and changed the order of your
-  rows.
+* `aei_link()` matched a missing key to a missing key.
 * `aei_clusters()` failed unless you named the release 2025-09-15.
 * `aei_cite()` gave titles for the releases that were our own wording.
 

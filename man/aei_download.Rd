@@ -59,10 +59,17 @@ version either.
 }
 \section{Joining a file to your own data}{
 
-Use \code{\link[base:merge]{base::merge()}}, with \code{all.x = TRUE} to keep every row of the first table and
-\code{incomparables = NA} so that a missing key does not match another missing key.
+Use \code{\link[base:merge]{base::merge()}} and name the key:
+\code{merge(x, y, by = "key", all.x = TRUE, incomparables = NA)}. \code{all.x = TRUE} keeps
+every row of the first table, and \code{incomparables = NA} stops a missing key from
+matching another missing key. R allows that last argument with one key only. With
+several, first leave out the rows of \code{y} where one is missing:
+\code{y[complete.cases(y[by]), ]}.
+
 Check the second table with \code{anyDuplicated()} first: a key that it repeats
-repeats rows of the first, which double counts them in a sum.
+repeats rows of the first, which double counts them in a sum. \code{merge()} sorts the
+rows by the key, and its result has no record of the source. The first table still
+has it, in \code{attr(x, "aei_query")}.
 
 \strong{Countries.} Codes have three letters (\code{"GBR"}) in \code{\link[=aei_panel]{aei_panel()}}, in
 the 2026-06-26 release and in \code{\link[=aei_geography]{aei_geography()}} for 2025-09-15, and two
