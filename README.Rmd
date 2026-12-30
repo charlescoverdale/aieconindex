@@ -192,13 +192,13 @@ Singapore and Australia lead, at more than `r floor(index$value[2])` times what 
 
 ### 5. Which jobs are most exposed?
 
-Anthropic also scores each occupation from 0 to 1. It takes the tasks that a language model could do faster, and asks how far Claude is already used for them at work, with more weight for tasks handed over in full. It also rates how far robots could do its physical tasks, from 0 to 3. `aei_download()` reads any file, and `aei_link()` joins it to another table:
+Anthropic also scores each occupation from 0 to 1. It takes the tasks that a language model could do faster, and asks how far Claude is already used for them at work, with more weight for tasks handed over in full. It also rates how far robots could do the work, from 0 to 3, counting every task that is not physical as 0. `aei_download()` reads any file, and `aei_link()` joins it to another table:
 
 ```{r}
 jobs <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
 robots <- aei_download("robot_exposure", "robot_exposure_occupations.csv")
-robots <- robots[grepl("\\.00$", robots$onetsoc_code), ]    # one row for each occupation
 robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
+robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)    # one row for each occupation
 
 both <- aei_link(jobs, robots, by = "occ_code")
 both <- both[order(-both$observed_exposure), c("title", "observed_exposure", "robot_exposure_index")]
@@ -212,7 +212,7 @@ none <- 100 * mean(jobs$observed_exposure == 0)
 stopifnot(none > 45, none < 55)
 ```
 
-Programmers come first, and robots hardly touch any of the five. About half of all occupations (`r fmt(none)` per cent) score zero. The exposure scores come from use of Claude in August and November 2025. They do not say that a job will be lost. The [guide to exposure](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html) explains what they can and cannot show.
+Programmers come first. None of the five scores above 0.5 for robots, as work that is not physical counts as 0. About half of all occupations (`r fmt(none)` per cent) score zero. The exposure scores come from use of Claude in August and November 2025. They do not say that a job will be lost. The [guide to exposure](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html) explains what they can and cannot show.
 
 ## Functions
 

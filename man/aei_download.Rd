@@ -45,7 +45,8 @@ March 2026;
 \item \code{"labor_market_impacts"}, \code{"2026_12/task_penetration.csv"}: the
 same by task;
 \item \code{"robot_exposure"}, \code{"robot_exposure_occupations.csv"}: how far
-robots could do the physical work of each occupation, from 0 to 3.
+robots could do the work of each occupation, from 0 to 3. It is an average
+over all of its working time, and tasks that are not physical count as 0.
 }
 Each folder has a \code{README.md} that says how the scores were made.
 

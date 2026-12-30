@@ -222,7 +222,7 @@ aei_comparability <- function(releases = NULL,
   if (length(m) < 2L) {
     cli::cli_abort("{.arg months} must name at least two different months.")
   }
-  .aei_check_known_months(version, m)
+  .aei_check_known_months(version, m, source)
   pairs <- lapply(seq_len(length(m) - 1L), function(i) {
     b <- .aei_breaks_between(version, source, m[i], m[i + 1L])
     data.frame(
@@ -375,9 +375,10 @@ aei_comparability <- function(releases = NULL,
   months[as.Date(months) > max(known$data_through)]
 }
 
-.aei_check_known_months <- function(version, months) {
-  if (min(months) < "2024-04-01") {
-    cli::cli_abort("The monthly series starts in April 2024, so {.arg months} cannot be earlier.",
+.aei_check_known_months <- function(version, months, source) {
+  first <- if (source == "claude_ai") c("2024-04-01", "April 2024") else c("2026-04-01", "April 2026")
+  if (min(months) < first[1L]) {
+    cli::cli_abort("The monthly series for {.val {source}} starts in {first[2L]}, so {.arg months} cannot be earlier.",
                    call = NULL)
   }
   new <- substr(.aei_months_unknown(version, months), 1L, 7L)

@@ -93,5 +93,10 @@ test_that("questions that cannot be answered are errors", {
   expect_error(aei_comparability(all_dated, months = "2026-05"), "not both")
   expect_error(aei_comparability(months = "2026-05", version = "v1.0"), "two different months")
   expect_error(aei_comparability(months = c("2023-05", "2026-05"), version = "v1.0"), "April 2024")
+  # These two sources start two years later: no rows would read as "nothing changed"
+  for (source in c("1p_api", "claude_code")) {
+    expect_error(aei_comparability(months = c("2024-10", "2025-10"), version = "v1.0", source = source), "April 2026")
+    expect_no_error(aei_comparability(months = c("2026-04", "2026-05"), version = "v1.0", source = source))
+  }
   expect_error(aei_comparability(all_dated, source = "x"), "`source`")
 })
