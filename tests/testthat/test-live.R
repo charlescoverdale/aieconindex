@@ -17,7 +17,7 @@ test_that("the first two releases and the task statements can be read", {
   feb <- quiet(aei_index("2025-02-10"))
   expect_equal(nrow(feb), 3514L)
   expect_equal(feb$pct[feb$task_name == bug_fixing], 4.794204635770218)
-  expect_equal(nrow(quiet(aei_tasks("2025-03-27"))), 19530L)
+  expect_equal(nrow(quiet(aei_download("2025-03-27", "onet_task_statements.csv"))), 19530L)
 })
 
 test_that("the countries of September 2025 can be read", {

@@ -148,7 +148,6 @@ uk <- aei_panel("claude_ai", geo_id = "GBR", category_name = "overall",
 Other core data:
 \code{\link[=aei_download]{aei_download()}},
 \code{\link[=aei_geography]{aei_geography()}},
-\code{\link[=aei_index]{aei_index()}},
-\code{\link[=aei_tasks]{aei_tasks()}}
+\code{\link[=aei_index]{aei_index()}}
 }
 \concept{core data}

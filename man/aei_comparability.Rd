@@ -152,8 +152,4 @@ aei_comparability(c("2026-06-26", "v1.0"))
 # Months of the versioned series: May against October 2026
 aei_comparability(months = c("2026-05", "2026-10"), version = "v1.0")
 }
-\seealso{
-Other analysis:
-\code{\link[=aei_link]{aei_link()}}
-}
 \concept{analysis}

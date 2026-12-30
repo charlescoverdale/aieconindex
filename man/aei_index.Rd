@@ -95,7 +95,6 @@ Evidence from Millions of Claude Conversations. arXiv:2503.04761.
 Other core data:
 \code{\link[=aei_download]{aei_download()}},
 \code{\link[=aei_geography]{aei_geography()}},
-\code{\link[=aei_panel]{aei_panel()}},
-\code{\link[=aei_tasks]{aei_tasks()}}
+\code{\link[=aei_panel]{aei_panel()}}
 }
 \concept{core data}

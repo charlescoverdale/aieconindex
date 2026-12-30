@@ -28,7 +28,6 @@ test_that("what a release does not have is an error that says so", {
   expect_error(aei_geography("2026-03-24", source = "1p_api"), class = "aei_error_not_available")
   expect_error(aei_geography("2025-09-15", geography = "subregion"),
                class = "aei_error_not_available")
-  expect_error(aei_tasks("2026-01-15"), class = "aei_error_not_available")
   expect_error(aei_index("v1.0"), "aei_panel")
   expect_error(aei_index("robot_exposure"), "aei_download")
   expect_error(aei_index("2025-02-11"), "no release")
@@ -103,7 +102,7 @@ test_that("each country has both of its codes", {
 
 test_that("the task statements link the usage table to occupations", {
   local_real_files()
-  st <- aei_tasks("2025-09-15")
+  st <- aei_download("2025-09-15", "data/intermediate/onet_task_statements.csv")
   hit <- st[tolower(st$Task) == bug_fixing, ]
   expect_true("Software Developers, Systems Software" %in% hit$Title)
 })

@@ -182,6 +182,37 @@ aei_index <- function(release = "latest",
 #' release and keeps it apart from older ones. The robot scores have no
 #' version either.
 #'
+#' @section Joining a file to your own data:
+#' Use [base::merge()], with `all.x = TRUE` to keep every row of the first table and
+#' `incomparables = NA` so that a missing key does not match another missing key.
+#' Check the second table with `anyDuplicated()` first: a key that it repeats
+#' repeats rows of the first, which double counts them in a sum.
+#'
+#' **Countries.** Codes have three letters (`"GBR"`) in [aei_panel()], in
+#' the 2026-06-26 release and in [aei_geography()] for 2025-09-15, and two
+#' (`"GB"`) in the raw tables of 2025-09-15, 2026-01-15 and 2026-03-24. The
+#' \pkg{countrycode} package converts between them.
+#'
+#' **Occupations.** In [aei_panel()], rows with
+#' `category_name == "soc_occupation"` have O&ast;NET-SOC codes such as
+#' `"15-1252.00"` in `node_external_id` at `hierarchy_level` 0, and SOC
+#' major groups such as `"15"` at level 1. The exposure scores have SOC codes such
+#' as `"15-1252"` in `occ_code`. To go from the first to the second take the first
+#' seven characters, and add up the shares of the O&ast;NET occupations that then
+#' share a code. The dated releases up to 2026-03-24 give no occupation codes. The
+#' enriched table of 2025-09-15 has shares by major group, by title, where
+#' `facet == "soc_occupation"`.
+#'
+#' **Tasks.** The file `onet_task_statements.csv` in the releases of 2025-02-10,
+#' 2025-03-27 and 2025-09-15 (there under `data/intermediate/`) links the text of a task to its occupations. It holds
+#' the same 19,530 occupation-task pairs in all three, those of O&ast;NET 20.1, and the
+#' releases of 2026-01-15 and 2026-03-24 use the same tasks. Match on the text in
+#' lower case: usage tables hold `tolower(Task)` in `cluster_name` (where
+#' `facet == "onet_task"`) or, in the first two releases, `task_name`. Several
+#' occupations can share a task. Releases from 2026-06-26, and the monthly series, use
+#' O&ast;NET 30.2, whose tasks differ: join those on `node_external_id` and not on
+#' `node_name`, because a few tasks share the same text.
+#'
 #' @param release A dated release, `"v1.0"`, `"labor_market_impacts"` or
 #'   `"robot_exposure"`. See [aei_files()].
 #' @param path The file, as [aei_files()] gives it, with or without the name of
@@ -204,6 +235,9 @@ aei_index <- function(release = "latest",
 #'   jobs <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
 #'   head(jobs[order(-jobs$observed_exposure), ], 3)
 #' })
+#'
+#' # The tasks of each occupation
+#' try(head(aei_download("2025-03-27", "onet_task_statements.csv"), 3))
 #' options(op)
 #' }
 aei_download <- function(release, path, use_cache = TRUE) {

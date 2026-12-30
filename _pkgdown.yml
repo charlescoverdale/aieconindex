@@ -46,12 +46,10 @@ reference:
       - aei_panel
       - aei_index
       - aei_geography
-      - aei_tasks
 
-  - title: "Compare and join"
+  - title: "Compare"
     contents:
       - aei_comparability
-      - aei_link
 
   - title: "Good to know"
     contents:

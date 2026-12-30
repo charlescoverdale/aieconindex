@@ -13,7 +13,7 @@ change.
   occupation's working time, with tasks that are not physical as 0. The example in the
   README averages the finer codes of an occupation: 23 occupations had no robot score.
 
-## Cut to ten functions
+## Cut to eight functions
 
 The package had 22 functions. Most of the faults were in the ones that read a
 single file or wrapped a few lines of R. It now does one job: find what Anthropic
@@ -27,6 +27,8 @@ file, including the exposure scores.
 | `aei_compare()` | Read both releases, then `merge(a, b, by = "task_name")` for the first two. For 2025-09-15 to 2026-03-24, `merge(a, b, by = c("geo_id", "geography", "facet", "level", "variable", "cluster_name"))`: leave out the dates, which differ |
 | `aei_concentration()` | With `p` the shares in per cent, `sum(p^2)`. First leave out the rows called `none` and `not_classified` |
 | `aei_cite()` | `citation("aieconindex")`, and for one release the [page of the dataset](https://huggingface.co/datasets/Anthropic/EconomicIndex) |
+| `aei_tasks()` | `aei_download("2025-03-27", "onet_task_statements.csv")` |
+| `aei_link()` | `merge(x, y, all.x = TRUE, incomparables = NA)`. `?aei_download` says how the keys differ between files |
 | `aei_cache_dir()`, `aei_cache_info()` | `list.files(tools::R_user_dir("aieconindex", "cache"), recursive = TRUE)` |
 
 Five more were only ever in the development version:
@@ -50,9 +52,6 @@ These faults are in version 0.2.2.
   for any of them, and an unknown code is an error.
 * Rows for Namibia were lost. Its two-letter code is `"NA"`, which was read as a
   missing value.
-* `aei_link()` matched a missing key to a missing key, and changed the order of your
-  rows. It now warns when no key matches, or when a key repeated in `y` repeats your
-  rows.
 
 ## The monthly series
 
@@ -89,8 +88,8 @@ These faults are in version 0.2.2.
 
 * `aei_download()` and `aei_files()` accept the folders `"labor_market_impacts"` and
   `"robot_exposure"`, and a path as `aei_files()` prints it.
-* While Hugging Face is down, saved files are read. `aei_index()`, `aei_geography()` and
-  `aei_tasks()` used to fail even when the file was already on the computer. They now
+* While Hugging Face is down, saved files are read. `aei_index()` and
+  `aei_geography()` used to fail even when the file was already on the computer. They now
   use it, with a warning that gives its date.
 * A web page, an empty reply or a download that was cut short is never saved as data,
   and never replaces a good copy. If the reply is not what was asked for, or a table
@@ -114,6 +113,8 @@ These faults are in version 0.2.2 too:
   from 2025-09-15 on.
 * `aei_concentration()` counted the rows `"not_classified"` and `"none"` as if they were
   tasks. For UK tasks in September 2025 the index was 669, and should have been 56.
+* `aei_link()` matched a missing key to a missing key, and changed the order of your
+  rows.
 * `aei_clusters()` failed unless you named the release 2025-09-15.
 * `aei_cite()` gave titles for the releases that were our own wording.
 

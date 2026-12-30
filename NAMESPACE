@@ -9,10 +9,8 @@ export(aei_download)
 export(aei_files)
 export(aei_geography)
 export(aei_index)
-export(aei_link)
 export(aei_panel)
 export(aei_releases)
-export(aei_tasks)
 importFrom(rlang,
   "%||%",
   abort

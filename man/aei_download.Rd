@@ -57,6 +57,39 @@ the monthly series are replaced each month, so \code{"v1.0"} reads the newest
 release and keeps it apart from older ones. The robot scores have no
 version either.
 }
+\section{Joining a file to your own data}{
+
+Use \code{\link[base:merge]{base::merge()}}, with \code{all.x = TRUE} to keep every row of the first table and
+\code{incomparables = NA} so that a missing key does not match another missing key.
+Check the second table with \code{anyDuplicated()} first: a key that it repeats
+repeats rows of the first, which double counts them in a sum.
+
+\strong{Countries.} Codes have three letters (\code{"GBR"}) in \code{\link[=aei_panel]{aei_panel()}}, in
+the 2026-06-26 release and in \code{\link[=aei_geography]{aei_geography()}} for 2025-09-15, and two
+(\code{"GB"}) in the raw tables of 2025-09-15, 2026-01-15 and 2026-03-24. The
+\pkg{countrycode} package converts between them.
+
+\strong{Occupations.} In \code{\link[=aei_panel]{aei_panel()}}, rows with
+\code{category_name == "soc_occupation"} have O*NET-SOC codes such as
+\code{"15-1252.00"} in \code{node_external_id} at \code{hierarchy_level} 0, and SOC
+major groups such as \code{"15"} at level 1. The exposure scores have SOC codes such
+as \code{"15-1252"} in \code{occ_code}. To go from the first to the second take the first
+seven characters, and add up the shares of the O*NET occupations that then
+share a code. The dated releases up to 2026-03-24 give no occupation codes. The
+enriched table of 2025-09-15 has shares by major group, by title, where
+\code{facet == "soc_occupation"}.
+
+\strong{Tasks.} The file \code{onet_task_statements.csv} in the releases of 2025-02-10,
+2025-03-27 and 2025-09-15 (there under \verb{data/intermediate/}) links the text of a task to its occupations. It holds
+the same 19,530 occupation-task pairs in all three, those of O*NET 20.1, and the
+releases of 2026-01-15 and 2026-03-24 use the same tasks. Match on the text in
+lower case: usage tables hold \code{tolower(Task)} in \code{cluster_name} (where
+\code{facet == "onet_task"}) or, in the first two releases, \code{task_name}. Several
+occupations can share a task. Releases from 2026-06-26, and the monthly series, use
+O*NET 30.2, whose tasks differ: join those on \code{node_external_id} and not on
+\code{node_name}, because a few tasks share the same text.
+}
+
 \examples{
 \donttest{
 op <- options(aieconindex.cache_dir = tempdir())
@@ -67,6 +100,9 @@ try({
   jobs <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
   head(jobs[order(-jobs$observed_exposure), ], 3)
 })
+
+# The tasks of each occupation
+try(head(aei_download("2025-03-27", "onet_task_statements.csv"), 3))
 options(op)
 }
 }
@@ -74,7 +110,6 @@ options(op)
 Other core data:
 \code{\link[=aei_geography]{aei_geography()}},
 \code{\link[=aei_index]{aei_index()}},
-\code{\link[=aei_panel]{aei_panel()}},
-\code{\link[=aei_tasks]{aei_tasks()}}
+\code{\link[=aei_panel]{aei_panel()}}
 }
 \concept{core data}

@@ -56,10 +56,10 @@ test_that("with Hugging Face down, saved files are read and dated", {
   expect_warning(x <- aei_index("2025-03-27"), "saved on 5 December 2026",
                  class = "aei_warning_saved_copy")
   expect_equal(x$pct[x$task_name == bug_fixing], 6.650740112321237)
-  expect_warning(aei_tasks("2025-09-15"), class = "aei_warning_saved_copy")
+  expect_warning(aei_geography("2025-09-15"), class = "aei_warning_saved_copy")
   # Not used when a fresh copy was asked for, or when there is none
   expect_error(aei_index("2025-03-27", use_cache = FALSE), "HTTP 503")
-  expect_error(aei_tasks("2025-02-10"), "HTTP 503")
+  expect_error(aei_index("2026-03-24", source = "1p_api"), "HTTP 503")
   expect_warning(r <- aei_releases(), "HTTP 503", class = "aei_warning_bundled")
   expect_equal(as.data.frame(r), as.data.frame(aei_releases(live = FALSE)),
                ignore_attr = TRUE)

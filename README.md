@@ -191,7 +191,7 @@ that a language model could do faster, and asks how far Claude is
 already used for them at work, with more weight for tasks handed over in
 full. It also rates how far robots could do the work, from 0 to 3,
 counting every task that is not physical as 0. `aei_download()` reads
-any file, and `aei_link()` joins it to another table:
+any file, and `merge()` joins it to another table:
 
 ``` r
 jobs <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
@@ -199,7 +199,7 @@ robots <- aei_download("robot_exposure", "robot_exposure_occupations.csv")
 robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
 robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)    # one row for each occupation
 
-both <- aei_link(jobs, robots, by = "occ_code")
+both <- merge(jobs, robots, by = "occ_code", all.x = TRUE)
 both <- both[order(-both$observed_exposure), c("title", "observed_exposure", "robot_exposure_index")]
 print(head(as.data.frame(both), 5), row.names = FALSE)
 #>                             title observed_exposure robot_exposure_index
@@ -211,8 +211,8 @@ print(head(as.data.frame(both), 5), row.names = FALSE)
 ```
 
 Programmers come first. None of the five scores above 0.5 for robots, as
-work that is not physical counts as 0. About half of all occupations
-(52 per cent) score zero. The exposure scores come from use of Claude in
+work that is not physical counts as 0. About half of all occupations (52
+per cent) score zero. The exposure scores come from use of Claude in
 August and November 2025. They do not say that a job will be lost. The
 [guide to
 exposure](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html)
@@ -235,14 +235,12 @@ explains what they can and cannot show.
 | `aei_panel()` | The monthly series: choose the places, months, categories and measures you want |
 | `aei_index()` | The main table of one of the six older releases |
 | `aei_geography()` | The rows of that table for countries, US states or regions |
-| `aei_tasks()` | The wording of each task and the occupations that do it, for the first three releases |
 
-### Compare and join
+### Compare, and tidy up
 
 | Function | What it does |
 |----|----|
 | `aei_comparability()` | Lists what changed in the measurement between two or more releases or months |
-| `aei_link()` | Joins a table to your own data, and warns you if the keys do not match or rows are repeated |
 | `aei_cache_clear()` | Deletes the files that the package has kept on your computer |
 
 ### Good to know

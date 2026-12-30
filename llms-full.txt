@@ -118,6 +118,9 @@ try({
   jobs <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
   head(jobs[order(-jobs$observed_exposure), ], 3)
 })
+
+# The tasks of each occupation
+try(head(aei_download("2025-03-27", "onet_task_statements.csv"), 3))
 options(op)
 ```
 
@@ -247,55 +250,6 @@ june <- aei_index("2026-06-26", source = "1p_api")
 
 ---
 
-## `aei_link()`
-
-**Join an Anthropic Economic Index table to your own data**
-
-Adds the columns of another table to an aei_tbl, matching on one or more shared columns: for example countries to employment counts from a labour force survey, or occupations to a crosswalk between classifications. The result keeps the record of where the index data came from.
-
-**Usage**
-
-```r
-aei_link(
-  x,
-  y,
-  by,
-  type = c("left", "inner", "full"),
-  suffixes = c(".aei", ".y")
-)
-```
-
-**Arguments**
-
-- `x`: An aei_tbl returned by any data-fetching function.
-- `y`: A `data.frame` (or `aei_tbl`) to join.
-- `by`: Character vector of column names present in both `x` and `y`. Pass a named vector (e.g. `c(node_external_id = "soc")`) to join columns with different names, the one in `x` first.
-- `type`: One of `"left"` (the default; keep all rows of `x`), `"inner"` (keep only matched rows), or `"full"` (keep all rows of both, fill with `NA`).
-- `suffixes`: Character vector of length two giving suffixes to append to overlapping column names.
-
-**Returns**
-
-An aei_tbl with the joined columns: the key columns first, then the rest of `x` and the rest of `y`.
-
-**Example**
-
-```r
-op <- options(aieconindex.cache_dir = tempdir())
-# Occupation codes for the exposure scores, and the robot index
-try({
-  exposure <- aei_download("labor_market_impacts", "2026_12/job_exposure.csv")
-  robots <- aei_download("robot_exposure", "robot_exposure_occupations.csv")
-  robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
-  # Several O*NET occupations can share a SOC code, so average them first
-  robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)
-  joined <- aei_link(exposure, robots, by = "occ_code")
-  head(joined, 3)
-})
-options(op)
-```
-
----
-
 ## `aei_panel()`
 
 **Read the versioned monthly Anthropic Economic Index panel**
@@ -385,43 +339,6 @@ An aei_tbl with columns `release_id`, `release_date`, `model` (the model the rep
 aei_releases(live = FALSE)[, c("release_id", "sample_window")]
 
 try(aei_releases())
-```
-
----
-
-## `aei_tasks()`
-
-**Fetch the O*NET task statements bundled with a release**
-
-Returns the O*NET task statements that the first three releases ship: one row per occupation and task, with occupation codes, titles and the full task text.
-
-**Usage**
-
-```r
-aei_tasks(release = "2025-03-27", use_cache = TRUE)
-```
-
-**Arguments**
-
-- `release`: A release identifier: `"2025-02-10"`, `"2025-03-27"` (the default) or `"2025-09-15"`.
-- `use_cache`: Logical. If `TRUE` (the default), use the local cache when present.
-
-**Returns**
-
-An aei_tbl containing the task statements.
-
-**Example**
-
-```r
-op <- options(aieconindex.cache_dir = tempdir())
-try({
-  statements <- aei_tasks()
-  usage <- aei_index("2025-03-27")
-  # Occupations whose O*NET tasks include the most common one
-  top <- usage$task_name[which.max(usage$pct)]
-  statements[tolower(statements$Task) == top, c("O*NET-SOC Code", "Title")]
-})
-options(op)
 ```
 
 ---
