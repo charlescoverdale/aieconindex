@@ -22,7 +22,8 @@ source are checked. \code{"claude_code"} is in the versioned series only.}
 
 \item{months}{Months of the versioned monthly series to check against
 each other, as \code{"YYYY-MM"}, \code{"YYYY-MM-DD"} or \code{Date} values. The
-series starts in April 2024.}
+series starts in April 2024 for \code{"claude_ai"} and in April 2026 for the
+other two sources.}
 
 \item{version}{The version \code{months} refer to: \code{"v1.0"} or \code{"latest"}
 (the default).}

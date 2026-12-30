@@ -60,7 +60,7 @@ aei_comparability(
 
 - `releases`: A character vector of two or more release identifiers: dated releases (see `aei_files()`) or versions such as `"v1.0"`. Leave `NULL` when passing `months`.
 - `source`: Character. One of `"claude_ai"` (the default), `"1p_api"`, or `"claude_code"`. Only the fields that apply to that source are checked. `"claude_code"` is in the versioned series only.
-- `months`: Months of the versioned monthly series to check against each other, as `"YYYY-MM"`, `"YYYY-MM-DD"` or `Date` values. The series starts in April 2024.
+- `months`: Months of the versioned monthly series to check against each other, as `"YYYY-MM"`, `"YYYY-MM-DD"` or `Date` values. The series starts in April 2024 for `"claude_ai"` and in April 2026 for the other two sources.
 - `version`: The version `months` refer to: `"v1.0"` or `"latest"` (the default).
 
 **Returns**

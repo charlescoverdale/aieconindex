@@ -73,7 +73,7 @@ There are two vintages. The March 2026 scores matched the usage, classified agai
 
 **Adoption by workers or firms.** The data see conversations, not who employs the person having them, and only on Anthropic's products. Use of other AI tools is invisible.
 
-**Physical work.** A language model cannot lay bricks. Anthropic rates physical tasks separately, in its robot exposure data. Claude Opus 5, with web search, placed each physical O*NET 29.3 task in a tier from E0 (no robot could do it) to E3, and each occupation's index is the time-weighted average of its task tiers, from 0 to 3. The two measures pick out different jobs:
+**Physical work.** A language model cannot lay bricks. Anthropic rates physical tasks separately, in its robot exposure data. Claude Opus 5, with web search, placed each physical O*NET 29.3 task in a tier from E0 (no robot could do it) to E3, and each occupation's index is the time-weighted average of its task tiers, from 0 to 3, with every task that is not physical counted as 0. The two measures pick out different jobs:
 
 
 <img src="figures/exposure-robots-chart-1.png" alt="Scatter of 756 occupations, observed exposure to Claude use on the horizontal axis from 0 to 0.75 and robot exposure index on the vertical axis from 0 to 2.2. Most points sit close to one of the two axes: occupations high on one score are low on the other. The correlation is -0.40. No occupation has observed exposure above 0.3 and a robot index above 1. Computer programmers score highest on observed exposure; taxi drivers highest on robot exposure." width="100%" />

@@ -107,7 +107,8 @@
 #'   source are checked. `"claude_code"` is in the versioned series only.
 #' @param months Months of the versioned monthly series to check against
 #'   each other, as `"YYYY-MM"`, `"YYYY-MM-DD"` or `Date` values. The
-#'   series starts in April 2024.
+#'   series starts in April 2024 for `"claude_ai"` and in April 2026 for the
+#'   other two sources.
 #' @param version The version `months` refer to: `"v1.0"` or `"latest"`
 #'   (the default).
 #'
