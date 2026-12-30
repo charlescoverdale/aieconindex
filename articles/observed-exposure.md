@@ -143,8 +143,9 @@ other AI tools is invisible.
 physical tasks separately, in its robot exposure data. Claude Opus 5,
 with web search, placed each physical O\*NET 29.3 task in a tier from E0
 (no robot could do it) to E3, and each occupation’s index is the
-time-weighted average of its task tiers, from 0 to 3. The two measures
-pick out different jobs:
+time-weighted average of its task tiers, from 0 to 3, with every task
+that is not physical counted as 0. The two measures pick out different
+jobs:
 
 ![Scatter of 756 occupations, observed exposure to Claude use on the
 horizontal axis from 0 to 0.75 and robot exposure index on the vertical

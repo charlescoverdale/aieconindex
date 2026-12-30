@@ -6,6 +6,16 @@ Planned as 0.3.0. Adds the monthly series that Anthropic began
 publishing on 15 December 2026, and corrects the functions for the older
 releases, so results change.
 
+### Months before a source starts
+
+- `aei_comparability(months = )` stops when the months are before the
+  source starts: April 2026 for `"claude_code"` and `"1p_api"`. It gave
+  a table with no rows, which means “no documented differences”.
+- The README and the help say that the robot score is an average over
+  all of an occupation’s working time, with tasks that are not physical
+  as 0. The example in the README averages the finer codes of an
+  occupation: 23 occupations had no robot score.
+
 ### Cut to ten functions
 
 The package had 22 functions. Most of the faults were in the ones that

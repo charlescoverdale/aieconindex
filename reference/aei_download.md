@@ -61,7 +61,9 @@ releases:
   by task;
 
 - `"robot_exposure"`, `"robot_exposure_occupations.csv"`: how far robots
-  could do the physical work of each occupation, from 0 to 3.
+  could do the work of each occupation, from 0 to 3. It is an average
+  over all of its working time, and tasks that are not physical count as
+  0.
 
 Each folder has a `README.md` that says how the scores were made.
 

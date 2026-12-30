@@ -44,6 +44,12 @@
 <h2 class="pkg-version" data-toc-text="development version" id="aieconindex-development-version">aieconindex (development version)<a class="anchor" aria-label="anchor" href="#aieconindex-development-version"></a></h2>
 <p>Planned as 0.3.0. Adds the monthly series that Anthropic began publishing on 15 December 2026, and corrects the functions for the older releases, so results change.</p>
 <div class="section level3">
+<h3 id="months-before-a-source-starts-development-version">Months before a source starts<a class="anchor" aria-label="anchor" href="#months-before-a-source-starts-development-version"></a></h3>
+<ul><li>
+<code>aei_comparability(months = )</code> stops when the months are before the source starts: April 2026 for <code>"claude_code"</code> and <code>"1p_api"</code>. It gave a table with no rows, which means “no documented differences”.</li>
+<li>The README and the help say that the robot score is an average over all of an occupation’s working time, with tasks that are not physical as 0. The example in the README averages the finer codes of an occupation: 23 occupations had no robot score.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="cut-to-ten-functions-development-version">Cut to ten functions<a class="anchor" aria-label="anchor" href="#cut-to-ten-functions-development-version"></a></h3>
 <p>The package had 22 functions. Most of the faults were in the ones that read a single file or wrapped a few lines of R. It now does one job: find what Anthropic has published, read it, and say what can be compared. <code><a href="../reference/aei_download.html">aei_download()</a></code> reads any file, including the exposure scores.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
