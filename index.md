@@ -182,9 +182,8 @@ already used for them at work, with more weight for tasks handed over in
 full. It also rates how far robots could do the work, from 0 to 3,
 counting every task that is not physical as 0.
 [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md)
-reads any file, and
-[`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
-joins it to another table:
+reads any file, and [`merge()`](https://rdrr.io/r/base/merge.html) joins
+it to another table:
 
 ``` r
 
@@ -193,7 +192,7 @@ robots <- aei_download("robot_exposure", "robot_exposure_occupations.csv")
 robots$occ_code <- substr(robots$onetsoc_code, 1, 7)
 robots <- aggregate(robot_exposure_index ~ occ_code, robots, mean)    # one row for each occupation
 
-both <- aei_link(jobs, robots, by = "occ_code")
+both <- merge(jobs, robots, by = "occ_code", all.x = TRUE)
 both <- both[order(-both$observed_exposure), c("title", "observed_exposure", "robot_exposure_index")]
 print(head(as.data.frame(both), 5), row.names = FALSE)
 #>                             title observed_exposure robot_exposure_index
@@ -229,14 +228,12 @@ explains what they can and cannot show.
 | [`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md) | The monthly series: choose the places, months, categories and measures you want |
 | [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md) | The main table of one of the six older releases |
 | [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md) | The rows of that table for countries, US states or regions |
-| [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md) | The wording of each task and the occupations that do it, for the first three releases |
 
-### Compare and join
+### Compare, and tidy up
 
 | Function | What it does |
 |----|----|
 | [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md) | Lists what changed in the measurement between two or more releases or months |
-| [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md) | Joins a table to your own data, and warns you if the keys do not match or rows are repeated |
 | [`aei_cache_clear()`](https://charlescoverdale.github.io/aieconindex/reference/aei_cache_clear.md) | Deletes the files that the package has kept on your computer |
 
 ### Good to know

@@ -94,8 +94,7 @@ Evidence from Millions of Claude Conversations. arXiv:2503.04761.
 Other core data:
 [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md),
 [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md),
-[`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md),
-[`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
+[`aei_panel()`](https://charlescoverdale.github.io/aieconindex/reference/aei_panel.md)
 
 ## Examples
 

@@ -50,7 +50,7 @@
 <li>The README and the help say that the robot score is an average over all of an occupation’s working time, with tasks that are not physical as 0. The example in the README averages the finer codes of an occupation: 23 occupations had no robot score.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="cut-to-ten-functions-development-version">Cut to ten functions<a class="anchor" aria-label="anchor" href="#cut-to-ten-functions-development-version"></a></h3>
+<h3 id="cut-to-eight-functions-development-version">Cut to eight functions<a class="anchor" aria-label="anchor" href="#cut-to-eight-functions-development-version"></a></h3>
 <p>The package had 22 functions. Most of the faults were in the ones that read a single file or wrapped a few lines of R. It now does one job: find what Anthropic has published, read it, and say what can be compared. <code><a href="../reference/aei_download.html">aei_download()</a></code> reads any file, including the exposure scores.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
 <th>Use instead</th>
@@ -69,6 +69,11 @@
 <td>
 <code>citation("aieconindex")</code>, and for one release the <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex" class="external-link">page of the dataset</a>
 </td>
+</tr><tr><td><code>aei_tasks()</code></td>
+<td><code>aei_download("2025-03-27", "onet_task_statements.csv")</code></td>
+</tr><tr><td><code>aei_link()</code></td>
+<td>
+<code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code>, as <code><a href="../reference/aei_download.html">?aei_download</a></code> shows, with how the keys differ between files</td>
 </tr><tr><td>
 <code>aei_cache_dir()</code>, <code>aei_cache_info()</code>
 </td>
@@ -101,8 +106,6 @@
 <li>
 <code><a href="../reference/aei_geography.html">aei_geography()</a></code> failed for 2026-01-15 and 2026-03-24. It now reads all four releases that have countries. <code>country</code> takes two-letter or three-letter codes for any of them, and an unknown code is an error.</li>
 <li>Rows for Namibia were lost. Its two-letter code is <code>"NA"</code>, which was read as a missing value.</li>
-<li>
-<code><a href="../reference/aei_link.html">aei_link()</a></code> matched a missing key to a missing key, and changed the order of your rows. It now warns when no key matches, or when a key repeated in <code>y</code> repeats your rows.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="the-monthly-series-development-version">The monthly series<a class="anchor" aria-label="anchor" href="#the-monthly-series-development-version"></a></h3>
@@ -124,7 +127,7 @@
 <h3 id="downloads-development-version">Downloads<a class="anchor" aria-label="anchor" href="#downloads-development-version"></a></h3>
 <ul><li>
 <code><a href="../reference/aei_download.html">aei_download()</a></code> and <code><a href="../reference/aei_files.html">aei_files()</a></code> accept the folders <code>"labor_market_impacts"</code> and <code>"robot_exposure"</code>, and a path as <code><a href="../reference/aei_files.html">aei_files()</a></code> prints it.</li>
-<li>While Hugging Face is down, saved files are read. <code><a href="../reference/aei_index.html">aei_index()</a></code>, <code><a href="../reference/aei_geography.html">aei_geography()</a></code> and <code><a href="../reference/aei_tasks.html">aei_tasks()</a></code> used to fail even when the file was already on the computer. They now use it, with a warning that gives its date.</li>
+<li>While Hugging Face is down, saved files are read. <code><a href="../reference/aei_index.html">aei_index()</a></code> and <code><a href="../reference/aei_geography.html">aei_geography()</a></code> used to fail even when the file was already on the computer. They now use it, with a warning that gives its date.</li>
 <li>A web page, an empty reply or a download that was cut short is never saved as data, and never replaces a good copy. If the reply is not what was asked for, or a table has lost a column, you get an error that says so.</li>
 <li>Errors give the reason, in place of “check your internet connection”, and have classes such as <code>aei_error_not_found</code>, for use with <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code>. A server that asks for a wait of over 20 seconds gives an error at once.</li>
 <li>
@@ -139,6 +142,8 @@
 <code>aei_compare()</code> matched rows on <code>cluster_name</code>, <code>facet</code> and <code>variable</code> alone, and so paired each value with every country’s. Comparing 2025-09-15 with 2026-03-24 gave 4,772,560 rows, where matching the place and the level as well gives 30,170. Discard comparisons between releases from 2025-09-15 on.</li>
 <li>
 <code>aei_concentration()</code> counted the rows <code>"not_classified"</code> and <code>"none"</code> as if they were tasks. For UK tasks in September 2025 the index was 669, and should have been 56.</li>
+<li>
+<code>aei_link()</code> matched a missing key to a missing key.</li>
 <li>
 <code>aei_clusters()</code> failed unless you named the release 2025-09-15.</li>
 <li>
@@ -190,7 +195,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.1" id="aieconindex-011">aieconindex 0.1.1<a class="anchor" aria-label="anchor" href="#aieconindex-011"></a></h2><p class="text-muted">CRAN release: 2026-06-01</p>
 <p>CRAN maintenance release addressing a check-system issue raised by the CRAN team on 2026-05-31.</p>
-<ul><li>The <code>\donttest{}</code> example for <code><a href="../reference/aei_link.html">aei_link()</a></code> fetched a release file into the persistent user cache (<code><a href="https://rdrr.io/r/tools/userdir.html" class="external-link">tools::R_user_dir()</a></code>) rather than a temporary directory, so it left data behind on the CRAN check machines. The example now redirects the cache to <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code>, matching every other example in the package.</li>
+<ul><li>The <code>\donttest{}</code> example for <code>aei_link()</code> fetched a release file into the persistent user cache (<code><a href="https://rdrr.io/r/tools/userdir.html" class="external-link">tools::R_user_dir()</a></code>) rather than a temporary directory, so it left data behind on the CRAN check machines. The example now redirects the cache to <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code>, matching every other example in the package.</li>
 <li>
 <code>aei_cache_dir()</code> now redirects to a session-temporary directory when it detects an <code>R CMD check</code> run, so the package cannot write to persistent storage during checks even if an example, test, or vignette omits the redirect.</li>
 <li>Removed the <code>bls.gov/soc/</code> reference link from the help page and README. The page returns HTTP 403 to automated URL checkers; the Standard Occupational Classification is still cited by name.</li>
@@ -214,7 +219,7 @@
 <ul><li>
 <code>aei_clusters()</code> returns the request-hierarchy tree (Clio output) as a parsed nested list. Released from 2025-09-15 onwards.</li>
 <li>
-<code><a href="../reference/aei_tasks.html">aei_tasks()</a></code> returns the bundled O*NET task statements (released with the 2025-03-27 snapshot).</li>
+<code>aei_tasks()</code> returns the bundled O*NET task statements (released with the 2025-03-27 snapshot).</li>
 <li>
 <code><a href="../reference/aei_geography.html">aei_geography()</a></code> filters the long-format enriched table to country or US-state rows. Released from 2025-09-15 onwards.</li>
 </ul></div>
@@ -223,7 +228,7 @@
 <ul><li>
 <code>aei_compare()</code> produces a release-on-release diff of the same metric across two AEI snapshots, returning shared keys plus <code>value_a</code>, <code>value_b</code>, <code>delta</code>, and <code>pct_change</code>.</li>
 <li>
-<code><a href="../reference/aei_link.html">aei_link()</a></code> is a generic merge helper that preserves the <code>aei_tbl</code> class and provenance metadata. Use it to splice the AEI to your own data on a shared key (country code, occupational identifier, cluster name, etc.). Supports left, inner, and full joins.</li>
+<code>aei_link()</code> is a generic merge helper that preserves the <code>aei_tbl</code> class and provenance metadata. Use it to splice the AEI to your own data on a shared key (country code, occupational identifier, cluster name, etc.). Supports left, inner, and full joins.</li>
 <li>
 <code>aei_concentration()</code> computes the Herfindahl-Hirschman Index, top-N concentration ratios (CR4 by default), and Shannon entropy on a vector of usage shares. Auto-detects the share column and supports per-group computation.</li>
 </ul></div>

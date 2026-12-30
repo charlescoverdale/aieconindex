@@ -17,15 +17,11 @@
   : Fetch the main usage table of a dated release
 - [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
   : Filter a dated release to country or subregion rows
-- [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
-  : Fetch the O\*NET task statements bundled with a release
 
-## Compare and join
+## Compare
 
 - [`aei_comparability()`](https://charlescoverdale.github.io/aieconindex/reference/aei_comparability.md)
   : Check whether Anthropic Economic Index releases are comparable
-- [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
-  : Join an Anthropic Economic Index table to your own data
 
 ## Good to know
 

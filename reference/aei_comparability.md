@@ -167,11 +167,6 @@ one-off month is flagged for any pair that includes it. The list was
 made from the README of the version. There is a warning for months
 published since this version of the package was built.
 
-## See also
-
-Other analysis:
-[`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
-
 ## Examples
 
 ``` r

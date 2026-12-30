@@ -151,8 +151,7 @@ growth. For categories other than `"overall"`, also filter to one
 Other core data:
 [`aei_download()`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md),
 [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md),
-[`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md),
-[`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
+[`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md)
 
 ## Examples
 

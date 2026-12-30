@@ -16,7 +16,7 @@ releases, so results change.
   as 0. The example in the README averages the finer codes of an
   occupation: 23 occupations had no robot score.
 
-### Cut to ten functions
+### Cut to eight functions
 
 The package had 22 functions. Most of the faults were in the ones that
 read a single file or wrapped a few lines of R. It now does one job:
@@ -32,6 +32,8 @@ reads any file, including the exposure scores.
 | `aei_compare()` | Read both releases, then `merge(a, b, by = "task_name")` for the first two. For 2025-09-15 to 2026-03-24, `merge(a, b, by = c("geo_id", "geography", "facet", "level", "variable", "cluster_name"))`: leave out the dates, which differ |
 | `aei_concentration()` | With `p` the shares in per cent, `sum(p^2)`. First leave out the rows called `none` and `not_classified` |
 | `aei_cite()` | `citation("aieconindex")`, and for one release the [page of the dataset](https://huggingface.co/datasets/Anthropic/EconomicIndex) |
+| `aei_tasks()` | `aei_download("2025-03-27", "onet_task_statements.csv")` |
+| `aei_link()` | [`merge()`](https://rdrr.io/r/base/merge.html), as [`?aei_download`](https://charlescoverdale.github.io/aieconindex/reference/aei_download.md) shows, with how the keys differ between files |
 | `aei_cache_dir()`, `aei_cache_info()` | `list.files(tools::R_user_dir("aieconindex", "cache"), recursive = TRUE)` |
 
 Five more were only ever in the development version:
@@ -57,10 +59,6 @@ These faults are in version 0.2.2.
   for any of them, and an unknown code is an error.
 - Rows for Namibia were lost. Its two-letter code is `"NA"`, which was
   read as a missing value.
-- [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
-  matched a missing key to a missing key, and changed the order of your
-  rows. It now warns when no key matches, or when a key repeated in `y`
-  repeats your rows.
 
 ### The monthly series
 
@@ -117,10 +115,9 @@ These faults are in version 0.2.2.
   [`aei_files()`](https://charlescoverdale.github.io/aieconindex/reference/aei_files.md)
   prints it.
 - While Hugging Face is down, saved files are read.
-  [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md),
-  [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
+  [`aei_index()`](https://charlescoverdale.github.io/aieconindex/reference/aei_index.md)
   and
-  [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
+  [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
   used to fail even when the file was already on the computer. They now
   use it, with a warning that gives its date.
 - A web page, an empty reply or a download that was cut short is never
@@ -152,6 +149,7 @@ These faults are in version 0.2.2 too:
 - `aei_concentration()` counted the rows `"not_classified"` and `"none"`
   as if they were tasks. For UK tasks in September 2025 the index was
   669, and should have been 56.
+- `aei_link()` matched a missing key to a missing key.
 - `aei_clusters()` failed unless you named the release 2025-09-15.
 - `aei_cite()` gave titles for the releases that were our own wording.
 
@@ -247,9 +245,8 @@ CRAN release: 2026-06-01
 CRAN maintenance release addressing a check-system issue raised by the
 CRAN team on 2026-05-31.
 
-- The `\donttest{}` example for
-  [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
-  fetched a release file into the persistent user cache
+- The `\donttest{}` example for `aei_link()` fetched a release file into
+  the persistent user cache
   ([`tools::R_user_dir()`](https://rdrr.io/r/tools/userdir.html)) rather
   than a temporary directory, so it left data behind on the CRAN check
   machines. The example now redirects the cache to
@@ -288,9 +285,8 @@ Initial release.
 
 - `aei_clusters()` returns the request-hierarchy tree (Clio output) as a
   parsed nested list. Released from 2025-09-15 onwards.
-- [`aei_tasks()`](https://charlescoverdale.github.io/aieconindex/reference/aei_tasks.md)
-  returns the bundled O\*NET task statements (released with the
-  2025-03-27 snapshot).
+- `aei_tasks()` returns the bundled O\*NET task statements (released
+  with the 2025-03-27 snapshot).
 - [`aei_geography()`](https://charlescoverdale.github.io/aieconindex/reference/aei_geography.md)
   filters the long-format enriched table to country or US-state rows.
   Released from 2025-09-15 onwards.
@@ -300,11 +296,10 @@ Initial release.
 - `aei_compare()` produces a release-on-release diff of the same metric
   across two AEI snapshots, returning shared keys plus `value_a`,
   `value_b`, `delta`, and `pct_change`.
-- [`aei_link()`](https://charlescoverdale.github.io/aieconindex/reference/aei_link.md)
-  is a generic merge helper that preserves the `aei_tbl` class and
-  provenance metadata. Use it to splice the AEI to your own data on a
-  shared key (country code, occupational identifier, cluster name,
-  etc.). Supports left, inner, and full joins.
+- `aei_link()` is a generic merge helper that preserves the `aei_tbl`
+  class and provenance metadata. Use it to splice the AEI to your own
+  data on a shared key (country code, occupational identifier, cluster
+  name, etc.). Supports left, inner, and full joins.
 - `aei_concentration()` computes the Herfindahl-Hirschman Index, top-N
   concentration ratios (CR4 by default), and Shannon entropy on a vector
   of usage shares. Auto-detects the share column and supports per-group

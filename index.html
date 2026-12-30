@@ -11,8 +11,8 @@
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Read the Anthropic Economic Index">
-<meta name="description" content="Reads the Anthropic Economic Index &lt;https://huggingface.co/datasets/Anthropic/EconomicIndex&gt;, which matches conversations with the Claude language models to the tasks and occupations of O*NET, following Handa et al. (2025) &lt;doi:10.48550/arXiv.2503.04761&gt;. Covers the monthly series from April 2024 by country, occupation, task and measure, with releases that can be pinned and downloads checked against published hashes, and the dated releases of 2025 and 2026. Reads any other file Anthropic publishes with the index, such as its scores of how exposed jobs are. Lists the documented changes in sample and method between releases and months, so that a change in measurement is not taken for a change in use, and joins the index to other data. The data are published by Anthropic under the CC BY 4.0 licence. This package is not affiliated with or endorsed by Anthropic.">
-<meta property="og:description" content="Reads the Anthropic Economic Index &lt;https://huggingface.co/datasets/Anthropic/EconomicIndex&gt;, which matches conversations with the Claude language models to the tasks and occupations of O*NET, following Handa et al. (2025) &lt;doi:10.48550/arXiv.2503.04761&gt;. Covers the monthly series from April 2024 by country, occupation, task and measure, with releases that can be pinned and downloads checked against published hashes, and the dated releases of 2025 and 2026. Reads any other file Anthropic publishes with the index, such as its scores of how exposed jobs are. Lists the documented changes in sample and method between releases and months, so that a change in measurement is not taken for a change in use, and joins the index to other data. The data are published by Anthropic under the CC BY 4.0 licence. This package is not affiliated with or endorsed by Anthropic.">
+<meta name="description" content="Reads the Anthropic Economic Index &lt;https://huggingface.co/datasets/Anthropic/EconomicIndex&gt;, which matches conversations with the Claude language models to the tasks and occupations of O*NET, following Handa et al. (2025) &lt;doi:10.48550/arXiv.2503.04761&gt;. Covers the monthly series from April 2024 by country, occupation, task and measure, with releases that can be pinned and downloads checked against published hashes, and the dated releases of 2025 and 2026. Reads any other file Anthropic publishes with the index, such as its scores of how exposed jobs are. Lists the documented changes in sample and method between releases and months, so that a change in measurement is not taken for a change in use. The data are published by Anthropic under the CC BY 4.0 licence. This package is not affiliated with or endorsed by Anthropic.">
+<meta property="og:description" content="Reads the Anthropic Economic Index &lt;https://huggingface.co/datasets/Anthropic/EconomicIndex&gt;, which matches conversations with the Claude language models to the tasks and occupations of O*NET, following Handa et al. (2025) &lt;doi:10.48550/arXiv.2503.04761&gt;. Covers the monthly series from April 2024 by country, occupation, task and measure, with releases that can be pinned and downloads checked against published hashes, and the dated releases of 2025 and 2026. Reads any other file Anthropic publishes with the index, such as its scores of how exposed jobs are. Lists the documented changes in sample and method between releases and months, so that a change in measurement is not taken for a change in use. The data are published by Anthropic under the CC BY 4.0 licence. This package is not affiliated with or endorsed by Anthropic.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -171,14 +171,14 @@
 <div class="section level3">
 <h3 id="id_5-which-jobs-are-most-exposed">5. Which jobs are most exposed?<a class="anchor" aria-label="anchor" href="#id_5-which-jobs-are-most-exposed"></a>
 </h3>
-<p>Anthropic also scores each occupation from 0 to 1. It takes the tasks that a language model could do faster, and asks how far Claude is already used for them at work, with more weight for tasks handed over in full. It also rates how far robots could do the work, from 0 to 3, counting every task that is not physical as 0. <code><a href="reference/aei_download.html">aei_download()</a></code> reads any file, and <code><a href="reference/aei_link.html">aei_link()</a></code> joins it to another table:</p>
+<p>Anthropic also scores each occupation from 0 to 1. It takes the tasks that a language model could do faster, and asks how far Claude is already used for them at work, with more weight for tasks handed over in full. It also rates how far robots could do the work, from 0 to 3, counting every task that is not physical as 0. <code><a href="reference/aei_download.html">aei_download()</a></code> reads any file, and <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code> joins it to another table:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">jobs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_download.html">aei_download</a></span><span class="op">(</span><span class="st">"labor_market_impacts"</span>, <span class="st">"2026_12/job_exposure.csv"</span><span class="op">)</span></span>
 <span><span class="va">robots</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_download.html">aei_download</a></span><span class="op">(</span><span class="st">"robot_exposure"</span>, <span class="st">"robot_exposure_occupations.csv"</span><span class="op">)</span></span>
 <span><span class="va">robots</span><span class="op">$</span><span class="va">occ_code</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">robots</span><span class="op">$</span><span class="va">onetsoc_code</span>, <span class="fl">1</span>, <span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">robots</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">robot_exposure_index</span> <span class="op">~</span> <span class="va">occ_code</span>, <span class="va">robots</span>, <span class="va">mean</span><span class="op">)</span>    <span class="co"># one row for each occupation</span></span>
 <span></span>
-<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/aei_link.html">aei_link</a></span><span class="op">(</span><span class="va">jobs</span>, <span class="va">robots</span>, by <span class="op">=</span> <span class="st">"occ_code"</span><span class="op">)</span></span>
+<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">jobs</span>, <span class="va">robots</span>, by <span class="op">=</span> <span class="st">"occ_code"</span>, all.x <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">both</span> <span class="op">&lt;-</span> <span class="va">both</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">both</span><span class="op">$</span><span class="va">observed_exposure</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"observed_exposure"</span>, <span class="st">"robot_exposure_index"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">both</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                             title observed_exposure robot_exposure_index</span></span>
@@ -246,15 +246,11 @@
 <td><code><a href="reference/aei_geography.html">aei_geography()</a></code></td>
 <td>The rows of that table for countries, US states or regions</td>
 </tr>
-<tr>
-<td><code><a href="reference/aei_tasks.html">aei_tasks()</a></code></td>
-<td>The wording of each task and the occupations that do it, for the first three releases</td>
-</tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="compare-and-join">Compare and join<a class="anchor" aria-label="anchor" href="#compare-and-join"></a>
+<h3 id="compare-and-tidy-up">Compare, and tidy up<a class="anchor" aria-label="anchor" href="#compare-and-tidy-up"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -269,10 +265,6 @@
 <tr>
 <td><code><a href="reference/aei_comparability.html">aei_comparability()</a></code></td>
 <td>Lists what changed in the measurement between two or more releases or months</td>
-</tr>
-<tr>
-<td><code><a href="reference/aei_link.html">aei_link()</a></code></td>
-<td>Joins a table to your own data, and warns you if the keys do not match or rows are repeated</td>
 </tr>
 <tr>
 <td><code><a href="reference/aei_cache_clear.html">aei_cache_clear()</a></code></td>
