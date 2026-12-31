@@ -87,7 +87,14 @@ at <- function(geo, month) {
 stopifnot(all(last$value > 50), at("GBR", "2024-04") < 45, at("USA", "2024-04") < 45)
 keep(uk_first = one(at("GBR", "2024-04")), uk_last = one(at("GBR", "2026-10")),
      us_first = one(at("USA", "2024-04")), us_last = one(at("USA", "2026-10")),
-     us_mar = one(at("USA", "2026-03")), us_apr = one(at("USA", "2026-04")))
+     us_mar = one(at("USA", "2026-03")), us_apr = one(at("USA", "2026-04")),
+     us_aug = one(at("USA", "2026-08")),
+     us_sep = one(at("USA", "2026-08") - at("USA", "2026-09")),
+     us_oct = one(at("USA", "2026-10") - at("USA", "2026-09")))
+# "the largest change in a month for the US since the series began"
+steps <- function(geo) diff(auto$value[auto$geo_id == geo][order(auto$date_start[auto$geo_id == geo])])
+stopifnot(which.max(abs(steps("USA"))) == length(steps("USA")), at("USA", "2026-09") < at("USA", "2026-08"),
+          format(bands$date_start, "%Y-%m") == c("2026-04", "2026-09", "2026-10"))
 
 # Figure 2: usage index in the members of the OECD, October 2026 ---------
 

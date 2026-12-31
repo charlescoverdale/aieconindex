@@ -39,7 +39,7 @@ The data are free to download, but three things stand between the files and an a
 - **Layout.** The files come in three layouts. Column names, country codes and names for places differ between them.
 - **Measurement.** The products and plans sampled, the sample window, the conversations left out, the model that classifies them and the edition of O\*NET have all changed. Two releases can differ because use changed, or because measurement did.
 
-\CRANpkg{aieconindex} deals with the first two and makes the third visible. This paper describes version 0.3.0, in development at the time of writing.
+\CRANpkg{aieconindex} deals with the first two and makes the third visible. This paper describes version 0.2.2.9000, the development version, which is to be released as 0.3.0.
 
 ## The data
 
@@ -92,7 +92,7 @@ The dated releases have their own readers. `aei_index()` returns a release's mai
 \label{fig:auto}
 \end{figure}
 
-The share of conversations that hand a task over rose from `r n$uk_first`% to `r n$uk_last`% in the UK and from `r n$us_first`% to `r n$us_last`% in the US between April 2024 and October 2026. Some of that is likely to be measurement. In April 2026, when the sampling method changed, the US share went from `r n$us_mar`% to `r n$us_apr`% in a month. The package cannot say how much of the step is real. It can make sure the reader knows that the method changed there.
+The share of conversations that hand a task over rose from `r n$uk_first`% to `r n$uk_last`% in the UK and from `r n$us_first`% to `r n$us_last`% in the US between April 2024 and October 2026. Some of that is likely to be measurement. In April 2026, when the sampling method changed, the US share went from `r n$us_mar`% to `r n$us_apr`% in a month. In September 2026 some long Cowork sessions that run past midnight UTC were added, chats could carry on as Cowork sessions, and the share fell by `r n$us_sep` points. In October 2026, the last month here, chat and Cowork began to be sampled together, and it rose by `r n$us_oct` points, the largest change in a month for the US since the series began. The two largely cancel out: in August, before either, the share was `r n$us_aug`%. The package cannot say how much of each step is real. It can make sure the reader knows that the method changed there.
 
 `aei_comparability()` describes the changes between any two months, and does the same for releases. For releases it lists each documented difference as `differs`, `conflicting` where Anthropic's own documents disagree, or `undocumented` where they are silent.
 
