@@ -205,10 +205,10 @@ print(head(as.data.frame(both), 5), row.names = FALSE)
 ```
 
 Programmers come first. None of the five scores above 0.5 for robots, as
-work that is not physical counts as 0. About half of all occupations (52
-per cent) score zero. The exposure scores come from use of Claude in
-August and November 2025. They do not say that a job will be lost. The
-[guide to
+work that is not physical counts as 0. The exposure score of about half
+of all occupations (52 per cent) is zero. The scores come from use of
+Claude in August and November 2025. They do not say that a job will be
+lost. The [guide to
 exposure](https://charlescoverdale.github.io/aieconindex/articles/observed-exposure.html)
 explains what they can and cannot show.
 
