@@ -156,7 +156,6 @@ shown <- c(ISR = "Israel", SGP = "Singapore", AUS = "Australia",
            FRA = "France")
 marked <- both[both$geo_id %in% names(shown), ]
 marked$name <- shown[marked$geo_id]
-marked$below <- marked$geo_id == "SGP"  # its label would hit Australia's
 high <- both[both$value_old >= 1, ]
 ratio <- high$value_new / high$value_old
 
@@ -176,20 +175,27 @@ both$located <- both$value_old * factor
 ratio_located <- high$value_new / (high$value_old * factor)
 stopifnot(abs(stats::median(ratio_located) - 1) < 0.01)
 marked$located <- marked$value_old * factor
+# A country's hollow point is level with its solid one and to the left, so no
+# label may go there. Each has its own place, from the solid point.
+place_at <- data.frame(
+  geo_id = c("ISR", "SGP", "AUS", "USA", "GBR", "KOR", "FRA"),
+  dx = c(-0.15, 0, 0, 0.12, 0.12, 0, 0.45), dy = c(0, 0.4, 0.4, -0.25, -0.3, 0.38, -0.75),
+  hjust = c(1, 0.5, 1, 0, 0, 0.5, 0)
+)
+marked <- merge(marked, place_at, by = "geo_id")
 
 fig3 <- ggplot(both, aes(located, value_new)) +
   geom_abline(slope = 1, intercept = 0, linewidth = 0.4, colour = grey,
               linetype = "dashed") +
   geom_point(aes(x = value_old), colour = "grey70", shape = 1, size = 1.2) +
   geom_point(colour = blue, alpha = 0.45, size = 1.3) +
+  geom_segment(data = marked[marked$geo_id == "FRA", ], linewidth = 0.25, colour = "grey50",
+               aes(xend = located + dx - 0.03, yend = value_new + dy + 0.12)) +
+  geom_point(data = marked, aes(x = value_old), colour = red, shape = 1, size = 1.5) +
   geom_point(data = marked, colour = red, size = 1.6) +
-  geom_label(data = marked[!marked$below, ], aes(label = name), hjust = 1,
-             nudge_x = -0.12, size = 2.6, family = fam, colour = "grey20",
-             fill = "white", border.colour = NA, label.padding = unit(1, "pt")) +
-  geom_label(data = marked[marked$below, ], aes(label = name), hjust = 0,
-             nudge_x = 0.12, size = 2.6, family = fam, colour = "grey20",
-             fill = "white", border.colour = NA, label.padding = unit(1, "pt")) +
-  labs(x = "Dated release 2025-09-15 (one week from 4 August 2025), on the later base",
+  geom_text(data = marked, aes(x = located + dx, y = value_new + dy, label = name, hjust = hjust),
+            size = 2.6, family = fam, colour = "grey20") +
+  labs(x = "Dated release 2025-09-15 (one week from 4 August 2025)",
        y = "Monthly series v1.0 (August 2025)") +
   theme_paper()
 save_fig(fig3, "fig3.pdf", 3.4)

@@ -77,7 +77,7 @@ work <- aei_panel("claude_ai", geo_id = c("GBR", "USA"),
 
 `version` and `release` pin the data. Anthropic updates the files in place, so a pinned release is read from the commit on Hugging Face that published it, not from the current file. Each file is checked against its published SHA-256 hash before it is read. With the \CRANpkg{arrow} package installed, the function reads a compressed copy that Hugging Face makes, about a fifth of the size, after checking that its number of rows matches Anthropic's.
 
-A filter that matches nothing gives a warning that says which value was not found. This matters because an empty table looks the same whether a place is not published or its code was mistyped.
+A filter that matches nothing gives a warning that repeats it. This matters because an empty table looks the same whether a place is not published or its code was mistyped.
 
 The dated releases have their own readers. `aei_index()` returns a release's main table with Anthropic's own columns. `aei_geography()` keeps the rows for countries, US states or subregions and accepts two- or three-letter country codes whichever the release uses. Every table is a data frame that carries the release, the file and the time it was read as an attribute.
 
@@ -87,8 +87,8 @@ The dated releases have their own readers. `aei_index()` returns a release's mai
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig1.pdf}
-\caption{\textbf{About half of conversations now hand the task to Claude.} Share of Claude chat and Cowork conversations classed as automation, in which Claude does the task, as opposed to augmentation, in which the person works through it with Claude. April 2024 to October 2026. Grey bands: months in which Anthropic changed how conversations are sampled. Source: \code{aei\_panel()}, v1.0 release-2026-10.}
+\includegraphics[width=0.94\linewidth]{figures/fig1.pdf}
+\caption{\textbf{About half of conversations now hand the task to Claude.} Share of Claude chat and Cowork conversations classed as automation, in which Claude does the task, as opposed to augmentation, in which the person works through it with Claude. Conversations that show neither (2 to 4\% worldwide) are left out. April 2024 to October 2026. Grey bands: months in which Anthropic changed how conversations are sampled. Source: \code{aei\_panel()}, v1.0 release-2026-10.}
 \label{fig:auto}
 \end{figure}
 
@@ -103,7 +103,7 @@ For the typical country, nearly all of that gap is one change of definition. The
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig3.pdf}
-\caption{\textbf{Once they share a base, the two series agree.} Usage index by country in August 2025, in the September 2025 release and in the monthly series. Hollow points: the dated release as published, as a share of all conversations. Solid points: the same as a share of located conversations, the base of the monthly series. Dashed line: equal values. Source: \code{aei\_geography()} and \code{aei\_panel()}.}
+\caption{\textbf{Once they share a base, the two series agree.} Usage index by country in August 2025, in the September 2025 release and in the monthly series. Hollow points: the dated release as published, as a share of all conversations. Solid points: the same as a share of located conversations, the base of the monthly series. Seven countries are named, in orange. Dashed line: equal values. Source: \code{aei\_geography()} and \code{aei\_panel()}.}
 \label{fig:series}
 \end{figure}
 
@@ -134,4 +134,4 @@ The Anthropic Economic Index is a new kind of data: a large sample of what peopl
 
 ## Acknowledgements {-}
 
-The data are published by Anthropic under the CC BY 4.0 licence. They include information from the O\*NET 20.1, 27.2, 29.3 and 30.2 Databases by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the CC BY 4.0 licence. O\*NET® is a trademark of USDOL/ETA. Anthropic has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications. Utku Kosman's work on convergence between countries prompted the function that lists changes in measurement. The package is not affiliated with or endorsed by Anthropic.
+The data are published by Anthropic under a CC BY licence. They include information from the O\*NET 20.1, 27.2, 29.3 and 30.2 Databases by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the CC BY 4.0 licence. O\*NET® is a trademark of USDOL/ETA. Anthropic has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications. Utku Kosman's work on convergence between countries prompted the function that lists changes in measurement. The package is not affiliated with or endorsed by Anthropic.
